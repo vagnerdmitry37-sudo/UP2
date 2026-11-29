@@ -132,7 +132,7 @@ public sealed class UpdateOrderItemsTests(ApiFactory factory) : IntegrationTest(
     {
         HttpResponseMessage response = await Client.CreateOrderForNewCustomerAsync(await LoginAsync(), items);
         response.EnsureSuccessStatusCode();
-        return await response.ReadOrderAsync();
+        return await response.ReadCreatedOrderAsync();
     }
 
     private async Task<Product> SeedProductAsync(ProductType type, decimal price)

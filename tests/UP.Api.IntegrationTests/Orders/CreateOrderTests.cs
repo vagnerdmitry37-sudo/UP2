@@ -28,7 +28,7 @@ public sealed class CreateOrderTests(ApiFactory factory) : IntegrationTest(facto
             OrdersApi.NewItem(transfer.Id, passengers: 3));
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
-        OrderResponse order = await response.ReadOrderAsync();
+        OrderResponse order = await response.ReadCreatedOrderAsync();
         order.Status.ShouldBe(OrderStatus.Pending);
         order.Number.ShouldMatch(@"^ORD-\d{4}-\d{6}$");
         order.Items.Select(item => item.TotalPrice).ShouldBe([120m, 100m]);
@@ -43,10 +43,10 @@ public sealed class CreateOrderTests(ApiFactory factory) : IntegrationTest(facto
         string accessToken = await SignInAsync();
         Guid customerId = await Client.CreateCustomerIdAsync(accessToken);
 
-        HttpResponseMessage response = await Client.CreateOrderAsync(accessToken, OrdersApi.NewOrder(customerId));
+        HttpResponseMessage response = await Client.CreateOrdersAsync(accessToken, OrdersApi.NewOrder(customerId));
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
-        OrderResponse order = await response.ReadOrderAsync();
+        OrderResponse order = await response.ReadCreatedOrderAsync();
         order.Customer.ShouldNotBeNull().Id.ShouldBe(customerId);
         order.Items.ShouldBeEmpty();
         order.TotalPrice.ShouldBe(0m);
@@ -69,9 +69,27 @@ public sealed class CreateOrderTests(ApiFactory factory) : IntegrationTest(facto
     }
 
     [Fact]
+    public async Task Orders_created_in_one_request_get_their_own_numbers()
+    {
+        string accessToken = await SignInAsync();
+        Guid customerId = await Client.CreateCustomerIdAsync(accessToken);
+
+        HttpResponseMessage response = await Client.CreateOrdersAsync(
+            accessToken,
+            OrdersApi.NewOrder(customerId),
+            OrdersApi.NewOrder(customerId));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        IReadOnlyList<OrderResponse> orders = await response.ReadOrdersAsync();
+        orders.Count.ShouldBe(2);
+        orders[1].Number.ShouldNotBe(orders[0].Number);
+        (await CountOrdersAsync()).ShouldBe(2);
+    }
+
+    [Fact]
     public async Task Unknown_customer_is_refused_with_not_found_and_saves_nothing()
     {
-        HttpResponseMessage response = await Client.CreateOrderAsync(
+        HttpResponseMessage response = await Client.CreateOrdersAsync(
             await SignInAsync(),
             OrdersApi.NewOrder(Guid.CreateVersion7()));
 
@@ -84,7 +102,7 @@ public sealed class CreateOrderTests(ApiFactory factory) : IntegrationTest(facto
     {
         Guid customerId = await Client.CreateCustomerIdAsync(await SignInAsync());
 
-        HttpResponseMessage response = await Client.CreateOrderAsync(
+        HttpResponseMessage response = await Client.CreateOrdersAsync(
             accessToken: null,
             OrdersApi.NewOrder(customerId));
 
@@ -122,7 +140,7 @@ public sealed class CreateOrderTests(ApiFactory factory) : IntegrationTest(facto
             await SignInAsync(),
             OrdersApi.NewItem(productId));
         response.EnsureSuccessStatusCode();
-        return await response.ReadOrderAsync();
+        return await response.ReadCreatedOrderAsync();
     }
 
     private async Task<string> SignInAsync() =>

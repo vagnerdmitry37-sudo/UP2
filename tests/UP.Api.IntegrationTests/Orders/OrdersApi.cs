@@ -35,11 +35,11 @@ internal static class OrdersApi
             items,
         };
 
-    public static Task<HttpResponseMessage> CreateOrderAsync(
+    public static Task<HttpResponseMessage> CreateOrdersAsync(
         this HttpClient client,
         string? accessToken,
-        object order) =>
-        client.SendOrderRequestAsync(HttpMethod.Post, OrdersRoute, accessToken, order);
+        params object[] orders) =>
+        client.SendOrderRequestAsync(HttpMethod.Post, OrdersRoute, accessToken, orders);
 
     public static Task<HttpResponseMessage> UpdateOrdersAsync(
         this HttpClient client,
@@ -53,7 +53,7 @@ internal static class OrdersApi
         params object[] items)
     {
         Guid customerId = await client.CreateCustomerIdAsync(accessToken);
-        return await client.CreateOrderAsync(accessToken, NewOrder(customerId, items));
+        return await client.CreateOrdersAsync(accessToken, NewOrder(customerId, items));
     }
 
     public static Task<HttpResponseMessage> GetOrdersAsync(
@@ -117,6 +117,9 @@ internal static class OrdersApi
     public static async Task<IReadOnlyList<OrderResponse>> ReadOrdersAsync(this HttpResponseMessage response) =>
         await response.Content.ReadFromJsonAsync<IReadOnlyList<OrderResponse>>(JsonOptions, CancellationToken)
         ?? throw new InvalidOperationException("Response has no orders.");
+
+    public static async Task<OrderResponse> ReadCreatedOrderAsync(this HttpResponseMessage response) =>
+        (await response.ReadOrdersAsync()).ShouldHaveSingleItem();
 
     public static async Task<OrderItemResponse> ReadOrderItemAsync(this HttpResponseMessage response) =>
         await response.Content.ReadFromJsonAsync<OrderItemResponse>(JsonOptions, CancellationToken)

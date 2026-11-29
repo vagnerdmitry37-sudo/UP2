@@ -17,14 +17,14 @@ internal static class CustomersApi
         string phone = "+44 20 7946 0000") =>
         new { name, email, phone };
 
-    public static async Task<HttpResponseMessage> CreateCustomerAsync(
+    public static async Task<HttpResponseMessage> CreateCustomersAsync(
         this HttpClient client,
         string? accessToken,
-        object customer)
+        params object[] customers)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, CustomersRoute)
         {
-            Content = JsonContent.Create(customer),
+            Content = JsonContent.Create(customers),
         };
 
         if (accessToken is not null)
@@ -89,11 +89,11 @@ internal static class CustomersApi
 
     public static async Task<Guid> CreateCustomerIdAsync(this HttpClient client, string accessToken)
     {
-        HttpResponseMessage response = await client.CreateCustomerAsync(
+        HttpResponseMessage response = await client.CreateCustomersAsync(
             accessToken,
             NewCustomer(email: $"customer-{Guid.NewGuid():N}@example.com"));
         response.EnsureSuccessStatusCode();
-        return (await response.ReadCustomerAsync()).Id;
+        return (await response.ReadCreatedCustomerAsync()).Id;
     }
 
     public static async Task<CustomersPageResponse> ReadCustomersPageAsync(this HttpResponseMessage response) =>
@@ -104,7 +104,6 @@ internal static class CustomersApi
         await response.Content.ReadFromJsonAsync<IReadOnlyList<CustomerResponse>>(CancellationToken)
         ?? throw new InvalidOperationException("Response has no customers.");
 
-    public static async Task<CustomerResponse> ReadCustomerAsync(this HttpResponseMessage response) =>
-        await response.Content.ReadFromJsonAsync<CustomerResponse>(CancellationToken)
-        ?? throw new InvalidOperationException("Response has no customer.");
+    public static async Task<CustomerResponse> ReadCreatedCustomerAsync(this HttpResponseMessage response) =>
+        (await response.ReadCustomersAsync()).ShouldHaveSingleItem();
 }

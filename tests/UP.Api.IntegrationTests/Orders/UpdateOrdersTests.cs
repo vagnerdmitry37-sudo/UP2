@@ -87,7 +87,7 @@ public sealed class UpdateOrdersTests(ApiFactory factory) : IntegrationTest(fact
     {
         HttpResponseMessage response = await Client.CreateOrderForNewCustomerAsync(accessToken);
         response.EnsureSuccessStatusCode();
-        return (await response.ReadOrderAsync()).Id;
+        return (await response.ReadCreatedOrderAsync()).Id;
     }
 
     private Task<Guid?> ReadSavedCustomerIdAsync(Guid orderId) =>

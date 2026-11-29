@@ -32,7 +32,7 @@ public sealed class GetOrdersTests(ApiFactory factory) : IntegrationTest(factory
                 accessToken,
                 OrdersApi.NewItem(productId));
             created.EnsureSuccessStatusCode();
-            createdIds.Add((await created.ReadOrderAsync()).Id);
+            createdIds.Add((await created.ReadCreatedOrderAsync()).Id);
         }
 
         OrdersPageResponse firstPage = await ReadPageAsync(accessToken, "first=0&rows=2");

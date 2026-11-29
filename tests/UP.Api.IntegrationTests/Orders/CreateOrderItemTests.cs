@@ -78,7 +78,7 @@ public sealed class CreateOrderItemTests(ApiFactory factory) : IntegrationTest(f
             accessToken,
             OrdersApi.NewItem(productId));
         response.EnsureSuccessStatusCode();
-        return await response.ReadOrderAsync();
+        return await response.ReadCreatedOrderAsync();
     }
 
     private async Task<Product> SeedProductAsync(ProductType type, decimal price)

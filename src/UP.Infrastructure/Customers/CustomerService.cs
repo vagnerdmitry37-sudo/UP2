@@ -10,23 +10,32 @@ internal sealed class CustomerService(AppDbContext dbContext, TimeProvider timeP
 {
     private const string LikeEscape = @"\";
 
-    public async Task<Customer?> CreateAsync(Customer customer, CancellationToken cancellationToken)
+    public async Task<CreateCustomersResult> CreateAsync(
+        IReadOnlyList<Customer> customers,
+        CancellationToken cancellationToken)
     {
-        bool emailTaken = await dbContext.Customers.AnyAsync(
-            existing => existing.Email == customer.Email,
-            cancellationToken);
+        List<string> emails = [.. customers.Select(customer => customer.Email)];
+        List<string> takenEmails = await dbContext.Customers
+            .Where(customer => emails.Contains(customer.Email))
+            .Select(customer => customer.Email)
+            .ToListAsync(cancellationToken);
 
-        if (emailTaken)
+        if (takenEmails.Count > 0)
         {
-            return null;
+            return new CreateCustomersResult([], takenEmails);
         }
 
-        customer.Id = Guid.CreateVersion7();
-        customer.CreatedAt = timeProvider.GetUtcNow();
-        dbContext.Customers.Add(customer);
+        DateTimeOffset now = timeProvider.GetUtcNow();
+        foreach (Customer customer in customers)
+        {
+            customer.Id = Guid.CreateVersion7();
+            customer.CreatedAt = now;
+        }
+
+        dbContext.Customers.AddRange(customers);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return customer;
+        return new CreateCustomersResult(customers, []);
     }
 
     public async Task<UpdateCustomersResult> UpdateAsync(

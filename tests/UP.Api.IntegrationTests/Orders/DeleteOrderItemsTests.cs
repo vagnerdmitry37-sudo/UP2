@@ -93,7 +93,7 @@ public sealed class DeleteOrderItemsTests(ApiFactory factory) : IntegrationTest(
         string accessToken = (await Client.RegisterAndLoginAsync(Email, Password)).AccessToken;
         HttpResponseMessage response = await Client.CreateOrderForNewCustomerAsync(accessToken, items);
         response.EnsureSuccessStatusCode();
-        return await response.ReadOrderAsync();
+        return await response.ReadCreatedOrderAsync();
     }
 
     private async Task<Product> SeedProductAsync(ProductType type, decimal price)

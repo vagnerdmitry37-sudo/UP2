@@ -87,7 +87,7 @@ public sealed class GetOrdersByIdsTests(ApiFactory factory) : IntegrationTest(fa
             accessToken,
             OrdersApi.NewItem(productId));
         response.EnsureSuccessStatusCode();
-        return await response.ReadOrderAsync();
+        return await response.ReadCreatedOrderAsync();
     }
 
     private async Task<Guid> SeedProductAsync()

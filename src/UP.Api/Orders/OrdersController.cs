@@ -18,19 +18,21 @@ public sealed class OrdersController(IOrderService orderService) : ControllerBas
 
     [HttpPost]
     [Authorize]
-    [ProducesResponseType<OrderResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<IReadOnlyList<OrderResponse>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<OrderResponse>> Create(
-        CreateOrderRequest request,
+    public async Task<ActionResult<IReadOnlyList<OrderResponse>>> Create(
+        [MinLength(1), MaxLength(MaxOrdersPerRequest)] IReadOnlyList<CreateOrderRequest> requests,
         CancellationToken cancellationToken)
     {
-        OrderResult result = await orderService.CreateAsync(request.ToOrder(), cancellationToken);
+        CreateOrdersResult result = await orderService.CreateAsync(
+            [.. requests.Select(request => request.ToOrder())],
+            cancellationToken);
 
         return result switch
         {
-            { Order: not null } => StatusCode(StatusCodes.Status201Created, result.Order.ToResponse()),
+            { Error: null } => StatusCode(StatusCodes.Status201Created, result.Created.ToResponses()),
             { Error: OrderError.CustomerNotFound or OrderError.ProductNotFound } => Problem(
                 statusCode: StatusCodes.Status404NotFound,
                 detail: result.ErrorDetail),

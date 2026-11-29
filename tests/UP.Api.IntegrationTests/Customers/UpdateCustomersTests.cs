@@ -99,11 +99,11 @@ public sealed class UpdateCustomersTests(ApiFactory factory) : IntegrationTest(f
 
     private async Task<Guid> CreateCustomerAsync(string accessToken, string name, string email)
     {
-        HttpResponseMessage response = await Client.CreateCustomerAsync(
+        HttpResponseMessage response = await Client.CreateCustomersAsync(
             accessToken,
             CustomersApi.NewCustomer(name, email));
         response.EnsureSuccessStatusCode();
-        return (await response.ReadCustomerAsync()).Id;
+        return (await response.ReadCreatedCustomerAsync()).Id;
     }
 
     private async Task ShouldBeUnchangedAsync(Guid id, string name, string email)

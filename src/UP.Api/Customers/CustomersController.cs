@@ -16,24 +16,32 @@ public sealed class CustomersController(ICustomerService customerService) : Cont
     private const int MaxCustomersPerRequest = 100;
 
     [HttpPost]
-    [ProducesResponseType<CustomerResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<IReadOnlyList<CustomerResponse>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<CustomerResponse>> Create(
-        CreateCustomerRequest request,
+    public async Task<ActionResult<IReadOnlyList<CustomerResponse>>> Create(
+        [MinLength(1), MaxLength(MaxCustomersPerRequest)] IReadOnlyList<CreateCustomerRequest> requests,
         CancellationToken cancellationToken)
     {
-        Customer? created = await customerService.CreateAsync(request.ToCustomer(), cancellationToken);
+        if (requests.DistinctBy(request => request.Email).Count() != requests.Count)
+        {
+            ModelState.AddModelError(string.Empty, "Each email can appear only once.");
+            return ValidationProblem(ModelState);
+        }
 
-        if (created is null)
+        CreateCustomersResult result = await customerService.CreateAsync(
+            [.. requests.Select(request => request.ToCustomer())],
+            cancellationToken);
+
+        if (result.TakenEmails.Count > 0)
         {
             return Problem(
                 statusCode: StatusCodes.Status409Conflict,
-                detail: $"A customer with email {request.Email} already exists.");
+                detail: $"Emails already used by other customers: {string.Join(", ", result.TakenEmails)}");
         }
 
-        return StatusCode(StatusCodes.Status201Created, created.ToResponse());
+        return StatusCode(StatusCodes.Status201Created, result.Created.ToResponses());
     }
 
     [HttpPut]

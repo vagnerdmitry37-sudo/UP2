@@ -33,7 +33,7 @@ public sealed class DeleteCustomersTests(ApiFactory factory) : IntegrationTest(f
         string accessToken = await SignInAsync();
         Guid customerWithOrderId = await Client.CreateCustomerIdAsync(accessToken);
         Guid customerWithoutOrdersId = await Client.CreateCustomerIdAsync(accessToken);
-        (await Client.CreateOrderAsync(accessToken, OrdersApi.NewOrder(customerWithOrderId)))
+        (await Client.CreateOrdersAsync(accessToken, OrdersApi.NewOrder(customerWithOrderId)))
             .EnsureSuccessStatusCode();
 
         HttpResponseMessage response = await Client.DeleteCustomersAsync(

@@ -14,9 +14,9 @@ public sealed class GetCustomersTests(ApiFactory factory) : IntegrationTest(fact
     public async Task Global_filter_finds_customers_by_part_of_name_email_or_phone_ignoring_case()
     {
         string accessToken = await SignInAsync();
-        await Client.CreateCustomerAsync(accessToken, CustomersApi.NewCustomer("Anna Novak", "anna@example.com", "+420 601 000 001"));
-        await Client.CreateCustomerAsync(accessToken, CustomersApi.NewCustomer("Petr Svoboda", "petr@mail.cz", "+420 777 000 002"));
-        await Client.CreateCustomerAsync(accessToken, CustomersApi.NewCustomer("Jana Dvorak", "jana@example.com", "+44 20 7946 0003"));
+        await Client.CreateCustomersAsync(accessToken, CustomersApi.NewCustomer("Anna Novak", "anna@example.com", "+420 601 000 001"));
+        await Client.CreateCustomersAsync(accessToken, CustomersApi.NewCustomer("Petr Svoboda", "petr@mail.cz", "+420 777 000 002"));
+        await Client.CreateCustomersAsync(accessToken, CustomersApi.NewCustomer("Jana Dvorak", "jana@example.com", "+44 20 7946 0003"));
 
         CustomersPageResponse byName = await SearchAsync(accessToken, "NOVAK");
         CustomersPageResponse byEmail = await SearchAsync(accessToken, "mail.cz");
@@ -32,7 +32,7 @@ public sealed class GetCustomersTests(ApiFactory factory) : IntegrationTest(fact
     public async Task Global_filter_treats_like_wildcards_as_plain_text()
     {
         string accessToken = await SignInAsync();
-        await Client.CreateCustomerAsync(accessToken, CustomersApi.NewCustomer("Anna Novak", "anna@example.com"));
+        await Client.CreateCustomersAsync(accessToken, CustomersApi.NewCustomer("Anna Novak", "anna@example.com"));
 
         CustomersPageResponse page = await SearchAsync(accessToken, "%");
 

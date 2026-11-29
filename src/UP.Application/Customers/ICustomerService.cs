@@ -4,7 +4,7 @@ namespace UP.Application.Customers;
 
 public interface ICustomerService
 {
-    Task<Customer?> CreateAsync(Customer customer, CancellationToken cancellationToken);
+    Task<CreateCustomersResult> CreateAsync(IReadOnlyList<Customer> customers, CancellationToken cancellationToken);
 
     Task<UpdateCustomersResult> UpdateAsync(IReadOnlyList<Customer> customers, CancellationToken cancellationToken);
 

@@ -45,7 +45,7 @@ public sealed class GetOrderTests(ApiFactory factory) : IntegrationTest(factory)
             OrdersApi.NewItem(productId, passengers: 2, startsAt: now.AddDays(2)));
         created.EnsureSuccessStatusCode();
 
-        HttpResponseMessage response = await Client.GetOrderAsync((await created.ReadOrderAsync()).Id, accessToken);
+        HttpResponseMessage response = await Client.GetOrderAsync((await created.ReadCreatedOrderAsync()).Id, accessToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         (await response.ReadOrderAsync()).Items.Select(item => item.Passengers).ShouldBe([1, 2, 3]);
@@ -110,7 +110,7 @@ public sealed class GetOrderTests(ApiFactory factory) : IntegrationTest(factory)
             accessToken,
             OrdersApi.NewItem(productId));
         response.EnsureSuccessStatusCode();
-        return await response.ReadOrderAsync();
+        return await response.ReadCreatedOrderAsync();
     }
 
     private async Task<Guid> SeedProductAsync()

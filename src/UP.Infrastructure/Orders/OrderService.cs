@@ -15,38 +15,53 @@ internal sealed class OrderService(AppDbContext dbContext, TimeProvider timeProv
     private const string NextNumberSql =
         "SELECT nextval('\"" + OrderConfiguration.NumberSequenceName + "\"') AS \"Value\"";
 
-    public async Task<OrderResult> CreateAsync(Order order, CancellationToken cancellationToken)
+    public async Task<CreateOrdersResult> CreateAsync(
+        IReadOnlyList<Order> orders,
+        CancellationToken cancellationToken)
     {
-        Customer? customer = await dbContext.Customers
-            .SingleOrDefaultAsync(customer => customer.Id == order.CustomerId, cancellationToken);
-        if (customer is null)
+        List<Guid> customerIds = [.. orders.Select(order => order.CustomerId.GetValueOrDefault()).Distinct()];
+        Dictionary<Guid, Customer> customers = await dbContext.Customers
+            .Where(customer => customerIds.Contains(customer.Id))
+            .ToDictionaryAsync(customer => customer.Id, cancellationToken);
+
+        List<Guid> missingCustomerIds = [.. customerIds.Where(id => !customers.ContainsKey(id))];
+        if (missingCustomerIds.Count > 0)
         {
-            return new OrderResult(null, OrderError.CustomerNotFound, $"Customer {order.CustomerId} not found.");
+            return new CreateOrdersResult(
+                [],
+                OrderError.CustomerNotFound,
+                $"Customers not found: {string.Join(", ", missingCustomerIds)}");
         }
 
-        order.Customer = customer;
         DateTimeOffset now = timeProvider.GetUtcNow();
 
-        OrderResult? itemsError = await PrepareItemsAsync(order.Items, now, cancellationToken);
+        OrderResult? itemsError = await PrepareItemsAsync(
+            [.. orders.SelectMany(order => order.Items)],
+            now,
+            cancellationToken);
         if (itemsError is not null)
         {
-            return itemsError;
+            return new CreateOrdersResult([], itemsError.Error, itemsError.ErrorDetail);
         }
 
-        long sequenceValue = await dbContext.Database
-            .SqlQueryRaw<long>(NextNumberSql)
-            .SingleAsync(cancellationToken);
+        foreach (Order order in orders)
+        {
+            long sequenceValue = await dbContext.Database
+                .SqlQueryRaw<long>(NextNumberSql)
+                .SingleAsync(cancellationToken);
 
-        order.Id = Guid.CreateVersion7();
-        order.Number = string.Create(CultureInfo.InvariantCulture, $"ORD-{now.Year}-{sequenceValue:D6}");
-        order.Status = OrderStatus.Pending;
-        order.CreatedAt = now;
-        order.TotalPrice = order.Items.Sum(item => item.TotalPrice);
+            order.Id = Guid.CreateVersion7();
+            order.Customer = customers[order.CustomerId.GetValueOrDefault()];
+            order.Number = string.Create(CultureInfo.InvariantCulture, $"ORD-{now.Year}-{sequenceValue:D6}");
+            order.Status = OrderStatus.Pending;
+            order.CreatedAt = now;
+            order.TotalPrice = order.Items.Sum(item => item.TotalPrice);
+        }
 
-        dbContext.Orders.Add(order);
+        dbContext.Orders.AddRange(orders);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new OrderResult(order);
+        return new CreateOrdersResult(orders);
     }
 
     public async Task<OrderItemResult> CreateItemAsync(
