@@ -3,12 +3,14 @@ using System.Net;
 using Microsoft.EntityFrameworkCore;
 
 using UP.Api.IntegrationTests.Auth;
+using UP.Api.IntegrationTests.Orders;
 using UP.Api.IntegrationTests.TestHost;
+using UP.Api.OrderItems;
 using UP.Api.Orders;
 using UP.Domain.Orders;
 using UP.Domain.Products;
 
-namespace UP.Api.IntegrationTests.Orders;
+namespace UP.Api.IntegrationTests.OrderItems;
 
 public sealed class UpdateOrderItemsTests(ApiFactory factory) : IntegrationTest(factory)
 {
@@ -35,10 +37,9 @@ public sealed class UpdateOrderItemsTests(ApiFactory factory) : IntegrationTest(
             ItemUpdate(transferItemId, excursion.Id, passengers: 1));
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        OrderResponse order = await response.ReadOrderAsync();
-        order.TotalPrice.ShouldBe(160m);
-        order.Items.Select(item => item.Id).ShouldBe([excursionItemId, transferItemId], ignoreOrder: true);
-        OrderItemResponse switched = order.Items.Single(item => item.Id == transferItemId);
+        IReadOnlyList<OrderItemResponse> items = await response.ReadOrderItemsAsync();
+        items.Select(item => item.Id).ShouldBe([excursionItemId, transferItemId]);
+        OrderItemResponse switched = items.Single(item => item.Id == transferItemId);
         switched.ProductId.ShouldBe(excursion.Id);
         switched.TotalPrice.ShouldBe(40m);
         Order stored = await ReadStoredOrderAsync(created.Id);

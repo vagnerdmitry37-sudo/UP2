@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace UP.Api.Orders;
+namespace UP.Api.OrderItems;
 
 public sealed record UpdateOrderItemRequest(
     Guid Id,

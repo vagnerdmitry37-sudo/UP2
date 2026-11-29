@@ -86,30 +86,6 @@ internal static class OrdersApi
             $"{OrdersRoute}?{string.Join("&", ids.Select(id => $"ids={id}"))}",
             accessToken);
 
-    public static Task<HttpResponseMessage> CreateOrderItemAsync(
-        this HttpClient client,
-        Guid orderId,
-        object item,
-        string? accessToken) =>
-        client.SendOrderRequestAsync(HttpMethod.Post, $"{OrdersRoute}/{orderId}/items", accessToken, item);
-
-    public static Task<HttpResponseMessage> UpdateOrderItemsAsync(
-        this HttpClient client,
-        Guid orderId,
-        string? accessToken,
-        params object[] items) =>
-        client.SendOrderRequestAsync(HttpMethod.Put, $"{OrdersRoute}/{orderId}/items", accessToken, items);
-
-    public static Task<HttpResponseMessage> DeleteOrderItemsAsync(
-        this HttpClient client,
-        Guid orderId,
-        string? accessToken,
-        params Guid[] itemIds) =>
-        client.SendOrderRequestAsync(
-            HttpMethod.Delete,
-            $"{OrdersRoute}/{orderId}/items?{string.Join("&", itemIds.Select(id => $"ids={id}"))}",
-            accessToken);
-
     public static async Task<OrderResponse> ReadOrderAsync(this HttpResponseMessage response) =>
         await response.Content.ReadFromJsonAsync<OrderResponse>(JsonOptions, CancellationToken)
         ?? throw new InvalidOperationException("Response has no order.");
@@ -120,10 +96,6 @@ internal static class OrdersApi
 
     public static async Task<OrderResponse> ReadCreatedOrderAsync(this HttpResponseMessage response) =>
         (await response.ReadOrdersAsync()).ShouldHaveSingleItem();
-
-    public static async Task<OrderItemResponse> ReadOrderItemAsync(this HttpResponseMessage response) =>
-        await response.Content.ReadFromJsonAsync<OrderItemResponse>(JsonOptions, CancellationToken)
-        ?? throw new InvalidOperationException("Response has no order item.");
 
     public static async Task<OrdersPageResponse> ReadOrdersPageAsync(this HttpResponseMessage response) =>
         await response.Content.ReadFromJsonAsync<OrdersPageResponse>(JsonOptions, CancellationToken)

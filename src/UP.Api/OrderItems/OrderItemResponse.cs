@@ -1,6 +1,6 @@
 using UP.Domain.Products;
 
-namespace UP.Api.Orders;
+namespace UP.Api.OrderItems;
 
 public sealed record OrderItemResponse(
     Guid Id,

@@ -1,0 +1,32 @@
+using Riok.Mapperly.Abstractions;
+
+using UP.Application.OrderItems;
+using UP.Domain.Orders;
+
+namespace UP.Api.OrderItems;
+
+[Mapper]
+internal static partial class OrderItemMapper
+{
+    [MapperIgnoreTarget(nameof(OrderItem.Id))]
+    [MapperIgnoreTarget(nameof(OrderItem.OrderId))]
+    [MapperIgnoreTarget(nameof(OrderItem.ProductType))]
+    [MapperIgnoreTarget(nameof(OrderItem.ProductName))]
+    [MapperIgnoreTarget(nameof(OrderItem.UnitPrice))]
+    [MapperIgnoreTarget(nameof(OrderItem.TotalPrice))]
+    public static partial OrderItem ToOrderItem(this CreateOrderItemRequest request);
+
+    [MapperIgnoreTarget(nameof(OrderItem.OrderId))]
+    [MapperIgnoreTarget(nameof(OrderItem.ProductType))]
+    [MapperIgnoreTarget(nameof(OrderItem.ProductName))]
+    [MapperIgnoreTarget(nameof(OrderItem.UnitPrice))]
+    [MapperIgnoreTarget(nameof(OrderItem.TotalPrice))]
+    public static partial OrderItem ToOrderItem(this UpdateOrderItemRequest request);
+
+    [MapperIgnoreSource(nameof(OrderItem.OrderId))]
+    public static partial OrderItemResponse ToResponse(this OrderItem item);
+
+    public static partial IReadOnlyList<OrderItemResponse> ToResponses(this IReadOnlyList<OrderItem> items);
+
+    public static partial OrderItemsPageResponse ToResponse(this OrderItemsPage page);
+}

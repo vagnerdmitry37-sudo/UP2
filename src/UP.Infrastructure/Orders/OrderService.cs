@@ -2,10 +2,11 @@ using System.Globalization;
 
 using Microsoft.EntityFrameworkCore;
 
+using UP.Application.OrderItems;
 using UP.Application.Orders;
 using UP.Domain.Customers;
 using UP.Domain.Orders;
-using UP.Domain.Products;
+using UP.Infrastructure.OrderItems;
 using UP.Infrastructure.Persistence;
 
 namespace UP.Infrastructure.Orders;
@@ -35,7 +36,8 @@ internal sealed class OrderService(AppDbContext dbContext, TimeProvider timeProv
 
         DateTimeOffset now = timeProvider.GetUtcNow();
 
-        OrderResult? itemsError = await PrepareItemsAsync(
+        OrderItemsResult? itemsError = await OrderItemPreparer.PrepareAsync(
+            dbContext,
             [.. orders.SelectMany(order => order.Items)],
             now,
             cancellationToken);
@@ -62,122 +64,6 @@ internal sealed class OrderService(AppDbContext dbContext, TimeProvider timeProv
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return new CreateOrdersResult(orders);
-    }
-
-    public async Task<OrderItemResult> CreateItemAsync(
-        Guid orderId,
-        OrderItem item,
-        CancellationToken cancellationToken)
-    {
-        Order? order = await dbContext.Orders
-            .Include(order => order.Items)
-            .SingleOrDefaultAsync(order => order.Id == orderId, cancellationToken);
-
-        if (order is null)
-        {
-            return new OrderItemResult(null, OrderError.OrderNotFound, $"Order {orderId} not found.");
-        }
-
-        OrderResult? itemError = await PrepareItemsAsync([item], timeProvider.GetUtcNow(), cancellationToken);
-        if (itemError is not null)
-        {
-            return new OrderItemResult(null, itemError.Error, itemError.ErrorDetail);
-        }
-
-        order.Items.Add(item);
-        order.TotalPrice = order.Items.Sum(orderItem => orderItem.TotalPrice);
-
-        await dbContext.SaveChangesAsync(cancellationToken);
-
-        return new OrderItemResult(item);
-    }
-
-    public async Task<OrderResult> UpdateItemsAsync(
-        Guid orderId,
-        IReadOnlyList<OrderItem> items,
-        CancellationToken cancellationToken)
-    {
-        Order? order = await dbContext.Orders
-            .Include(order => order.Items)
-            .Include(order => order.Customer)
-            .SingleOrDefaultAsync(order => order.Id == orderId, cancellationToken);
-
-        if (order is null)
-        {
-            return new OrderResult(null, OrderError.OrderNotFound, $"Order {orderId} not found.");
-        }
-
-        List<Guid> missingIds = [.. items
-            .Select(item => item.Id)
-            .Where(id => !order.Items.Exists(orderItem => orderItem.Id == id))];
-        if (missingIds.Count > 0)
-        {
-            return new OrderResult(
-                null,
-                OrderError.ItemNotFound,
-                $"Order items not found: {string.Join(", ", missingIds)}");
-        }
-
-        List<OrderItem> existingItems = [.. items.Select(item => order.Items.First(orderItem => orderItem.Id == item.Id))];
-
-        OrderResult? itemError = await PrepareItemsAsync([.. items], timeProvider.GetUtcNow(), cancellationToken);
-        if (itemError is not null)
-        {
-            return itemError;
-        }
-
-        for (int index = 0; index < items.Count; index++)
-        {
-            OrderItem item = items[index];
-            OrderItem existingItem = existingItems[index];
-            existingItem.ProductId = item.ProductId;
-            existingItem.ProductType = item.ProductType;
-            existingItem.ProductName = item.ProductName;
-            existingItem.UnitPrice = item.UnitPrice;
-            existingItem.StartsAt = item.StartsAt;
-            existingItem.Passengers = item.Passengers;
-            existingItem.PickupAddress = item.PickupAddress;
-            existingItem.Notes = item.Notes;
-            existingItem.TotalPrice = item.TotalPrice;
-        }
-
-        order.TotalPrice = order.Items.Sum(orderItem => orderItem.TotalPrice);
-
-        await dbContext.SaveChangesAsync(cancellationToken);
-
-        return new OrderResult(order);
-    }
-
-    public async Task<OrderResult> DeleteItemsAsync(
-        Guid orderId,
-        IReadOnlyList<Guid> itemIds,
-        CancellationToken cancellationToken)
-    {
-        Order? order = await dbContext.Orders
-            .Include(order => order.Items)
-            .Include(order => order.Customer)
-            .SingleOrDefaultAsync(order => order.Id == orderId, cancellationToken);
-
-        if (order is null)
-        {
-            return new OrderResult(null, OrderError.OrderNotFound, $"Order {orderId} not found.");
-        }
-
-        List<Guid> missingIds = [.. itemIds.Where(id => !order.Items.Exists(item => item.Id == id))];
-        if (missingIds.Count > 0)
-        {
-            return new OrderResult(
-                null,
-                OrderError.ItemNotFound,
-                $"Order items not found: {string.Join(", ", missingIds)}");
-        }
-
-        order.Items.RemoveAll(item => itemIds.Contains(item.Id));
-        order.TotalPrice = order.Items.Sum(orderItem => orderItem.TotalPrice);
-
-        await dbContext.SaveChangesAsync(cancellationToken);
-
-        return new OrderResult(order);
     }
 
     public async Task<UpdateOrdersResult> UpdateAsync(
@@ -280,48 +166,5 @@ internal sealed class OrderService(AppDbContext dbContext, TimeProvider timeProv
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return [];
-    }
-
-    private async Task<OrderResult?> PrepareItemsAsync(
-        List<OrderItem> items,
-        DateTimeOffset now,
-        CancellationToken cancellationToken)
-    {
-        OrderItem? pastItem = items.Find(item => item.StartsAt <= now);
-        if (pastItem is not null)
-        {
-            return new OrderResult(
-                null,
-                OrderError.StartsInPast,
-                $"Start time {pastItem.StartsAt:O} is in the past.");
-        }
-
-        List<Guid> productIds = [.. items.Select(item => item.ProductId).Distinct()];
-        Dictionary<Guid, Product> products = await dbContext.Products
-            .AsNoTracking()
-            .Where(product => productIds.Contains(product.Id))
-            .ToDictionaryAsync(product => product.Id, cancellationToken);
-
-        List<Guid> missingIds = [.. productIds.Where(id => !products.ContainsKey(id))];
-        if (missingIds.Count > 0)
-        {
-            return new OrderResult(
-                null,
-                OrderError.ProductNotFound,
-                $"Products not found: {string.Join(", ", missingIds)}");
-        }
-
-        foreach (OrderItem item in items)
-        {
-            Product product = products[item.ProductId];
-            item.Id = Guid.CreateVersion7();
-            item.ProductType = product.Type;
-            item.ProductName = product.Name;
-            item.UnitPrice = product.Price;
-            item.StartsAt = item.StartsAt.ToUniversalTime();
-            item.TotalPrice = OrderItemPricing.TotalPrice(product.Type, product.Price, item.Passengers);
-        }
-
-        return null;
     }
 }

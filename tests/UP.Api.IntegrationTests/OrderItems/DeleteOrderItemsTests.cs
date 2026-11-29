@@ -3,12 +3,13 @@ using System.Net;
 using Microsoft.EntityFrameworkCore;
 
 using UP.Api.IntegrationTests.Auth;
+using UP.Api.IntegrationTests.Orders;
 using UP.Api.IntegrationTests.TestHost;
 using UP.Api.Orders;
 using UP.Domain.Orders;
 using UP.Domain.Products;
 
-namespace UP.Api.IntegrationTests.Orders;
+namespace UP.Api.IntegrationTests.OrderItems;
 
 public sealed class DeleteOrderItemsTests(ApiFactory factory) : IntegrationTest(factory)
 {
@@ -34,10 +35,7 @@ public sealed class DeleteOrderItemsTests(ApiFactory factory) : IntegrationTest(
             accessToken,
             [.. excursionItemIds, excursionItemIds[0]]);
 
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        OrderResponse order = await response.ReadOrderAsync();
-        order.Items.Select(item => item.ProductId).ShouldBe([transfer.Id]);
-        order.TotalPrice.ShouldBe(100m);
+        response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
         Order stored = await StoredOrderAsync(created.Id);
         stored.Items.Select(item => item.ProductId).ShouldBe([transfer.Id]);
         stored.TotalPrice.ShouldBe(100m);

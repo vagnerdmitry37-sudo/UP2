@@ -1,4 +1,5 @@
 using UP.Api.Customers;
+using UP.Api.OrderItems;
 using UP.Domain.Orders;
 
 namespace UP.Api.Orders;

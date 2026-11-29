@@ -3,14 +3,16 @@ using System.Net;
 using Microsoft.EntityFrameworkCore;
 
 using UP.Api.IntegrationTests.Auth;
+using UP.Api.IntegrationTests.Orders;
 using UP.Api.IntegrationTests.TestHost;
+using UP.Api.OrderItems;
 using UP.Api.Orders;
 using UP.Domain.Orders;
 using UP.Domain.Products;
 
-namespace UP.Api.IntegrationTests.Orders;
+namespace UP.Api.IntegrationTests.OrderItems;
 
-public sealed class CreateOrderItemTests(ApiFactory factory) : IntegrationTest(factory)
+public sealed class CreateOrderItemsTests(ApiFactory factory) : IntegrationTest(factory)
 {
     private const string Email = "seller@example.com";
     private const string Password = "correct-horse-battery";
@@ -23,13 +25,13 @@ public sealed class CreateOrderItemTests(ApiFactory factory) : IntegrationTest(f
         OrderResponse created = await CreateOrderAsync(excursion.Id);
         string accessToken = (await Client.RegisterAndLoginAsync(Email, Password)).AccessToken;
 
-        HttpResponseMessage response = await Client.CreateOrderItemAsync(
+        HttpResponseMessage response = await Client.CreateOrderItemsAsync(
             created.Id,
-            OrdersApi.NewItem(transfer.Id, passengers: 3),
-            accessToken);
+            accessToken,
+            OrdersApi.NewItem(transfer.Id, passengers: 3));
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
-        OrderItemResponse item = await response.ReadOrderItemAsync();
+        OrderItemResponse item = (await response.ReadOrderItemsAsync()).ShouldHaveSingleItem();
         item.ProductId.ShouldBe(transfer.Id);
         item.UnitPrice.ShouldBe(100m);
         item.TotalPrice.ShouldBe(100m);
@@ -43,15 +45,40 @@ public sealed class CreateOrderItemTests(ApiFactory factory) : IntegrationTest(f
     }
 
     [Fact]
+    public async Task Several_items_are_added_in_one_request_and_counted_once_in_order_total()
+    {
+        Product excursion = await SeedProductAsync(ProductType.GroupExcursion, 40m);
+        Product transfer = await SeedProductAsync(ProductType.IndividualTransfer, 100m);
+        OrderResponse created = await CreateOrderAsync(excursion.Id);
+        string accessToken = (await Client.RegisterAndLoginAsync(Email, Password)).AccessToken;
+
+        HttpResponseMessage response = await Client.CreateOrderItemsAsync(
+            created.Id,
+            accessToken,
+            OrdersApi.NewItem(transfer.Id),
+            OrdersApi.NewItem(excursion.Id, passengers: 3));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        IReadOnlyList<OrderItemResponse> items = await response.ReadOrderItemsAsync();
+        items.Select(item => item.ProductId).ShouldBe([transfer.Id, excursion.Id]);
+        Order stored = await QueryDatabaseAsync(db => db.Orders
+            .AsNoTracking()
+            .Include(storedOrder => storedOrder.Items)
+            .SingleAsync(storedOrder => storedOrder.Id == created.Id, CancellationToken));
+        stored.Items.Count.ShouldBe(3);
+        stored.TotalPrice.ShouldBe(300m);
+    }
+
+    [Fact]
     public async Task Item_for_unknown_order_is_not_found()
     {
         Product product = await SeedProductAsync(ProductType.GroupExcursion, 40m);
         string accessToken = (await Client.RegisterAndLoginAsync(Email, Password)).AccessToken;
 
-        HttpResponseMessage response = await Client.CreateOrderItemAsync(
+        HttpResponseMessage response = await Client.CreateOrderItemsAsync(
             Guid.CreateVersion7(),
-            OrdersApi.NewItem(product.Id),
-            accessToken);
+            accessToken,
+            OrdersApi.NewItem(product.Id));
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
@@ -62,10 +89,10 @@ public sealed class CreateOrderItemTests(ApiFactory factory) : IntegrationTest(f
         Product product = await SeedProductAsync(ProductType.GroupExcursion, 40m);
         OrderResponse created = await CreateOrderAsync(product.Id);
 
-        HttpResponseMessage response = await Client.CreateOrderItemAsync(
+        HttpResponseMessage response = await Client.CreateOrderItemsAsync(
             created.Id,
-            OrdersApi.NewItem(product.Id),
-            accessToken: null);
+            accessToken: null,
+            OrdersApi.NewItem(product.Id));
 
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
         (await QueryDatabaseAsync(db => db.Set<OrderItem>().CountAsync(CancellationToken))).ShouldBe(1);

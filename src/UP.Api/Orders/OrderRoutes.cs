@@ -7,6 +7,4 @@ internal static class OrderRoutes
     public const string ById = "{id:guid}";
 
     public const string ByIds = "by-ids";
-
-    public const string Items = "{id:guid}/items";
 }
