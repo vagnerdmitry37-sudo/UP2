@@ -1,0 +1,150 @@
+using System.ComponentModel.DataAnnotations;
+
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+using UP.Application.Currencies;
+using UP.Domain.Currencies;
+
+namespace UP.Api.Currencies;
+
+[ApiController]
+[Route(CurrencyRoutes.Base)]
+[Authorize]
+public sealed class CurrenciesController(ICurrencyService currencyService) : ControllerBase
+{
+    private const int MaxCurrenciesPerRequest = 100;
+
+    [HttpPost]
+    [ProducesResponseType<IReadOnlyList<CurrencyResponse>>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<IReadOnlyList<CurrencyResponse>>> Create(
+        [MinLength(1), MaxLength(MaxCurrenciesPerRequest)] IReadOnlyList<CreateCurrencyRequest> requests,
+        CancellationToken cancellationToken)
+    {
+        if (requests.DistinctBy(request => request.Code).Count() != requests.Count)
+        {
+            ModelState.AddModelError(string.Empty, "Each code can appear only once.");
+            return ValidationProblem(ModelState);
+        }
+
+        CreateCurrenciesResult result = await currencyService.CreateAsync(
+            [.. requests.Select(request => request.ToCurrency())],
+            cancellationToken);
+
+        if (result.TakenCodes.Count > 0)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: $"Codes already used by other currencies: {string.Join(", ", result.TakenCodes)}");
+        }
+
+        return StatusCode(StatusCodes.Status201Created, result.Created.ToResponses());
+    }
+
+    [HttpPut]
+    [ProducesResponseType<IReadOnlyList<CurrencyResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<IReadOnlyList<CurrencyResponse>>> Update(
+        [MinLength(1), MaxLength(MaxCurrenciesPerRequest)] IReadOnlyList<UpdateCurrencyRequest> requests,
+        CancellationToken cancellationToken)
+    {
+        if (requests.DistinctBy(request => request.Id).Count() != requests.Count)
+        {
+            ModelState.AddModelError(string.Empty, "Each currency can appear only once.");
+            return ValidationProblem(ModelState);
+        }
+
+        if (requests.DistinctBy(request => request.Code).Count() != requests.Count)
+        {
+            ModelState.AddModelError(string.Empty, "Each code can appear only once.");
+            return ValidationProblem(ModelState);
+        }
+
+        UpdateCurrenciesResult result = await currencyService.UpdateAsync(
+            [.. requests.Select(request => request.ToCurrency())],
+            cancellationToken);
+
+        if (result.MissingIds.Count > 0)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                detail: $"Currencies not found: {string.Join(", ", result.MissingIds)}");
+        }
+
+        if (result.TakenCodes.Count > 0)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: $"Codes already used by other currencies: {string.Join(", ", result.TakenCodes)}");
+        }
+
+        return Ok(result.Updated.ToResponses());
+    }
+
+    [HttpGet]
+    [ProducesResponseType<CurrenciesPageResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<CurrenciesPageResponse>> GetAll(
+        [FromQuery] GetCurrenciesRequest request,
+        CancellationToken cancellationToken)
+    {
+        CurrenciesPage page = await currencyService.GetAllAsync(
+            request.First,
+            request.Rows,
+            request.GlobalFilter,
+            cancellationToken);
+
+        return Ok(page.ToResponse());
+    }
+
+    [HttpGet(CurrencyRoutes.ByIds)]
+    [ProducesResponseType<IReadOnlyList<CurrencyResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IReadOnlyList<CurrencyResponse>>> GetByIds(
+        [FromQuery, Required, MinLength(1), MaxLength(MaxCurrenciesPerRequest)] Guid[] ids,
+        CancellationToken cancellationToken)
+    {
+        Guid[] requestedIds = [.. ids.Distinct()];
+        IReadOnlyList<Currency> currencies = await currencyService.GetByIdsAsync(requestedIds, cancellationToken);
+
+        if (currencies.Count != requestedIds.Length)
+        {
+            IEnumerable<Guid> missingIds = requestedIds.Except(currencies.Select(currency => currency.Id));
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                detail: $"Currencies not found: {string.Join(", ", missingIds)}");
+        }
+
+        return Ok(currencies.ToResponses());
+    }
+
+    [HttpDelete]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(
+        [FromQuery, Required, MinLength(1), MaxLength(MaxCurrenciesPerRequest)] Guid[] ids,
+        CancellationToken cancellationToken)
+    {
+        IReadOnlyList<Guid> missingIds = await currencyService.DeleteAsync([.. ids.Distinct()], cancellationToken);
+
+        if (missingIds.Count > 0)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                detail: $"Currencies not found: {string.Join(", ", missingIds)}");
+        }
+
+        return NoContent();
+    }
+}

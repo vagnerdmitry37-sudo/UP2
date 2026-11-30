@@ -1,0 +1,8 @@
+namespace UP.Api.Currencies;
+
+internal static class CurrencyRoutes
+{
+    public const string Base = "api/currencies";
+
+    public const string ByIds = "by-ids";
+}
