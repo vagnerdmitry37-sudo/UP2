@@ -1,0 +1,8 @@
+namespace UP.Api.Languages;
+
+internal static class LanguageRoutes
+{
+    public const string Base = "api/languages";
+
+    public const string ByIds = "by-ids";
+}
