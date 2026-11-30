@@ -1,5 +1,6 @@
 using UP.Domain.Orders;
 using UP.Domain.Products;
+using UP.Domain.Settings;
 
 namespace UP.Api.ReferenceData;
 
@@ -21,5 +22,12 @@ internal static class ReferenceDataLabels
         OrderStatus.Cancelled => "Cancelled",
         OrderStatus.Completed => "Completed",
         _ => throw new ArgumentOutOfRangeException(nameof(status), status, null),
+    };
+
+    public static string Label(this Theme theme) => theme switch
+    {
+        Theme.Light => "Light",
+        Theme.Dark => "Dark",
+        _ => throw new ArgumentOutOfRangeException(nameof(theme), theme, null),
     };
 }

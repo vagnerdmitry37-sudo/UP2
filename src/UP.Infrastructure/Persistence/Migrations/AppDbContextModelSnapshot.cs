@@ -477,6 +477,21 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.ToTable("ProductPrices", (string)null);
                 });
 
+            modelBuilder.Entity("UP.Domain.Settings.UserSettings", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Theme")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("UserId");
+
+                    b.ToTable("UserSettings", (string)null);
+                });
+
             modelBuilder.Entity("UP.Infrastructure.Auth.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -677,6 +692,15 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Currency");
+                });
+
+            modelBuilder.Entity("UP.Domain.Settings.UserSettings", b =>
+                {
+                    b.HasOne("UP.Infrastructure.Identity.ApplicationUser", null)
+                        .WithOne()
+                        .HasForeignKey("UP.Domain.Settings.UserSettings", "UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("UP.Infrastructure.Auth.RefreshToken", b =>

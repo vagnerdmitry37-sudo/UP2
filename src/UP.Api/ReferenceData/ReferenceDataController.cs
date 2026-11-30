@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 
 using UP.Domain.Orders;
 using UP.Domain.Products;
+using UP.Domain.Settings;
 
 namespace UP.Api.ReferenceData;
 
@@ -13,5 +14,6 @@ public sealed class ReferenceDataController : ControllerBase
     [ProducesResponseType<ReferenceDataResponse>(StatusCodes.Status200OK)]
     public ActionResult<ReferenceDataResponse> Get() => Ok(new ReferenceDataResponse(
         [.. Enum.GetValues<ProductType>().Select(type => new ProductTypeOption(type, type.Label()))],
-        [.. Enum.GetValues<OrderStatus>().Select(status => new OrderStatusOption(status, status.Label()))]));
+        [.. Enum.GetValues<OrderStatus>().Select(status => new OrderStatusOption(status, status.Label()))],
+        [.. Enum.GetValues<Theme>().Select(theme => new ThemeOption(theme, theme.Label()))]));
 }

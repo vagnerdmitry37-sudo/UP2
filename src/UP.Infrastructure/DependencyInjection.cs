@@ -19,6 +19,7 @@ using UP.Application.Languages;
 using UP.Application.OrderItems;
 using UP.Application.Orders;
 using UP.Application.Products;
+using UP.Application.Settings;
 using UP.Infrastructure.Auth;
 using UP.Infrastructure.Currencies;
 using UP.Infrastructure.Customers;
@@ -30,6 +31,7 @@ using UP.Infrastructure.OrderItems;
 using UP.Infrastructure.Orders;
 using UP.Infrastructure.Persistence;
 using UP.Infrastructure.Products;
+using UP.Infrastructure.Settings;
 
 namespace UP.Infrastructure;
 
@@ -90,6 +92,7 @@ public static class DependencyInjection
         services.AddScoped<ICustomerService, CustomerService>();
         services.AddScoped<ICurrencyService, CurrencyService>();
         services.AddScoped<ILanguageService, LanguageService>();
+        services.AddScoped<IUserSettingsService, UserSettingsService>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IOrderItemService, OrderItemService>();
         services.AddScoped<IHistoryRecordService, HistoryRecordService>();

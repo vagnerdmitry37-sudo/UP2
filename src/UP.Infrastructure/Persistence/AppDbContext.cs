@@ -9,6 +9,7 @@ using UP.Domain.Images;
 using UP.Domain.Languages;
 using UP.Domain.Orders;
 using UP.Domain.Products;
+using UP.Domain.Settings;
 using UP.Infrastructure.Auth;
 using UP.Infrastructure.Identity;
 
@@ -28,6 +29,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Currency> Currencies => Set<Currency>();
 
     public DbSet<Language> Languages => Set<Language>();
+
+    public DbSet<UserSettings> UserSettings => Set<UserSettings>();
 
     public DbSet<Order> Orders => Set<Order>();
 
