@@ -7,7 +7,6 @@ using UP.Domain.HistoryRecords;
 using UP.Domain.Images;
 using UP.Domain.Orders;
 using UP.Domain.Products;
-using UP.Domain.UserProfiles;
 using UP.Infrastructure.Auth;
 using UP.Infrastructure.Identity;
 
@@ -19,8 +18,6 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     public DbSet<Product> Products => Set<Product>();
-
-    public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
 
     public DbSet<HistoryRecord> HistoryRecords => Set<HistoryRecord>();
 

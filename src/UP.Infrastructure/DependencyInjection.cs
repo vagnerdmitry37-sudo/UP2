@@ -17,7 +17,6 @@ using UP.Application.Images;
 using UP.Application.OrderItems;
 using UP.Application.Orders;
 using UP.Application.Products;
-using UP.Application.UserProfiles;
 using UP.Infrastructure.Auth;
 using UP.Infrastructure.Customers;
 using UP.Infrastructure.HistoryRecords;
@@ -27,7 +26,6 @@ using UP.Infrastructure.OrderItems;
 using UP.Infrastructure.Orders;
 using UP.Infrastructure.Persistence;
 using UP.Infrastructure.Products;
-using UP.Infrastructure.UserProfiles;
 
 namespace UP.Infrastructure;
 
@@ -88,7 +86,6 @@ public static class DependencyInjection
         services.AddScoped<ICustomerService, CustomerService>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IOrderItemService, OrderItemService>();
-        services.AddScoped<IUserProfileService, UserProfileService>();
         services.AddScoped<IHistoryRecordService, HistoryRecordService>();
         services.AddScoped<HistoryInterceptor>();
 
