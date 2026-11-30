@@ -31,5 +31,9 @@ internal sealed class CurrencyConfiguration : IEntityTypeConfiguration<Currency>
             .IsRequired();
 
         builder.HasIndex(currency => currency.Code).IsUnique();
+
+        builder.HasIndex(currency => currency.IsBase)
+            .IsUnique()
+            .HasFilter("\"IsBase\"");
     }
 }

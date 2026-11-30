@@ -11,8 +11,6 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
     private const int NameMaxLength = 200;
     private const int SeoDescriptionMaxLength = 160;
     private const int ShortDescriptionMaxLength = 200;
-    private const int PricePrecision = 18;
-    private const int PriceScale = 2;
 
     public void Configure(EntityTypeBuilder<Product> builder)
     {
@@ -38,8 +36,10 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasMaxLength(ShortDescriptionMaxLength)
             .IsRequired();
 
-        builder.Property(product => product.Price)
-            .HasPrecision(PricePrecision, PriceScale);
+        builder.HasMany(product => product.Prices)
+            .WithOne()
+            .HasForeignKey(price => price.ProductId)
+            .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(product => product.Type);
     }

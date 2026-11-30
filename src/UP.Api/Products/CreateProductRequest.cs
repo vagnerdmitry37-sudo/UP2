@@ -8,5 +8,5 @@ public sealed record CreateProductRequest(
     [EnumDataType(typeof(ProductType))] ProductType Type,
     [Required, MaxLength(200)] string Name,
     [Required, MaxLength(160)] string SeoDescription,
-    [Range(0d, double.MaxValue)] decimal Price,
+    [Required, MinLength(1)] IReadOnlyList<ProductPriceRequest> Prices,
     [Required(AllowEmptyStrings = true), MaxLength(200)] string ShortDescription = "");

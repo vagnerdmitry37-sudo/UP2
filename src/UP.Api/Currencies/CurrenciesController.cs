@@ -30,6 +30,12 @@ public sealed class CurrenciesController(ICurrencyService currencyService) : Con
             return ValidationProblem(ModelState);
         }
 
+        if (requests.Count(request => request.IsBase) > 1)
+        {
+            ModelState.AddModelError(string.Empty, "Only one currency can be the base currency.");
+            return ValidationProblem(ModelState);
+        }
+
         CreateCurrenciesResult result = await currencyService.CreateAsync(
             [.. requests.Select(request => request.ToCurrency())],
             cancellationToken);
@@ -39,6 +45,14 @@ public sealed class CurrenciesController(ICurrencyService currencyService) : Con
             return Problem(
                 statusCode: StatusCodes.Status409Conflict,
                 detail: $"Codes already used by other currencies: {string.Join(", ", result.TakenCodes)}");
+        }
+
+        if (result.BaseBlock is { } block)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: $"{block.ProductsWithoutPrice} products have no price in {block.Code}. "
+                    + $"Add their {block.Code} price first, then make it the base currency.");
         }
 
         return StatusCode(StatusCodes.Status201Created, result.Created.ToResponses());
@@ -66,6 +80,12 @@ public sealed class CurrenciesController(ICurrencyService currencyService) : Con
             return ValidationProblem(ModelState);
         }
 
+        if (requests.Count(request => request.IsBase) > 1)
+        {
+            ModelState.AddModelError(string.Empty, "Only one currency can be the base currency.");
+            return ValidationProblem(ModelState);
+        }
+
         UpdateCurrenciesResult result = await currencyService.UpdateAsync(
             [.. requests.Select(request => request.ToCurrency())],
             cancellationToken);
@@ -82,6 +102,14 @@ public sealed class CurrenciesController(ICurrencyService currencyService) : Con
             return Problem(
                 statusCode: StatusCodes.Status409Conflict,
                 detail: $"Codes already used by other currencies: {string.Join(", ", result.TakenCodes)}");
+        }
+
+        if (result.BaseBlock is { } block)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: $"{block.ProductsWithoutPrice} products have no price in {block.Code}. "
+                    + $"Add their {block.Code} price first, then make it the base currency.");
         }
 
         return Ok(result.Updated.ToResponses());
@@ -132,17 +160,32 @@ public sealed class CurrenciesController(ICurrencyService currencyService) : Con
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Delete(
         [FromQuery, Required, MinLength(1), MaxLength(MaxCurrenciesPerRequest)] Guid[] ids,
         CancellationToken cancellationToken)
     {
-        IReadOnlyList<Guid> missingIds = await currencyService.DeleteAsync([.. ids.Distinct()], cancellationToken);
+        DeleteCurrenciesResult result = await currencyService.DeleteAsync([.. ids.Distinct()], cancellationToken);
 
-        if (missingIds.Count > 0)
+        if (result.MissingIds.Count > 0)
         {
             return Problem(
                 statusCode: StatusCodes.Status404NotFound,
-                detail: $"Currencies not found: {string.Join(", ", missingIds)}");
+                detail: $"Currencies not found: {string.Join(", ", result.MissingIds)}");
+        }
+
+        if (result.BaseCode is not null)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: $"{result.BaseCode} is the base currency. Make another currency the base first.");
+        }
+
+        if (result.CodesInPrices.Count > 0)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: $"Currencies are used in product prices: {string.Join(", ", result.CodesInPrices)}");
         }
 
         return NoContent();

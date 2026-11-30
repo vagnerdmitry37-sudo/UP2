@@ -167,6 +167,9 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("IsBase")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -181,6 +184,10 @@ namespace UP.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("Code")
                         .IsUnique();
+
+                    b.HasIndex("IsBase")
+                        .IsUnique()
+                        .HasFilter("\"IsBase\"");
 
                     b.ToTable("Currencies", (string)null);
                 });
@@ -423,10 +430,6 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
-                    b.Property<decimal>("Price")
-                        .HasPrecision(18, 2)
-                        .HasColumnType("numeric(18,2)");
-
                     b.Property<string>("SeoDescription")
                         .IsRequired()
                         .HasMaxLength(160)
@@ -447,6 +450,25 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.HasIndex("Type");
 
                     b.ToTable("Products", (string)null);
+                });
+
+            modelBuilder.Entity("UP.Domain.Products.ProductPrice", b =>
+                {
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CurrencyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.HasKey("ProductId", "CurrencyId");
+
+                    b.HasIndex("CurrencyId");
+
+                    b.ToTable("ProductPrices", (string)null);
                 });
 
             modelBuilder.Entity("UP.Infrastructure.Auth.RefreshToken", b =>
@@ -634,6 +656,23 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("UP.Domain.Products.ProductPrice", b =>
+                {
+                    b.HasOne("UP.Domain.Currencies.Currency", "Currency")
+                        .WithMany()
+                        .HasForeignKey("CurrencyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("UP.Domain.Products.Product", null)
+                        .WithMany("Prices")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Currency");
+                });
+
             modelBuilder.Entity("UP.Infrastructure.Auth.RefreshToken", b =>
                 {
                     b.HasOne("UP.Infrastructure.Identity.ApplicationUser", null)
@@ -651,6 +690,11 @@ namespace UP.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("UP.Domain.Orders.Order", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("UP.Domain.Products.Product", b =>
+                {
+                    b.Navigation("Prices");
                 });
 #pragma warning restore 612, 618
         }

@@ -13,6 +13,7 @@ namespace UP.Api.Products;
 public sealed class ProductsController(IProductService productService) : ControllerBase
 {
     private const int MaxProductsPerRequest = 100;
+    private const string PricesKey = "Prices";
 
     [HttpPost]
     [Authorize]
@@ -23,11 +24,21 @@ public sealed class ProductsController(IProductService productService) : Control
         [MinLength(1), MaxLength(MaxProductsPerRequest)] IReadOnlyList<CreateProductRequest> requests,
         CancellationToken cancellationToken)
     {
-        IReadOnlyList<Product> created = await productService.CreateAsync(
+        if (HasDuplicateCurrencies(requests.Select(request => request.Prices)))
+        {
+            return DuplicateCurrenciesProblem();
+        }
+
+        CreateProductsResult result = await productService.CreateAsync(
             [.. requests.Select(request => request.ToProduct())],
             cancellationToken);
 
-        return StatusCode(StatusCodes.Status201Created, created.ToResponses());
+        if (result.PricesError is { } pricesError)
+        {
+            return PricesProblem(pricesError);
+        }
+
+        return StatusCode(StatusCodes.Status201Created, result.Created.ToResponses());
     }
 
     [HttpGet]
@@ -80,6 +91,11 @@ public sealed class ProductsController(IProductService productService) : Control
             return ValidationProblem(ModelState);
         }
 
+        if (HasDuplicateCurrencies(requests.Select(request => request.Prices)))
+        {
+            return DuplicateCurrenciesProblem();
+        }
+
         UpdateProductsResult result = await productService.UpdateAsync(
             [.. requests.Select(request => request.ToProduct())],
             cancellationToken);
@@ -89,6 +105,11 @@ public sealed class ProductsController(IProductService productService) : Control
             return Problem(
                 statusCode: StatusCodes.Status404NotFound,
                 detail: $"Products not found: {string.Join(", ", result.MissingIds)}");
+        }
+
+        if (result.PricesError is { } pricesError)
+        {
+            return PricesProblem(pricesError);
         }
 
         return Ok(result.Updated.ToResponses());
@@ -122,5 +143,28 @@ public sealed class ProductsController(IProductService productService) : Control
         }
 
         return NoContent();
+    }
+
+    private static bool HasDuplicateCurrencies(IEnumerable<IReadOnlyList<ProductPriceRequest>> priceLists) =>
+        priceLists.Any(prices => prices.DistinctBy(price => price.CurrencyId).Count() != prices.Count);
+
+    private ActionResult DuplicateCurrenciesProblem()
+    {
+        ModelState.AddModelError(PricesKey, "Each currency can have only one price.");
+        return ValidationProblem(ModelState);
+    }
+
+    private ActionResult PricesProblem(ProductPricesError error)
+    {
+        string message = error switch
+        {
+            { MissingCurrencyIds.Count: > 0 } =>
+                $"Currencies not found: {string.Join(", ", error.MissingCurrencyIds)}",
+            { BaseCurrencyCode: null } => "Add a base currency before pricing products.",
+            _ => $"Enter a price in the base currency ({error.BaseCurrencyCode}).",
+        };
+
+        ModelState.AddModelError(PricesKey, message);
+        return ValidationProblem(ModelState);
     }
 }

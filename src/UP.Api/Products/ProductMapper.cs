@@ -22,6 +22,22 @@ internal static partial class ProductMapper
 
     public static partial IReadOnlyList<ProductDetailsResponse> ToResponses(this IReadOnlyList<ProductDetails> products);
 
+    [MapperIgnoreTarget(nameof(ProductPrice.ProductId))]
+    [MapperIgnoreTarget(nameof(ProductPrice.Currency))]
+    private static partial ProductPrice ToPrice(this ProductPriceRequest request);
+
+    private static IReadOnlyList<ProductPriceResponse> ToPriceResponses(List<ProductPrice> prices) =>
+    [
+        .. prices
+            .OrderByDescending(price => price.Currency!.IsBase)
+            .ThenBy(price => price.Currency!.Code, StringComparer.Ordinal)
+            .Select(price => new ProductPriceResponse(
+                price.CurrencyId,
+                price.Currency!.Code,
+                price.Currency.Symbol,
+                price.Amount)),
+    ];
+
     public static partial ProductsQuery ToQuery(this GetProductsRequest request);
 
     public static partial ProductsPageResponse ToResponse(this ProductsPage page);

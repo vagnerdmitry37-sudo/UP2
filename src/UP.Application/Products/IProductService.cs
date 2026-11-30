@@ -4,7 +4,7 @@ namespace UP.Application.Products;
 
 public interface IProductService
 {
-    Task<IReadOnlyList<Product>> CreateAsync(IReadOnlyList<Product> products, CancellationToken cancellationToken);
+    Task<CreateProductsResult> CreateAsync(IReadOnlyList<Product> products, CancellationToken cancellationToken);
 
     Task<ProductsPage> GetAllAsync(ProductsQuery query, CancellationToken cancellationToken);
 

@@ -34,7 +34,7 @@ public sealed class UpdateProductTests(ApiFactory factory) : IntegrationTest(fac
         product.Id.ShouldBe(created.Id);
         product.Type.ShouldBe(ProductType.IndividualTransfer);
         product.Name.ShouldBe("Airport to hotel");
-        product.Price.ShouldBe(40m);
+        product.Prices.ShouldHaveSingleItem().Amount.ShouldBe(40m);
     }
 
     [Fact]

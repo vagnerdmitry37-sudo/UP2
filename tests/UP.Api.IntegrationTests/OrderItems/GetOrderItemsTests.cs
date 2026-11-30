@@ -93,7 +93,7 @@ public sealed class GetOrderItemsTests(ApiFactory factory) : IntegrationTest(fac
             Type = ProductType.GroupExcursion,
             Name = "Group excursion",
             SeoDescription = "Seeded for an order item test",
-            Price = 40m,
+            Prices = BasePrices(40m),
         };
         await QueryDatabaseAsync(db =>
         {

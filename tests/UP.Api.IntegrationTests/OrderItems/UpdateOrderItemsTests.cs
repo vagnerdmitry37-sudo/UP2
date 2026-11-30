@@ -144,7 +144,7 @@ public sealed class UpdateOrderItemsTests(ApiFactory factory) : IntegrationTest(
             Type = type,
             Name = $"{type} product",
             SeoDescription = "Seeded for an order test",
-            Price = price,
+            Prices = BasePrices(price),
         };
         await QueryDatabaseAsync(db =>
         {

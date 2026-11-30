@@ -5,4 +5,5 @@ public sealed record CurrencyResponse(
     string Code,
     string Name,
     string Symbol,
+    bool IsBase,
     DateTimeOffset CreatedAt);

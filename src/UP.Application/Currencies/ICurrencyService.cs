@@ -8,7 +8,7 @@ public interface ICurrencyService
 
     Task<UpdateCurrenciesResult> UpdateAsync(IReadOnlyList<Currency> currencies, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<Guid>> DeleteAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken);
+    Task<DeleteCurrenciesResult> DeleteAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken);
 
     Task<CurrenciesPage> GetAllAsync(int first, int rows, string? globalFilter, CancellationToken cancellationToken);
 

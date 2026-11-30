@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
+using UP.Api.IntegrationTests.TestHost;
 using UP.Api.Products;
 
 namespace UP.Api.IntegrationTests.Products;
@@ -30,7 +31,7 @@ internal static class ProductsApi
             type,
             name,
             seoDescription,
-            price,
+            prices = new[] { new { currencyId = IntegrationTest.BaseCurrencyId, amount = price } },
         };
 
     public static Task<HttpResponseMessage> CreateProductsAsync(

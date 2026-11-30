@@ -8,4 +8,4 @@ public sealed record ProductResponse(
     string Name,
     string SeoDescription,
     string ShortDescription,
-    decimal Price);
+    IReadOnlyList<ProductPriceResponse> Prices);

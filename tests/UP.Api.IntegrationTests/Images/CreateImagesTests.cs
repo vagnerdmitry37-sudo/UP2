@@ -295,7 +295,7 @@ public sealed class CreateImagesTests(ApiFactory factory) : IntegrationTest(fact
             Type = ProductType.GroupExcursion,
             Name = "Old Town Walk",
             SeoDescription = "Three hours through the historic centre",
-            Price = 25.50m,
+            Prices = BasePrices(25.50m),
         };
 
         await QueryDatabaseAsync(db =>

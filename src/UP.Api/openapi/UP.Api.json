@@ -3927,6 +3927,26 @@
                 }
               }
             }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -4363,6 +4383,10 @@
           },
           "symbol": {
             "type": "string"
+          },
+          "isBase": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -4458,7 +4482,7 @@
           "type",
           "name",
           "seoDescription",
-          "price"
+          "prices"
         ],
         "type": "object",
         "properties": {
@@ -4471,9 +4495,11 @@
           "seoDescription": {
             "type": "string"
           },
-          "price": {
-            "type": "number",
-            "format": "double"
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductPriceRequest"
+            }
           },
           "shortDescription": {
             "type": "string",
@@ -4506,6 +4532,7 @@
           "code",
           "name",
           "symbol",
+          "isBase",
           "createdAt"
         ],
         "type": "object",
@@ -4522,6 +4549,9 @@
           },
           "symbol": {
             "type": "string"
+          },
+          "isBase": {
+            "type": "boolean"
           },
           "createdAt": {
             "type": "string",
@@ -4954,7 +4984,7 @@
           "name",
           "seoDescription",
           "shortDescription",
-          "price",
+          "prices",
           "images"
         ],
         "type": "object",
@@ -4975,15 +5005,59 @@
           "shortDescription": {
             "type": "string"
           },
-          "price": {
-            "type": "number",
-            "format": "double"
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductPriceResponse"
+            }
           },
           "images": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ImageResponse"
             }
+          }
+        }
+      },
+      "ProductPriceRequest": {
+        "required": [
+          "currencyId",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "currencyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "ProductPriceResponse": {
+        "required": [
+          "currencyId",
+          "currencyCode",
+          "currencySymbol",
+          "amount"
+        ],
+        "type": "object",
+        "properties": {
+          "currencyId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "currencySymbol": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -4994,7 +5068,7 @@
           "name",
           "seoDescription",
           "shortDescription",
-          "price"
+          "prices"
         ],
         "type": "object",
         "properties": {
@@ -5014,9 +5088,11 @@
           "shortDescription": {
             "type": "string"
           },
-          "price": {
-            "type": "number",
-            "format": "double"
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductPriceResponse"
+            }
           }
         }
       },
@@ -5127,6 +5203,10 @@
           },
           "symbol": {
             "type": "string"
+          },
+          "isBase": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -5260,7 +5340,7 @@
           "type",
           "name",
           "seoDescription",
-          "price"
+          "prices"
         ],
         "type": "object",
         "properties": {
@@ -5277,9 +5357,11 @@
           "seoDescription": {
             "type": "string"
           },
-          "price": {
-            "type": "number",
-            "format": "double"
+          "prices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductPriceRequest"
+            }
           },
           "shortDescription": {
             "type": "string",

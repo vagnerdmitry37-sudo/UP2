@@ -28,7 +28,7 @@ public sealed class CreateProductTests(ApiFactory factory) : IntegrationTest(fac
         product.Type.ShouldBe(ProductType.GroupExcursion);
         product.Name.ShouldBe("Old Town Walk");
         product.SeoDescription.ShouldBe("Three hours through the historic centre");
-        product.Price.ShouldBe(25.50m);
+        product.Prices.ShouldHaveSingleItem().Amount.ShouldBe(25.50m);
     }
 
     [Fact]
@@ -134,7 +134,7 @@ public sealed class CreateProductTests(ApiFactory factory) : IntegrationTest(fac
                 type = "GroupExcursion",
                 name = "Old Town Walk",
                 seoDescription = "Three hours through the historic centre",
-                price = "25.50",
+                prices = new[] { new { currencyId = BaseCurrencyId, amount = "25.50" } },
             });
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);

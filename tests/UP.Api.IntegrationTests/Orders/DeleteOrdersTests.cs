@@ -83,7 +83,7 @@ public sealed class DeleteOrdersTests(ApiFactory factory) : IntegrationTest(fact
             Type = ProductType.GroupExcursion,
             Name = "Day trip to Bamberg",
             SeoDescription = "Seeded for an order test",
-            Price = 40m,
+            Prices = BasePrices(40m),
         };
         await QueryDatabaseAsync(db =>
         {

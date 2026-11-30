@@ -5,6 +5,8 @@ using Amazon.S3.Model;
 
 using Microsoft.Extensions.DependencyInjection;
 
+using UP.Domain.Currencies;
+using UP.Domain.Products;
 using UP.Infrastructure.Persistence;
 
 namespace UP.Api.IntegrationTests.TestHost;
@@ -20,7 +22,28 @@ public abstract class IntegrationTest(ApiFactory factory) : IAsyncLifetime
 
     protected static CancellationToken CancellationToken => TestContext.Current.CancellationToken;
 
-    public async ValueTask InitializeAsync() => await Factory.ResetDatabaseAsync();
+    public static readonly Guid BaseCurrencyId = Guid.Parse("01938000-0000-7000-8000-000000000001");
+
+    public async ValueTask InitializeAsync()
+    {
+        await Factory.ResetDatabaseAsync();
+        await QueryDatabaseAsync(db =>
+        {
+            db.Currencies.Add(new Currency
+            {
+                Id = BaseCurrencyId,
+                Code = "EUR",
+                Name = "Euro",
+                Symbol = "€",
+                IsBase = true,
+                CreatedAt = DateTimeOffset.UtcNow,
+            });
+            return db.SaveChangesAsync(CancellationToken);
+        });
+    }
+
+    protected static List<ProductPrice> BasePrices(decimal amount) =>
+        [new() { CurrencyId = BaseCurrencyId, Amount = amount }];
 
     public ValueTask DisposeAsync()
     {

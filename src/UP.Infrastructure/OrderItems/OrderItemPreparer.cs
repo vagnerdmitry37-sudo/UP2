@@ -26,9 +26,17 @@ internal static class OrderItemPreparer
         }
 
         List<Guid> productIds = [.. items.Select(item => item.ProductId).Distinct()];
-        Dictionary<Guid, Product> products = await dbContext.Products
+        Dictionary<Guid, PricedProduct> products = await dbContext.Products
             .AsNoTracking()
             .Where(product => productIds.Contains(product.Id))
+            .Select(product => new PricedProduct(
+                product.Id,
+                product.Type,
+                product.Name,
+                product.Prices
+                    .Where(price => price.Currency!.IsBase)
+                    .Select(price => (decimal?)price.Amount)
+                    .FirstOrDefault()))
             .ToDictionaryAsync(product => product.Id, cancellationToken);
 
         List<Guid> missingIds = [.. productIds.Where(id => !products.ContainsKey(id))];
@@ -42,15 +50,19 @@ internal static class OrderItemPreparer
 
         foreach (OrderItem item in items)
         {
-            Product product = products[item.ProductId];
+            PricedProduct product = products[item.ProductId];
+            decimal unitPrice = product.BasePrice
+                ?? throw new InvalidOperationException($"Product {product.Id} has no price in the base currency.");
             item.Id = Guid.CreateVersion7();
             item.ProductType = product.Type;
             item.ProductName = product.Name;
-            item.UnitPrice = product.Price;
+            item.UnitPrice = unitPrice;
             item.StartsAt = item.StartsAt.ToUniversalTime();
-            item.TotalPrice = OrderItemPricing.TotalPrice(product.Type, product.Price, item.Passengers);
+            item.TotalPrice = OrderItemPricing.TotalPrice(product.Type, unitPrice, item.Passengers);
         }
 
         return null;
     }
+
+    private sealed record PricedProduct(Guid Id, ProductType Type, string Name, decimal? BasePrice);
 }

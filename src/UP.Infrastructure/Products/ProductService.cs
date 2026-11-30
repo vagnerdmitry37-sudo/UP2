@@ -1,7 +1,10 @@
+using System.Linq.Expressions;
+
 using Microsoft.EntityFrameworkCore;
 
 using UP.Application.Images;
 using UP.Application.Products;
+using UP.Domain.Currencies;
 using UP.Domain.Images;
 using UP.Domain.Products;
 using UP.Infrastructure.Persistence;
@@ -12,19 +15,37 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
 {
     private const string LikeEscape = @"\";
 
-    public async Task<IReadOnlyList<Product>> CreateAsync(
+    private static readonly Expression<Func<Product, decimal>> BasePrice = product => product.Prices
+        .Where(price => price.Currency!.IsBase)
+        .Select(price => price.Amount)
+        .FirstOrDefault();
+
+    public async Task<CreateProductsResult> CreateAsync(
         IReadOnlyList<Product> products,
         CancellationToken cancellationToken)
     {
+        (Dictionary<Guid, Currency> currencies, ProductPricesError? pricesError) =
+            await LoadPriceCurrenciesAsync(products, cancellationToken);
+
+        if (pricesError is not null)
+        {
+            return new CreateProductsResult([], pricesError);
+        }
+
         foreach (Product product in products)
         {
             product.Id = Guid.CreateVersion7();
+            foreach (ProductPrice price in product.Prices)
+            {
+                price.ProductId = product.Id;
+                price.Currency = currencies[price.CurrencyId];
+            }
         }
 
         dbContext.Products.AddRange(products);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return products;
+        return new CreateProductsResult(products, null);
     }
 
     public async Task<ProductsPage> GetAllAsync(ProductsQuery query, CancellationToken cancellationToken)
@@ -44,6 +65,8 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
         List<Product> items = await Sort(matching, query.SortField, query.SortOrder)
             .Skip(query.First)
             .Take(query.Rows)
+            .Include(product => product.Prices)
+            .ThenInclude(price => price.Currency)
             .ToListAsync(cancellationToken);
 
         return new ProductsPage(items, totalRecords);
@@ -55,6 +78,8 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
     {
         List<Product> products = await dbContext.Products
             .AsNoTracking()
+            .Include(product => product.Prices)
+            .ThenInclude(price => price.Currency)
             .Where(product => ids.Contains(product.Id))
             .ToListAsync(cancellationToken);
 
@@ -80,24 +105,38 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
     {
         List<Guid> ids = [.. products.Select(product => product.Id)];
         List<Product> existingProducts = await dbContext.Products
+            .Include(product => product.Prices)
+            .ThenInclude(price => price.Currency)
             .Where(product => ids.Contains(product.Id))
             .ToListAsync(cancellationToken);
         List<Guid> missingIds = [.. ids.Except(existingProducts.Select(product => product.Id))];
 
         if (missingIds.Count > 0)
         {
-            return new UpdateProductsResult([], missingIds);
+            return new UpdateProductsResult([], missingIds, null);
+        }
+
+        (Dictionary<Guid, Currency> currencies, ProductPricesError? pricesError) =
+            await LoadPriceCurrenciesAsync(products, cancellationToken);
+
+        if (pricesError is not null)
+        {
+            return new UpdateProductsResult([], [], pricesError);
         }
 
         foreach (Product existingProduct in existingProducts)
         {
             Product product = products.First(product => product.Id == existingProduct.Id);
             dbContext.Entry(existingProduct).CurrentValues.SetValues(product);
+            ReplacePrices(existingProduct, product.Prices, currencies);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new UpdateProductsResult(products, []);
+        return new UpdateProductsResult(
+            [.. ids.Select(id => existingProducts.First(product => product.Id == id))],
+            [],
+            null);
     }
 
     public async Task<DeleteProductsResult> DeleteAsync(
@@ -134,6 +173,58 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
         return new DeleteProductsResult([], []);
     }
 
+    private async Task<(Dictionary<Guid, Currency> Currencies, ProductPricesError? Error)> LoadPriceCurrenciesAsync(
+        IReadOnlyList<Product> products,
+        CancellationToken cancellationToken)
+    {
+        List<Guid> currencyIds =
+            [.. products.SelectMany(product => product.Prices).Select(price => price.CurrencyId).Distinct()];
+        Dictionary<Guid, Currency> currencies = await dbContext.Currencies
+            .Where(currency => currencyIds.Contains(currency.Id) || currency.IsBase)
+            .ToDictionaryAsync(currency => currency.Id, cancellationToken);
+
+        List<Guid> missingCurrencyIds = [.. currencyIds.Where(id => !currencies.ContainsKey(id))];
+        if (missingCurrencyIds.Count > 0)
+        {
+            return (currencies, new ProductPricesError(missingCurrencyIds, null));
+        }
+
+        Currency? baseCurrency = currencies.Values.FirstOrDefault(currency => currency.IsBase);
+        bool missingBasePrice = baseCurrency is null
+            || products.Any(product => !product.Prices.Exists(price => price.CurrencyId == baseCurrency.Id));
+
+        return missingBasePrice
+            ? (currencies, new ProductPricesError([], baseCurrency?.Code))
+            : (currencies, null);
+    }
+
+    private static void ReplacePrices(
+        Product existingProduct,
+        List<ProductPrice> prices,
+        Dictionary<Guid, Currency> currencies)
+    {
+        existingProduct.Prices.RemoveAll(existing =>
+            !prices.Exists(price => price.CurrencyId == existing.CurrencyId));
+
+        foreach (ProductPrice price in prices)
+        {
+            ProductPrice? existing = existingProduct.Prices.Find(each => each.CurrencyId == price.CurrencyId);
+            if (existing is not null)
+            {
+                existing.Amount = price.Amount;
+                continue;
+            }
+
+            existingProduct.Prices.Add(new ProductPrice
+            {
+                ProductId = existingProduct.Id,
+                CurrencyId = price.CurrencyId,
+                Currency = currencies[price.CurrencyId],
+                Amount = price.Amount,
+            });
+        }
+    }
+
     private static IQueryable<Product> Sort(
         IQueryable<Product> products,
         ProductSortField? sortField,
@@ -150,8 +241,8 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
                 ? products.OrderByDescending(product => product.Type)
                 : products.OrderBy(product => product.Type),
             ProductSortField.Price => descending
-                ? products.OrderByDescending(product => product.Price)
-                : products.OrderBy(product => product.Price),
+                ? products.OrderByDescending(BasePrice)
+                : products.OrderBy(BasePrice),
             _ => descending
                 ? products.OrderByDescending(product => product.Id)
                 : products.OrderBy(product => product.Id),

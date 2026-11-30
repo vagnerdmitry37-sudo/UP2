@@ -9,5 +9,5 @@ public sealed record ProductDetailsResponse(
     string Name,
     string SeoDescription,
     string ShortDescription,
-    decimal Price,
+    IReadOnlyList<ProductPriceResponse> Prices,
     IReadOnlyList<ImageResponse> Images);

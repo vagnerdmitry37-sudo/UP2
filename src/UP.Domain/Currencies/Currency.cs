@@ -10,5 +10,7 @@ public sealed class Currency
 
     public string Symbol { get; set; } = string.Empty;
 
+    public bool IsBase { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 }
