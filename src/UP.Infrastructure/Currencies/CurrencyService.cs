@@ -29,8 +29,7 @@ internal sealed class CurrencyService(AppDbContext dbContext, TimeProvider timeP
         }
 
         Currency? oldBase = await dbContext.Currencies.FirstOrDefaultAsync(currency => currency.IsBase, cancellationToken);
-        Currency? newBase = currencies.FirstOrDefault(currency => currency.IsBase)
-            ?? (oldBase is null ? currencies[0] : null);
+        Currency? newBase = oldBase is null ? currencies[0] : null;
 
         DateTimeOffset now = timeProvider.GetUtcNow();
         foreach (Currency currency in currencies)
@@ -78,9 +77,6 @@ internal sealed class CurrencyService(AppDbContext dbContext, TimeProvider timeP
             return new UpdateCurrenciesResult([], [], takenCodes);
         }
 
-        Currency? newBase = existingCurrencies.FirstOrDefault(existing =>
-            !existing.IsBase && currencies.Any(currency => currency.Id == existing.Id && currency.IsBase));
-
         foreach (Currency existingCurrency in existingCurrencies)
         {
             Currency currency = currencies.First(currency => currency.Id == existingCurrency.Id);
@@ -93,18 +89,27 @@ internal sealed class CurrencyService(AppDbContext dbContext, TimeProvider timeP
             }
         }
 
-        if (newBase is not null)
-        {
-            Currency? oldBase = await dbContext.Currencies.FirstOrDefaultAsync(currency => currency.IsBase, cancellationToken);
-            await MoveBaseAsync(oldBase, newBase, cancellationToken);
-        }
-
-        await SaveWithBaseAsync(newBase?.Id, cancellationToken);
+        await dbContext.SaveChangesAsync(cancellationToken);
 
         return new UpdateCurrenciesResult(
             [.. ids.Select(id => existingCurrencies.First(currency => currency.Id == id))],
             [],
             []);
+    }
+
+    public async Task<Currency?> UpdateBaseCurrencyAsync(Guid id, CancellationToken cancellationToken)
+    {
+        Currency? newBase = await dbContext.Currencies.FirstOrDefaultAsync(currency => currency.Id == id, cancellationToken);
+        if (newBase is null || newBase.IsBase)
+        {
+            return newBase;
+        }
+
+        Currency? oldBase = await dbContext.Currencies.FirstOrDefaultAsync(currency => currency.IsBase, cancellationToken);
+        await MoveBaseAsync(oldBase, newBase, cancellationToken);
+        await SaveWithBaseAsync(newBase.Id, cancellationToken);
+
+        return newBase;
     }
 
     public async Task<DeleteCurrenciesResult> DeleteAsync(

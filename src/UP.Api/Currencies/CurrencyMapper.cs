@@ -10,9 +10,11 @@ internal static partial class CurrencyMapper
 {
     [MapperIgnoreTarget(nameof(Currency.Id))]
     [MapperIgnoreTarget(nameof(Currency.CreatedAt))]
+    [MapperIgnoreTarget(nameof(Currency.IsBase))]
     public static partial Currency ToCurrency(this CreateCurrencyRequest request);
 
     [MapperIgnoreTarget(nameof(Currency.CreatedAt))]
+    [MapperIgnoreTarget(nameof(Currency.IsBase))]
     public static partial Currency ToCurrency(this UpdateCurrencyRequest request);
 
     public static partial CurrencyResponse ToResponse(this Currency currency);

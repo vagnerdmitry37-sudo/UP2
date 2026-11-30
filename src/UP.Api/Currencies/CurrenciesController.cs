@@ -30,12 +30,6 @@ public sealed class CurrenciesController(ICurrencyService currencyService) : Con
             return ValidationProblem(ModelState);
         }
 
-        if (requests.Count(request => request.IsBase) > 1)
-        {
-            ModelState.AddModelError(string.Empty, "Only one currency can be the base currency.");
-            return ValidationProblem(ModelState);
-        }
-
         CreateCurrenciesResult result = await currencyService.CreateAsync(
             [.. requests.Select(request => request.ToCurrency())],
             cancellationToken);
@@ -72,12 +66,6 @@ public sealed class CurrenciesController(ICurrencyService currencyService) : Con
             return ValidationProblem(ModelState);
         }
 
-        if (requests.Count(request => request.IsBase) > 1)
-        {
-            ModelState.AddModelError(string.Empty, "Only one currency can be the base currency.");
-            return ValidationProblem(ModelState);
-        }
-
         UpdateCurrenciesResult result = await currencyService.UpdateAsync(
             [.. requests.Select(request => request.ToCurrency())],
             cancellationToken);
@@ -97,6 +85,26 @@ public sealed class CurrenciesController(ICurrencyService currencyService) : Con
         }
 
         return Ok(result.Updated.ToResponses());
+    }
+
+    [HttpPut(CurrencyRoutes.BaseCurrency)]
+    [ProducesResponseType<CurrencyResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<CurrencyResponse>> UpdateBaseCurrency(
+        UpdateBaseCurrencyRequest request,
+        CancellationToken cancellationToken)
+    {
+        Currency? baseCurrency = await currencyService.UpdateBaseCurrencyAsync(request.CurrencyId, cancellationToken);
+        if (baseCurrency is null)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                detail: $"Currency not found: {request.CurrencyId}");
+        }
+
+        return Ok(baseCurrency.ToResponse());
     }
 
     [HttpGet]
