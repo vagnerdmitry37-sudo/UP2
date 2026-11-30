@@ -11,4 +11,6 @@ public sealed class ProductPrice
     public Currency? Currency { get; set; }
 
     public decimal Amount { get; set; }
+
+    public bool IsCalculated { get; set; }
 }

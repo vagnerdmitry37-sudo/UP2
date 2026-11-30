@@ -19,6 +19,8 @@ internal sealed class ProductPriceConfiguration : IEntityTypeConfiguration<Produ
         builder.Property(price => price.Amount)
             .HasPrecision(AmountPrecision, AmountScale);
 
+        builder.Ignore(price => price.IsCalculated);
+
         builder.HasOne(price => price.Currency)
             .WithMany()
             .HasForeignKey(price => price.CurrencyId)

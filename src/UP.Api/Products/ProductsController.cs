@@ -17,10 +17,10 @@ public sealed class ProductsController(IProductService productService) : Control
 
     [HttpPost]
     [Authorize]
-    [ProducesResponseType<IReadOnlyList<ProductResponse>>(StatusCodes.Status201Created)]
+    [ProducesResponseType<IReadOnlyList<ProductDetailsResponse>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<IReadOnlyList<ProductResponse>>> Create(
+    public async Task<ActionResult<IReadOnlyList<ProductDetailsResponse>>> Create(
         [MinLength(1), MaxLength(MaxProductsPerRequest)] IReadOnlyList<CreateProductRequest> requests,
         CancellationToken cancellationToken)
     {
@@ -38,7 +38,11 @@ public sealed class ProductsController(IProductService productService) : Control
             return PricesProblem(pricesError);
         }
 
-        return StatusCode(StatusCodes.Status201Created, result.Created.ToResponses());
+        IReadOnlyList<ProductDetails> created = await productService.GetByIdsAsync(
+            [.. result.Created.Select(product => product.Id)],
+            cancellationToken);
+
+        return StatusCode(StatusCodes.Status201Created, created.ToResponses());
     }
 
     [HttpGet]
@@ -77,11 +81,11 @@ public sealed class ProductsController(IProductService productService) : Control
 
     [HttpPut]
     [Authorize]
-    [ProducesResponseType<IReadOnlyList<ProductResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<IReadOnlyList<ProductDetailsResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<IReadOnlyList<ProductResponse>>> Update(
+    public async Task<ActionResult<IReadOnlyList<ProductDetailsResponse>>> Update(
         [MinLength(1), MaxLength(MaxProductsPerRequest)] IReadOnlyList<UpdateProductRequest> requests,
         CancellationToken cancellationToken)
     {
@@ -112,7 +116,11 @@ public sealed class ProductsController(IProductService productService) : Control
             return PricesProblem(pricesError);
         }
 
-        return Ok(result.Updated.ToResponses());
+        IReadOnlyList<ProductDetails> updated = await productService.GetByIdsAsync(
+            [.. result.Updated.Select(product => product.Id)],
+            cancellationToken);
+
+        return Ok(updated.ToResponses());
     }
 
     [HttpDelete]

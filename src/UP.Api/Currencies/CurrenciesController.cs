@@ -47,14 +47,6 @@ public sealed class CurrenciesController(ICurrencyService currencyService) : Con
                 detail: $"Codes already used by other currencies: {string.Join(", ", result.TakenCodes)}");
         }
 
-        if (result.BaseBlock is { } block)
-        {
-            return Problem(
-                statusCode: StatusCodes.Status409Conflict,
-                detail: $"{block.ProductsWithoutPrice} products have no price in {block.Code}. "
-                    + $"Add their {block.Code} price first, then make it the base currency.");
-        }
-
         return StatusCode(StatusCodes.Status201Created, result.Created.ToResponses());
     }
 
@@ -102,14 +94,6 @@ public sealed class CurrenciesController(ICurrencyService currencyService) : Con
             return Problem(
                 statusCode: StatusCodes.Status409Conflict,
                 detail: $"Codes already used by other currencies: {string.Join(", ", result.TakenCodes)}");
-        }
-
-        if (result.BaseBlock is { } block)
-        {
-            return Problem(
-                statusCode: StatusCodes.Status409Conflict,
-                detail: $"{block.ProductsWithoutPrice} products have no price in {block.Code}. "
-                    + $"Add their {block.Code} price first, then make it the base currency.");
         }
 
         return Ok(result.Updated.ToResponses());

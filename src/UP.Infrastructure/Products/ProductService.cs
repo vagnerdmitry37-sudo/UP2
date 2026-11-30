@@ -69,6 +69,8 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             .ThenInclude(price => price.Currency)
             .ToListAsync(cancellationToken);
 
+        await AddCalculatedPricesAsync(items, cancellationToken);
+
         return new ProductsPage(items, totalRecords);
     }
 
@@ -82,6 +84,8 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             .ThenInclude(price => price.Currency)
             .Where(product => ids.Contains(product.Id))
             .ToListAsync(cancellationToken);
+
+        await AddCalculatedPricesAsync(products, cancellationToken);
 
         IReadOnlyList<PublicImage> images = await imageService.GetAllAsync(
             ImageEntityType.Product,
@@ -171,6 +175,16 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
         await imageService.DeleteAllAsync(ImageEntityType.Product, ids, cancellationToken);
 
         return new DeleteProductsResult([], []);
+    }
+
+    private async Task AddCalculatedPricesAsync(List<Product> products, CancellationToken cancellationToken)
+    {
+        List<Currency> currencies = await dbContext.Currencies.AsNoTracking().ToListAsync(cancellationToken);
+
+        foreach (Product product in products)
+        {
+            product.AddCalculatedPrices(currencies);
+        }
     }
 
     private async Task<(Dictionary<Guid, Currency> Currencies, ProductPricesError? Error)> LoadPriceCurrenciesAsync(

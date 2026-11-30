@@ -6,4 +6,5 @@ public sealed record CurrencyResponse(
     string Name,
     string Symbol,
     bool IsBase,
+    decimal Rate,
     DateTimeOffset CreatedAt);

@@ -1,3 +1,5 @@
+using UP.Domain.Currencies;
+
 namespace UP.Domain.Products;
 
 public sealed class Product
@@ -13,4 +15,30 @@ public sealed class Product
     public string ShortDescription { get; set; } = string.Empty;
 
     public List<ProductPrice> Prices { get; set; } = [];
+
+    public void AddCalculatedPrices(IReadOnlyList<Currency> currencies)
+    {
+        ProductPrice? basePrice = Prices.Find(price => price.Currency?.IsBase == true);
+        if (basePrice is null)
+        {
+            return;
+        }
+
+        foreach (Currency currency in currencies)
+        {
+            if (Prices.Exists(price => price.CurrencyId == currency.Id))
+            {
+                continue;
+            }
+
+            Prices.Add(new ProductPrice
+            {
+                ProductId = Id,
+                CurrencyId = currency.Id,
+                Currency = currency,
+                Amount = currency.FromBase(basePrice.Amount),
+                IsCalculated = true,
+            });
+        }
+    }
 }

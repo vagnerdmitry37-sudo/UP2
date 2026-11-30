@@ -2,6 +2,8 @@ namespace UP.Domain.Currencies;
 
 public sealed class Currency
 {
+    private const int AmountDecimals = 2;
+
     public Guid Id { get; set; }
 
     public string Code { get; set; } = string.Empty;
@@ -12,5 +14,10 @@ public sealed class Currency
 
     public bool IsBase { get; set; }
 
+    public decimal Rate { get; set; } = 1m;
+
     public DateTimeOffset CreatedAt { get; set; }
+
+    public decimal FromBase(decimal baseAmount) =>
+        Math.Round(baseAmount * Rate, AmountDecimals, MidpointRounding.AwayFromZero);
 }

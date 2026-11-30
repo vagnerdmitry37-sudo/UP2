@@ -24,6 +24,7 @@ internal static partial class ProductMapper
 
     [MapperIgnoreTarget(nameof(ProductPrice.ProductId))]
     [MapperIgnoreTarget(nameof(ProductPrice.Currency))]
+    [MapperIgnoreTarget(nameof(ProductPrice.IsCalculated))]
     private static partial ProductPrice ToPrice(this ProductPriceRequest request);
 
     private static IReadOnlyList<ProductPriceResponse> ToPriceResponses(List<ProductPrice> prices) =>
@@ -35,7 +36,8 @@ internal static partial class ProductMapper
                 price.CurrencyId,
                 price.Currency!.Code,
                 price.Currency.Symbol,
-                price.Amount)),
+                price.Amount,
+                price.IsCalculated)),
     ];
 
     public static partial ProductsQuery ToQuery(this GetProductsRequest request);

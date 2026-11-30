@@ -82,7 +82,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ProductResponse"
+                    "$ref": "#/components/schemas/ProductDetailsResponse"
                   }
                 }
               },
@@ -90,7 +90,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ProductResponse"
+                    "$ref": "#/components/schemas/ProductDetailsResponse"
                   }
                 }
               },
@@ -98,7 +98,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ProductResponse"
+                    "$ref": "#/components/schemas/ProductDetailsResponse"
                   }
                 }
               }
@@ -280,7 +280,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ProductResponse"
+                    "$ref": "#/components/schemas/ProductDetailsResponse"
                   }
                 }
               },
@@ -288,7 +288,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ProductResponse"
+                    "$ref": "#/components/schemas/ProductDetailsResponse"
                   }
                 }
               },
@@ -296,7 +296,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ProductResponse"
+                    "$ref": "#/components/schemas/ProductDetailsResponse"
                   }
                 }
               }
@@ -4371,7 +4371,8 @@
         "required": [
           "code",
           "name",
-          "symbol"
+          "symbol",
+          "rate"
         ],
         "type": "object",
         "properties": {
@@ -4383,6 +4384,10 @@
           },
           "symbol": {
             "type": "string"
+          },
+          "rate": {
+            "type": "number",
+            "format": "double"
           },
           "isBase": {
             "type": "boolean",
@@ -4533,6 +4538,7 @@
           "name",
           "symbol",
           "isBase",
+          "rate",
           "createdAt"
         ],
         "type": "object",
@@ -4552,6 +4558,10 @@
           },
           "isBase": {
             "type": "boolean"
+          },
+          "rate": {
+            "type": "number",
+            "format": "double"
           },
           "createdAt": {
             "type": "string",
@@ -5041,7 +5051,8 @@
           "currencyId",
           "currencyCode",
           "currencySymbol",
-          "amount"
+          "amount",
+          "isCalculated"
         ],
         "type": "object",
         "properties": {
@@ -5058,6 +5069,9 @@
           "amount": {
             "type": "number",
             "format": "double"
+          },
+          "isCalculated": {
+            "type": "boolean"
           }
         }
       },
@@ -5187,7 +5201,8 @@
           "id",
           "code",
           "name",
-          "symbol"
+          "symbol",
+          "rate"
         ],
         "type": "object",
         "properties": {
@@ -5203,6 +5218,10 @@
           },
           "symbol": {
             "type": "string"
+          },
+          "rate": {
+            "type": "number",
+            "format": "double"
           },
           "isBase": {
             "type": "boolean",

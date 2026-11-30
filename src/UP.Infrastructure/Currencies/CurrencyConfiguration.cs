@@ -10,6 +10,8 @@ internal sealed class CurrencyConfiguration : IEntityTypeConfiguration<Currency>
     private const int CodeLength = 3;
     private const int NameMaxLength = 100;
     private const int SymbolMaxLength = 5;
+    private const int RatePrecision = 18;
+    private const int RateScale = 6;
 
     public void Configure(EntityTypeBuilder<Currency> builder)
     {
@@ -29,6 +31,10 @@ internal sealed class CurrencyConfiguration : IEntityTypeConfiguration<Currency>
         builder.Property(currency => currency.Symbol)
             .HasMaxLength(SymbolMaxLength)
             .IsRequired();
+
+        builder.Property(currency => currency.Rate)
+            .HasPrecision(RatePrecision, RateScale)
+            .HasDefaultValue(1m);
 
         builder.HasIndex(currency => currency.Code).IsUnique();
 

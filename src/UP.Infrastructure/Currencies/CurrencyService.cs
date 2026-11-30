@@ -11,6 +11,7 @@ namespace UP.Infrastructure.Currencies;
 internal sealed class CurrencyService(AppDbContext dbContext, TimeProvider timeProvider) : ICurrencyService
 {
     private const string LikeEscape = @"\";
+    private const int RateDecimals = 6;
 
     public async Task<CreateCurrenciesResult> CreateAsync(
         IReadOnlyList<Currency> currencies,
@@ -27,30 +28,25 @@ internal sealed class CurrencyService(AppDbContext dbContext, TimeProvider timeP
             return new CreateCurrenciesResult([], takenCodes);
         }
 
-        Currency? newBase = currencies.FirstOrDefault(currency => currency.IsBase);
-        if (newBase is not null)
-        {
-            int productCount = await dbContext.Products.CountAsync(cancellationToken);
-            if (productCount > 0)
-            {
-                return new CreateCurrenciesResult([], [], new BaseCurrencyBlock(newBase.Code, productCount));
-            }
-        }
-
-        if (newBase is null && !await dbContext.Currencies.AnyAsync(currency => currency.IsBase, cancellationToken))
-        {
-            newBase = currencies[0];
-            newBase.IsBase = true;
-        }
+        Currency? oldBase = await dbContext.Currencies.FirstOrDefaultAsync(currency => currency.IsBase, cancellationToken);
+        Currency? newBase = currencies.FirstOrDefault(currency => currency.IsBase)
+            ?? (oldBase is null ? currencies[0] : null);
 
         DateTimeOffset now = timeProvider.GetUtcNow();
         foreach (Currency currency in currencies)
         {
             currency.Id = Guid.CreateVersion7();
             currency.CreatedAt = now;
+            currency.IsBase = false;
         }
 
         dbContext.Currencies.AddRange(currencies);
+
+        if (newBase is not null)
+        {
+            await MoveBaseAsync(oldBase, newBase, cancellationToken);
+        }
+
         await SaveWithBaseAsync(newBase?.Id, cancellationToken);
 
         return new CreateCurrenciesResult(currencies, []);
@@ -85,32 +81,22 @@ internal sealed class CurrencyService(AppDbContext dbContext, TimeProvider timeP
         Currency? newBase = existingCurrencies.FirstOrDefault(existing =>
             !existing.IsBase && currencies.Any(currency => currency.Id == existing.Id && currency.IsBase));
 
-        if (newBase is not null)
-        {
-            Guid newBaseId = newBase.Id;
-            int productsWithoutPrice = await dbContext.Products
-                .CountAsync(
-                    product => !product.Prices.Any(price => price.CurrencyId == newBaseId),
-                    cancellationToken);
-
-            if (productsWithoutPrice > 0)
-            {
-                string code = currencies.First(currency => currency.Id == newBase.Id).Code;
-                return new UpdateCurrenciesResult([], [], [], new BaseCurrencyBlock(code, productsWithoutPrice));
-            }
-        }
-
         foreach (Currency existingCurrency in existingCurrencies)
         {
             Currency currency = currencies.First(currency => currency.Id == existingCurrency.Id);
             existingCurrency.Code = currency.Code;
             existingCurrency.Name = currency.Name;
             existingCurrency.Symbol = currency.Symbol;
+            if (!existingCurrency.IsBase)
+            {
+                existingCurrency.Rate = currency.Rate;
+            }
         }
 
         if (newBase is not null)
         {
-            newBase.IsBase = true;
+            Currency? oldBase = await dbContext.Currencies.FirstOrDefaultAsync(currency => currency.IsBase, cancellationToken);
+            await MoveBaseAsync(oldBase, newBase, cancellationToken);
         }
 
         await SaveWithBaseAsync(newBase?.Id, cancellationToken);
@@ -197,6 +183,38 @@ internal sealed class CurrencyService(AppDbContext dbContext, TimeProvider timeP
             .ToListAsync(cancellationToken);
 
         return [.. ids.Select(id => currencies.Find(currency => currency.Id == id)).OfType<Currency>()];
+    }
+
+    private async Task MoveBaseAsync(Currency? oldBase, Currency newBase, CancellationToken cancellationToken)
+    {
+        if (oldBase is not null)
+        {
+            Guid oldBaseId = oldBase.Id;
+            Guid newBaseId = newBase.Id;
+            List<ProductPrice> basePricesToConvert = await dbContext.Set<ProductPrice>()
+                .AsNoTracking()
+                .Where(price => price.CurrencyId == oldBaseId
+                    && !dbContext.Set<ProductPrice>().Any(other =>
+                        other.ProductId == price.ProductId && other.CurrencyId == newBaseId))
+                .ToListAsync(cancellationToken);
+
+            dbContext.Set<ProductPrice>().AddRange(basePricesToConvert.Select(price => new ProductPrice
+            {
+                ProductId = price.ProductId,
+                CurrencyId = newBaseId,
+                Amount = newBase.FromBase(price.Amount),
+            }));
+
+            decimal newBaseRate = newBase.Rate;
+            await dbContext.Currencies.LoadAsync(cancellationToken);
+            foreach (Currency currency in dbContext.Currencies.Local)
+            {
+                currency.Rate = Math.Round(currency.Rate / newBaseRate, RateDecimals, MidpointRounding.AwayFromZero);
+            }
+        }
+
+        newBase.Rate = 1m;
+        newBase.IsBase = true;
     }
 
     private async Task SaveWithBaseAsync(Guid? newBaseId, CancellationToken cancellationToken)
