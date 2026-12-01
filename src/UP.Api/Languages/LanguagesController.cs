@@ -87,6 +87,37 @@ public sealed class LanguagesController(ILanguageService languageService) : Cont
         return Ok(result.Updated.ToResponses());
     }
 
+    [HttpPut(LanguageRoutes.DefaultLanguage)]
+    [ProducesResponseType<LanguageResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<LanguageResponse>> UpdateDefaultLanguage(
+        UpdateDefaultLanguageRequest request,
+        CancellationToken cancellationToken)
+    {
+        UpdateDefaultLanguageResult result =
+            await languageService.UpdateDefaultLanguageAsync(request.LanguageId, cancellationToken);
+
+        if (result.DefaultLanguage is null)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                detail: $"Language not found: {request.LanguageId}");
+        }
+
+        if (result.ProductNamesWithoutTranslation.Count > 0)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: $"Products without a {result.DefaultLanguage.Code} translation: "
+                    + string.Join(", ", result.ProductNamesWithoutTranslation));
+        }
+
+        return Ok(result.DefaultLanguage.ToResponse());
+    }
+
     [HttpGet]
     [ProducesResponseType<LanguagesPageResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -132,17 +163,32 @@ public sealed class LanguagesController(ILanguageService languageService) : Cont
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Delete(
         [FromQuery, Required, MinLength(1), MaxLength(MaxLanguagesPerRequest)] Guid[] ids,
         CancellationToken cancellationToken)
     {
-        IReadOnlyList<Guid> missingIds = await languageService.DeleteAsync([.. ids.Distinct()], cancellationToken);
+        DeleteLanguagesResult result = await languageService.DeleteAsync([.. ids.Distinct()], cancellationToken);
 
-        if (missingIds.Count > 0)
+        if (result.MissingIds.Count > 0)
         {
             return Problem(
                 statusCode: StatusCodes.Status404NotFound,
-                detail: $"Languages not found: {string.Join(", ", missingIds)}");
+                detail: $"Languages not found: {string.Join(", ", result.MissingIds)}");
+        }
+
+        if (result.DefaultCode is not null)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: $"{result.DefaultCode} is the default language. Make another language the default first.");
+        }
+
+        if (result.CodesInTranslations.Count > 0)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: $"Languages are used in product translations: {string.Join(", ", result.CodesInTranslations)}");
         }
 
         return NoContent();

@@ -6,6 +6,7 @@ using UP.Application.Images;
 using UP.Application.Products;
 using UP.Domain.Currencies;
 using UP.Domain.Images;
+using UP.Domain.Languages;
 using UP.Domain.Products;
 using UP.Infrastructure.Persistence;
 
@@ -29,7 +30,15 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
 
         if (pricesError is not null)
         {
-            return new CreateProductsResult([], pricesError);
+            return new CreateProductsResult([], pricesError, null);
+        }
+
+        (Dictionary<Guid, Language> languages, ProductTranslationsError? translationsError) =
+            await LoadTranslationLanguagesAsync(products, cancellationToken);
+
+        if (translationsError is not null)
+        {
+            return new CreateProductsResult([], null, translationsError);
         }
 
         foreach (Product product in products)
@@ -40,12 +49,18 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
                 price.ProductId = product.Id;
                 price.Currency = currencies[price.CurrencyId];
             }
+
+            foreach (ProductTranslation translation in product.Translations)
+            {
+                translation.ProductId = product.Id;
+                translation.Language = languages[translation.LanguageId];
+            }
         }
 
         dbContext.Products.AddRange(products);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new CreateProductsResult(products, null);
+        return new CreateProductsResult(products, null, null);
     }
 
     public async Task<ProductsPage> GetAllAsync(ProductsQuery query, CancellationToken cancellationToken)
@@ -58,7 +73,11 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             matching = matching.Where(product =>
                 EF.Functions.ILike(product.Name, pattern, LikeEscape)
                 || EF.Functions.ILike(product.SeoDescription, pattern, LikeEscape)
-                || EF.Functions.ILike(product.ShortDescription, pattern, LikeEscape));
+                || EF.Functions.ILike(product.ShortDescription, pattern, LikeEscape)
+                || product.Translations.Any(translation =>
+                    EF.Functions.ILike(translation.Name, pattern, LikeEscape)
+                    || EF.Functions.ILike(translation.SeoDescription, pattern, LikeEscape)
+                    || EF.Functions.ILike(translation.ShortDescription, pattern, LikeEscape)));
         }
 
         int totalRecords = await matching.CountAsync(cancellationToken);
@@ -82,6 +101,8 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             .AsNoTracking()
             .Include(product => product.Prices)
             .ThenInclude(price => price.Currency)
+            .Include(product => product.Translations)
+            .ThenInclude(translation => translation.Language)
             .Where(product => ids.Contains(product.Id))
             .ToListAsync(cancellationToken);
 
@@ -111,13 +132,14 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
         List<Product> existingProducts = await dbContext.Products
             .Include(product => product.Prices)
             .ThenInclude(price => price.Currency)
+            .Include(product => product.Translations)
             .Where(product => ids.Contains(product.Id))
             .ToListAsync(cancellationToken);
         List<Guid> missingIds = [.. ids.Except(existingProducts.Select(product => product.Id))];
 
         if (missingIds.Count > 0)
         {
-            return new UpdateProductsResult([], missingIds, null);
+            return new UpdateProductsResult([], missingIds, null, null);
         }
 
         (Dictionary<Guid, Currency> currencies, ProductPricesError? pricesError) =
@@ -125,7 +147,15 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
 
         if (pricesError is not null)
         {
-            return new UpdateProductsResult([], [], pricesError);
+            return new UpdateProductsResult([], [], pricesError, null);
+        }
+
+        (Dictionary<Guid, Language> languages, ProductTranslationsError? translationsError) =
+            await LoadTranslationLanguagesAsync(products, cancellationToken);
+
+        if (translationsError is not null)
+        {
+            return new UpdateProductsResult([], [], null, translationsError);
         }
 
         foreach (Product existingProduct in existingProducts)
@@ -133,6 +163,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             Product product = products.First(product => product.Id == existingProduct.Id);
             dbContext.Entry(existingProduct).CurrentValues.SetValues(product);
             ReplacePrices(existingProduct, product.Prices, currencies);
+            ReplaceTranslations(existingProduct, product.Translations, languages);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -140,6 +171,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
         return new UpdateProductsResult(
             [.. ids.Select(id => existingProducts.First(product => product.Id == id))],
             [],
+            null,
             null);
     }
 
@@ -210,6 +242,60 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
         return missingBasePrice
             ? (currencies, new ProductPricesError([], baseCurrency?.Code))
             : (currencies, null);
+    }
+
+    private async Task<(Dictionary<Guid, Language> Languages, ProductTranslationsError? Error)>
+        LoadTranslationLanguagesAsync(IReadOnlyList<Product> products, CancellationToken cancellationToken)
+    {
+        List<Guid> languageIds =
+            [.. products.SelectMany(product => product.Translations).Select(translation => translation.LanguageId).Distinct()];
+        Dictionary<Guid, Language> languages = await dbContext.Languages
+            .Where(language => languageIds.Contains(language.Id))
+            .ToDictionaryAsync(language => language.Id, cancellationToken);
+
+        List<Guid> missingLanguageIds = [.. languageIds.Where(id => !languages.ContainsKey(id))];
+        if (missingLanguageIds.Count > 0)
+        {
+            return (languages, new ProductTranslationsError(missingLanguageIds, null));
+        }
+
+        Language? defaultLanguage = languages.Values.FirstOrDefault(language => language.IsDefault);
+
+        return defaultLanguage is null
+            ? (languages, null)
+            : (languages, new ProductTranslationsError([], defaultLanguage.Code));
+    }
+
+    private static void ReplaceTranslations(
+        Product existingProduct,
+        List<ProductTranslation> translations,
+        Dictionary<Guid, Language> languages)
+    {
+        existingProduct.Translations.RemoveAll(existing =>
+            !translations.Exists(translation => translation.LanguageId == existing.LanguageId));
+
+        foreach (ProductTranslation translation in translations)
+        {
+            ProductTranslation? existing =
+                existingProduct.Translations.Find(each => each.LanguageId == translation.LanguageId);
+            if (existing is not null)
+            {
+                existing.Name = translation.Name;
+                existing.ShortDescription = translation.ShortDescription;
+                existing.SeoDescription = translation.SeoDescription;
+                continue;
+            }
+
+            existingProduct.Translations.Add(new ProductTranslation
+            {
+                ProductId = existingProduct.Id,
+                LanguageId = translation.LanguageId,
+                Language = languages[translation.LanguageId],
+                Name = translation.Name,
+                ShortDescription = translation.ShortDescription,
+                SeoDescription = translation.SeoDescription,
+            });
+        }
     }
 
     private static void ReplacePrices(

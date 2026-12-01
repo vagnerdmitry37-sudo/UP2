@@ -14,6 +14,7 @@ public sealed class ProductsController(IProductService productService) : Control
 {
     private const int MaxProductsPerRequest = 100;
     private const string PricesKey = "Prices";
+    private const string TranslationsKey = "Translations";
 
     [HttpPost]
     [Authorize]
@@ -29,6 +30,11 @@ public sealed class ProductsController(IProductService productService) : Control
             return DuplicateCurrenciesProblem();
         }
 
+        if (HasDuplicateLanguages(requests.Select(request => request.Translations)))
+        {
+            return DuplicateLanguagesProblem();
+        }
+
         CreateProductsResult result = await productService.CreateAsync(
             [.. requests.Select(request => request.ToProduct())],
             cancellationToken);
@@ -36,6 +42,11 @@ public sealed class ProductsController(IProductService productService) : Control
         if (result.PricesError is { } pricesError)
         {
             return PricesProblem(pricesError);
+        }
+
+        if (result.TranslationsError is { } translationsError)
+        {
+            return TranslationsProblem(translationsError);
         }
 
         IReadOnlyList<ProductDetails> created = await productService.GetByIdsAsync(
@@ -100,6 +111,11 @@ public sealed class ProductsController(IProductService productService) : Control
             return DuplicateCurrenciesProblem();
         }
 
+        if (HasDuplicateLanguages(requests.Select(request => request.Translations)))
+        {
+            return DuplicateLanguagesProblem();
+        }
+
         UpdateProductsResult result = await productService.UpdateAsync(
             [.. requests.Select(request => request.ToProduct())],
             cancellationToken);
@@ -114,6 +130,11 @@ public sealed class ProductsController(IProductService productService) : Control
         if (result.PricesError is { } pricesError)
         {
             return PricesProblem(pricesError);
+        }
+
+        if (result.TranslationsError is { } translationsError)
+        {
+            return TranslationsProblem(translationsError);
         }
 
         IReadOnlyList<ProductDetails> updated = await productService.GetByIdsAsync(
@@ -173,6 +194,27 @@ public sealed class ProductsController(IProductService productService) : Control
         };
 
         ModelState.AddModelError(PricesKey, message);
+        return ValidationProblem(ModelState);
+    }
+
+    private static bool HasDuplicateLanguages(
+        IEnumerable<IReadOnlyList<ProductTranslationRequest>> translationLists) =>
+        translationLists.Any(translations =>
+            translations.DistinctBy(translation => translation.LanguageId).Count() != translations.Count);
+
+    private ActionResult DuplicateLanguagesProblem()
+    {
+        ModelState.AddModelError(TranslationsKey, "Each language can have only one translation.");
+        return ValidationProblem(ModelState);
+    }
+
+    private ActionResult TranslationsProblem(ProductTranslationsError error)
+    {
+        string message = error.MissingLanguageIds.Count > 0
+            ? $"Languages not found: {string.Join(", ", error.MissingLanguageIds)}"
+            : $"{error.DefaultLanguageCode} is the default language. Its text goes in Name and the descriptions.";
+
+        ModelState.AddModelError(TranslationsKey, message);
         return ValidationProblem(ModelState);
     }
 }

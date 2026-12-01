@@ -5,4 +5,5 @@ namespace UP.Application.Products;
 public sealed record UpdateProductsResult(
     IReadOnlyList<Product> Updated,
     IReadOnlyList<Guid> MissingIds,
-    ProductPricesError? PricesError);
+    ProductPricesError? PricesError,
+    ProductTranslationsError? TranslationsError);

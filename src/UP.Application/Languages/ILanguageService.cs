@@ -8,7 +8,9 @@ public interface ILanguageService
 
     Task<UpdateLanguagesResult> UpdateAsync(IReadOnlyList<Language> languages, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<Guid>> DeleteAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken);
+    Task<UpdateDefaultLanguageResult> UpdateDefaultLanguageAsync(Guid id, CancellationToken cancellationToken);
+
+    Task<DeleteLanguagesResult> DeleteAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken);
 
     Task<LanguagesPage> GetAllAsync(int first, int rows, string? globalFilter, CancellationToken cancellationToken);
 

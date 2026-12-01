@@ -41,6 +41,11 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasForeignKey(price => price.ProductId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        builder.HasMany(product => product.Translations)
+            .WithOne()
+            .HasForeignKey(translation => translation.ProductId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.HasIndex(product => product.Type);
     }
 }

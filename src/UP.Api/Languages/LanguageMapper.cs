@@ -10,9 +10,11 @@ internal static partial class LanguageMapper
 {
     [MapperIgnoreTarget(nameof(Language.Id))]
     [MapperIgnoreTarget(nameof(Language.CreatedAt))]
+    [MapperIgnoreTarget(nameof(Language.IsDefault))]
     public static partial Language ToLanguage(this CreateLanguageRequest request);
 
     [MapperIgnoreTarget(nameof(Language.CreatedAt))]
+    [MapperIgnoreTarget(nameof(Language.IsDefault))]
     public static partial Language ToLanguage(this UpdateLanguageRequest request);
 
     public static partial LanguageResponse ToResponse(this Language language);

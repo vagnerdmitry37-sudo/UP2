@@ -16,6 +16,8 @@ public sealed class Product
 
     public List<ProductPrice> Prices { get; set; } = [];
 
+    public List<ProductTranslation> Translations { get; set; } = [];
+
     public void AddCalculatedPrices(IReadOnlyList<Currency> currencies)
     {
         ProductPrice? basePrice = Prices.Find(price => price.Currency?.IsBase == true);

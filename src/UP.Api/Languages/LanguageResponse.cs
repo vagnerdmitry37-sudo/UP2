@@ -5,4 +5,5 @@ public sealed record LanguageResponse(
     string Code,
     string Name,
     string NativeName,
+    bool IsDefault,
     DateTimeOffset CreatedAt);

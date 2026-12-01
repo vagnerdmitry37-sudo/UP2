@@ -10,4 +10,5 @@ public sealed record ProductDetailsResponse(
     string SeoDescription,
     string ShortDescription,
     IReadOnlyList<ProductPriceResponse> Prices,
+    IReadOnlyList<ProductTranslationResponse> Translations,
     IReadOnlyList<ImageResponse> Images);

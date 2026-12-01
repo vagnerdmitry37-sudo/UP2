@@ -13,6 +13,7 @@ internal static partial class ProductMapper
 
     public static partial Product ToProduct(this UpdateProductRequest request);
 
+    [MapperIgnoreSource(nameof(Product.Translations))]
     public static partial ProductResponse ToResponse(this Product product);
 
     public static partial IReadOnlyList<ProductResponse> ToResponses(this IReadOnlyList<Product> products);
@@ -38,6 +39,22 @@ internal static partial class ProductMapper
                 price.Currency.Symbol,
                 price.Amount,
                 price.IsCalculated)),
+    ];
+
+    [MapperIgnoreTarget(nameof(ProductTranslation.ProductId))]
+    [MapperIgnoreTarget(nameof(ProductTranslation.Language))]
+    private static partial ProductTranslation ToTranslation(this ProductTranslationRequest request);
+
+    private static IReadOnlyList<ProductTranslationResponse> ToTranslationResponses(List<ProductTranslation> translations) =>
+    [
+        .. translations
+            .OrderBy(translation => translation.Language!.Code, StringComparer.Ordinal)
+            .Select(translation => new ProductTranslationResponse(
+                translation.LanguageId,
+                translation.Language!.Code,
+                translation.Name,
+                translation.ShortDescription,
+                translation.SeoDescription)),
     ];
 
     public static partial ProductsQuery ToQuery(this GetProductsRequest request);

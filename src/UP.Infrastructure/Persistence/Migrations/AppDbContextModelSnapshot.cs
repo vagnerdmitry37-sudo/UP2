@@ -313,6 +313,9 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -327,6 +330,10 @@ namespace UP.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("Code")
                         .IsUnique();
+
+                    b.HasIndex("IsDefault")
+                        .IsUnique()
+                        .HasFilter("\"IsDefault\"");
 
                     b.ToTable("Languages", (string)null);
                 });
@@ -475,6 +482,36 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.HasIndex("CurrencyId");
 
                     b.ToTable("ProductPrices", (string)null);
+                });
+
+            modelBuilder.Entity("UP.Domain.Products.ProductTranslation", b =>
+                {
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("LanguageId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("SeoDescription")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("ShortDescription")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("ProductId", "LanguageId");
+
+                    b.HasIndex("LanguageId");
+
+                    b.ToTable("ProductTranslations", (string)null);
                 });
 
             modelBuilder.Entity("UP.Domain.Settings.UserSettings", b =>
@@ -694,6 +731,23 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.Navigation("Currency");
                 });
 
+            modelBuilder.Entity("UP.Domain.Products.ProductTranslation", b =>
+                {
+                    b.HasOne("UP.Domain.Languages.Language", "Language")
+                        .WithMany()
+                        .HasForeignKey("LanguageId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("UP.Domain.Products.Product", null)
+                        .WithMany("Translations")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Language");
+                });
+
             modelBuilder.Entity("UP.Domain.Settings.UserSettings", b =>
                 {
                     b.HasOne("UP.Infrastructure.Identity.ApplicationUser", null)
@@ -725,6 +779,8 @@ namespace UP.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("UP.Domain.Products.Product", b =>
                 {
                     b.Navigation("Prices");
+
+                    b.Navigation("Translations");
                 });
 #pragma warning restore 612, 618
         }

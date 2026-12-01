@@ -31,5 +31,9 @@ internal sealed class LanguageConfiguration : IEntityTypeConfiguration<Language>
             .IsRequired();
 
         builder.HasIndex(language => language.Code).IsUnique();
+
+        builder.HasIndex(language => language.IsDefault)
+            .IsUnique()
+            .HasFilter("\"IsDefault\"");
     }
 }

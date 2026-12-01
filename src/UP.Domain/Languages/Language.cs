@@ -10,5 +10,7 @@ public sealed class Language
 
     public string NativeName { get; set; } = string.Empty;
 
+    public bool IsDefault { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 }
