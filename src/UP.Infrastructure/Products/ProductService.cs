@@ -162,6 +162,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
         {
             Product product = products.First(product => product.Id == existingProduct.Id);
             dbContext.Entry(existingProduct).CurrentValues.SetValues(product);
+            existingProduct.Route = product.Route;
             ReplacePrices(existingProduct, product.Prices, currencies);
             ReplaceTranslations(existingProduct, product.Translations, languages);
         }
@@ -283,6 +284,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
                 existing.Name = translation.Name;
                 existing.ShortDescription = translation.ShortDescription;
                 existing.SeoDescription = translation.SeoDescription;
+                existing.Route = translation.Route;
                 continue;
             }
 
@@ -294,6 +296,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
                 Name = translation.Name,
                 ShortDescription = translation.ShortDescription,
                 SeoDescription = translation.SeoDescription,
+                Route = translation.Route,
             });
         }
     }

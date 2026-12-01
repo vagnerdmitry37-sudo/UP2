@@ -54,8 +54,11 @@ internal static partial class ProductMapper
                 translation.Language!.Code,
                 translation.Name,
                 translation.ShortDescription,
-                translation.SeoDescription)),
+                translation.SeoDescription,
+                translation.Route?.ToRouteResponse())),
     ];
+
+    private static partial TransferRouteResponse ToRouteResponse(this TransferRoute route);
 
     public static partial ProductsQuery ToQuery(this GetProductsRequest request);
 

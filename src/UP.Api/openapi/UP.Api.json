@@ -4900,6 +4900,16 @@
             "type": "string",
             "default": ""
           },
+          "route": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TransferRouteRequest"
+              }
+            ]
+          },
           "translations": {
             "maxItems": 100,
             "type": "array",
@@ -5352,6 +5362,28 @@
           }
         }
       },
+      "PricingType": {
+        "enum": [
+          "PerPerson",
+          "PerGroup",
+          "PerVehicle"
+        ]
+      },
+      "PricingTypeOption": {
+        "required": [
+          "value",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/PricingType"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -5395,6 +5427,7 @@
           "name",
           "seoDescription",
           "shortDescription",
+          "route",
           "prices",
           "translations",
           "images"
@@ -5416,6 +5449,16 @@
           },
           "shortDescription": {
             "type": "string"
+          },
+          "route": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TransferRouteResponse"
+              }
+            ]
           },
           "prices": {
             "type": "array",
@@ -5490,6 +5533,7 @@
           "name",
           "seoDescription",
           "shortDescription",
+          "route",
           "prices"
         ],
         "type": "object",
@@ -5509,6 +5553,16 @@
           },
           "shortDescription": {
             "type": "string"
+          },
+          "route": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TransferRouteResponse"
+              }
+            ]
           },
           "prices": {
             "type": "array",
@@ -5566,6 +5620,16 @@
           "shortDescription": {
             "type": "string",
             "default": ""
+          },
+          "route": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TransferRouteRequest"
+              }
+            ]
           }
         }
       },
@@ -5575,7 +5639,8 @@
           "languageCode",
           "name",
           "shortDescription",
-          "seoDescription"
+          "seoDescription",
+          "route"
         ],
         "type": "object",
         "properties": {
@@ -5594,6 +5659,16 @@
           },
           "seoDescription": {
             "type": "string"
+          },
+          "route": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TransferRouteResponse"
+              }
+            ]
           }
         }
       },
@@ -5608,7 +5683,9 @@
       "ProductTypeOption": {
         "required": [
           "value",
-          "label"
+          "label",
+          "pricingType",
+          "hasRoute"
         ],
         "type": "object",
         "properties": {
@@ -5617,12 +5694,19 @@
           },
           "label": {
             "type": "string"
+          },
+          "pricingType": {
+            "$ref": "#/components/schemas/PricingType"
+          },
+          "hasRoute": {
+            "type": "boolean"
           }
         }
       },
       "ReferenceDataResponse": {
         "required": [
           "productTypes",
+          "pricingTypes",
           "orderStatuses",
           "themes"
         ],
@@ -5632,6 +5716,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ProductTypeOption"
+            }
+          },
+          "pricingTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PricingTypeOption"
             }
           },
           "orderStatuses": {
@@ -5680,6 +5770,36 @@
             "$ref": "#/components/schemas/Theme"
           },
           "label": {
+            "type": "string"
+          }
+        }
+      },
+      "TransferRouteRequest": {
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        }
+      },
+      "TransferRouteResponse": {
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
             "type": "string"
           }
         }
@@ -5893,6 +6013,16 @@
           "shortDescription": {
             "type": "string",
             "default": ""
+          },
+          "route": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TransferRouteRequest"
+              }
+            ]
           },
           "translations": {
             "maxItems": 100,

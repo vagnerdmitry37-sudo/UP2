@@ -15,4 +15,6 @@ public sealed class ProductTranslation
     public string ShortDescription { get; set; } = string.Empty;
 
     public string SeoDescription { get; set; } = string.Empty;
+
+    public TransferRoute? Route { get; set; }
 }

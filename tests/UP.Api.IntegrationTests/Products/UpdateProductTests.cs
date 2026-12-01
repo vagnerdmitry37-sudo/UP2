@@ -27,7 +27,8 @@ public sealed class UpdateProductTests(ApiFactory factory) : IntegrationTest(fac
                 id: created.Id,
                 type: "IndividualTransfer",
                 name: "Airport to hotel",
-                price: 40m));
+                price: 40m,
+                route: ProductsApi.AirportRoute));
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         ProductResponse product = (await response.ReadProductsAsync()).ShouldHaveSingleItem();

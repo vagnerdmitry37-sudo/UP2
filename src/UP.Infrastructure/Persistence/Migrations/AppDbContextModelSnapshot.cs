@@ -714,6 +714,34 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("UP.Domain.Products.Product", b =>
+                {
+                    b.OwnsOne("UP.Domain.Products.TransferRoute", "Route", b1 =>
+                        {
+                            b1.Property<Guid>("ProductId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("From")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)");
+
+                            b1.Property<string>("To")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)");
+
+                            b1.HasKey("ProductId");
+
+                            b1.ToTable("Products");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ProductId");
+                        });
+
+                    b.Navigation("Route");
+                });
+
             modelBuilder.Entity("UP.Domain.Products.ProductPrice", b =>
                 {
                     b.HasOne("UP.Domain.Currencies.Currency", "Currency")
@@ -745,7 +773,35 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.OwnsOne("UP.Domain.Products.TransferRoute", "Route", b1 =>
+                        {
+                            b1.Property<Guid>("ProductTranslationProductId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("ProductTranslationLanguageId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("From")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)");
+
+                            b1.Property<string>("To")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)");
+
+                            b1.HasKey("ProductTranslationProductId", "ProductTranslationLanguageId");
+
+                            b1.ToTable("ProductTranslations");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ProductTranslationProductId", "ProductTranslationLanguageId");
+                        });
+
                     b.Navigation("Language");
+
+                    b.Navigation("Route");
                 });
 
             modelBuilder.Entity("UP.Domain.Settings.UserSettings", b =>

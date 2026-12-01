@@ -8,4 +8,5 @@ public sealed record ProductResponse(
     string Name,
     string SeoDescription,
     string ShortDescription,
+    TransferRouteResponse? Route,
     IReadOnlyList<ProductPriceResponse> Prices);

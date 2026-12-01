@@ -19,18 +19,22 @@ internal static class ProductsApi
 
     private static CancellationToken CancellationToken => TestContext.Current.CancellationToken;
 
+    public static readonly object AirportRoute = new { from = "Prague Airport", to = "Karlovy Vary" };
+
     public static object NewProduct(
         string type = "GroupExcursion",
         string name = "Old Town Walk",
         decimal price = 25.50m,
         Guid? id = null,
-        string seoDescription = "Three hours through the historic centre") =>
+        string seoDescription = "Three hours through the historic centre",
+        object? route = null) =>
         new
         {
             id,
             type,
             name,
             seoDescription,
+            route,
             prices = new[] { new { currencyId = IntegrationTest.BaseCurrencyId, amount = price } },
         };
 

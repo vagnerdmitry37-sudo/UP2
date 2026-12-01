@@ -11,6 +11,7 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
     private const int NameMaxLength = 200;
     private const int SeoDescriptionMaxLength = 160;
     private const int ShortDescriptionMaxLength = 200;
+    private const int RouteLocationMaxLength = 200;
 
     public void Configure(EntityTypeBuilder<Product> builder)
     {
@@ -35,6 +36,12 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Property(product => product.ShortDescription)
             .HasMaxLength(ShortDescriptionMaxLength)
             .IsRequired();
+
+        builder.OwnsOne(product => product.Route, route =>
+        {
+            route.Property(location => location.From).HasMaxLength(RouteLocationMaxLength).IsRequired();
+            route.Property(location => location.To).HasMaxLength(RouteLocationMaxLength).IsRequired();
+        });
 
         builder.HasMany(product => product.Prices)
             .WithOne()

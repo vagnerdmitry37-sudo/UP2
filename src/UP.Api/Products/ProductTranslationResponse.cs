@@ -5,4 +5,5 @@ public sealed record ProductTranslationResponse(
     string LanguageCode,
     string Name,
     string ShortDescription,
-    string SeoDescription);
+    string SeoDescription,
+    TransferRouteResponse? Route);

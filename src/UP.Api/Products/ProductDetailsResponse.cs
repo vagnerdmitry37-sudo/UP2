@@ -9,6 +9,7 @@ public sealed record ProductDetailsResponse(
     string Name,
     string SeoDescription,
     string ShortDescription,
+    TransferRouteResponse? Route,
     IReadOnlyList<ProductPriceResponse> Prices,
     IReadOnlyList<ProductTranslationResponse> Translations,
     IReadOnlyList<ImageResponse> Images);

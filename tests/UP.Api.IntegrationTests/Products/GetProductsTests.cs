@@ -37,7 +37,7 @@ public sealed class GetProductsTests(ApiFactory factory) : IntegrationTest(facto
     {
         string token = await SignInAsync();
         await Client.CreateProductsAsync(token, ProductsApi.NewProduct(name: "Old Town Walk"));
-        await Client.CreateProductsAsync(token, ProductsApi.NewProduct(type: "IndividualTransfer", name: "Airport to hotel"));
+        await Client.CreateProductsAsync(token, ProductsApi.NewProduct(type: "IndividualTransfer", name: "Airport to hotel", route: ProductsApi.AirportRoute));
 
         ProductsPageResponse page = await GetPageAsync();
 

@@ -10,6 +10,7 @@ internal sealed class ProductTranslationConfiguration : IEntityTypeConfiguration
     private const int NameMaxLength = 200;
     private const int SeoDescriptionMaxLength = 160;
     private const int ShortDescriptionMaxLength = 200;
+    private const int RouteLocationMaxLength = 200;
 
     public void Configure(EntityTypeBuilder<ProductTranslation> builder)
     {
@@ -28,6 +29,12 @@ internal sealed class ProductTranslationConfiguration : IEntityTypeConfiguration
         builder.Property(translation => translation.ShortDescription)
             .HasMaxLength(ShortDescriptionMaxLength)
             .IsRequired();
+
+        builder.OwnsOne(translation => translation.Route, route =>
+        {
+            route.Property(location => location.From).HasMaxLength(RouteLocationMaxLength).IsRequired();
+            route.Property(location => location.To).HasMaxLength(RouteLocationMaxLength).IsRequired();
+        });
 
         builder.HasOne(translation => translation.Language)
             .WithMany()

@@ -39,7 +39,7 @@ public sealed class CreateProductTests(ApiFactory factory) : IntegrationTest(fac
         HttpResponseMessage response = await Client.CreateProductsAsync(
             accessToken,
             ProductsApi.NewProduct(name: "Old Town Walk"),
-            ProductsApi.NewProduct(type: "IndividualTransfer", name: "Airport to hotel"));
+            ProductsApi.NewProduct(type: "IndividualTransfer", name: "Airport to hotel", route: ProductsApi.AirportRoute));
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
         List<ProductResponse> products = await response.ReadProductsAsync();
@@ -68,10 +68,12 @@ public sealed class CreateProductTests(ApiFactory factory) : IntegrationTest(fac
 
         HttpResponseMessage response = await Client.CreateProductsAsync(
             accessToken,
-            ProductsApi.NewProduct(type: "IndividualTransfer", name: "Airport to hotel"));
+            ProductsApi.NewProduct(type: "IndividualTransfer", name: "Airport to hotel", route: ProductsApi.AirportRoute));
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
-        (await response.ReadProductsAsync()).ShouldHaveSingleItem().Type.ShouldBe(ProductType.IndividualTransfer);
+        ProductResponse transfer = (await response.ReadProductsAsync()).ShouldHaveSingleItem();
+        transfer.Type.ShouldBe(ProductType.IndividualTransfer);
+        transfer.Route.ShouldBe(new TransferRouteResponse("Prague Airport", "Karlovy Vary"));
     }
 
     [Fact]
