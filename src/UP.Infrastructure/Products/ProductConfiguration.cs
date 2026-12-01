@@ -8,10 +8,7 @@ namespace UP.Infrastructure.Products;
 internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
 {
     private const int TypeMaxLength = 50;
-    private const int NameMaxLength = 200;
-    private const int SeoDescriptionMaxLength = 160;
-    private const int ShortDescriptionMaxLength = 200;
-    private const int RouteLocationMaxLength = 200;
+    private const string TextColumnType = "hstore";
 
     public void Configure(EntityTypeBuilder<Product> builder)
     {
@@ -25,32 +22,19 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasMaxLength(TypeMaxLength)
             .IsRequired();
 
-        builder.Property(product => product.Name)
-            .HasMaxLength(NameMaxLength)
-            .IsRequired();
+        builder.HasDiscriminator(product => product.Type)
+            .HasValue<GroupExcursion>(ProductType.GroupExcursion)
+            .HasValue<IndividualExcursion>(ProductType.IndividualExcursion)
+            .HasValue<IndividualTransfer>(ProductType.IndividualTransfer)
+            .HasValue<GroupTransfer>(ProductType.GroupTransfer);
 
-        builder.Property(product => product.SeoDescription)
-            .HasMaxLength(SeoDescriptionMaxLength)
-            .IsRequired();
-
-        builder.Property(product => product.ShortDescription)
-            .HasMaxLength(ShortDescriptionMaxLength)
-            .IsRequired();
-
-        builder.OwnsOne(product => product.Route, route =>
-        {
-            route.Property(location => location.From).HasMaxLength(RouteLocationMaxLength).IsRequired();
-            route.Property(location => location.To).HasMaxLength(RouteLocationMaxLength).IsRequired();
-        });
+        builder.Property(product => product.Name).HasColumnType(TextColumnType).IsRequired();
+        builder.Property(product => product.SeoDescription).HasColumnType(TextColumnType).IsRequired();
+        builder.Property(product => product.ShortDescription).HasColumnType(TextColumnType).IsRequired();
 
         builder.HasMany(product => product.Prices)
             .WithOne()
             .HasForeignKey(price => price.ProductId)
-            .OnDelete(DeleteBehavior.Cascade);
-
-        builder.HasMany(product => product.Translations)
-            .WithOne()
-            .HasForeignKey(translation => translation.ProductId)
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(product => product.Type);

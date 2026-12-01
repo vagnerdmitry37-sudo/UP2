@@ -6,10 +6,9 @@ namespace UP.Api.Products;
 public sealed record ProductDetailsResponse(
     Guid Id,
     ProductType Type,
-    string Name,
-    string SeoDescription,
-    string ShortDescription,
-    TransferRouteResponse? Route,
+    Dictionary<string, string> Name,
+    Dictionary<string, string> SeoDescription,
+    Dictionary<string, string> ShortDescription,
+    IndividualTransferResponse? IndividualTransfer,
     IReadOnlyList<ProductPriceResponse> Prices,
-    IReadOnlyList<ProductTranslationResponse> Translations,
     IReadOnlyList<ImageResponse> Images);

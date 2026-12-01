@@ -50,7 +50,7 @@ internal sealed class HistoryInterceptor(ICurrentUser currentUser, TimeProvider 
         }
 
         List<EntityEntry> changedEntries = context.ChangeTracker.Entries()
-            .Where(entry => TypesWithHistory.Contains(entry.Metadata.ClrType))
+            .Where(entry => TypesWithHistory.Contains(entry.Metadata.GetRootType().ClrType))
             .Where(entry => entry.State is EntityState.Added or EntityState.Modified or EntityState.Deleted)
             .ToList();
 
@@ -73,7 +73,7 @@ internal sealed class HistoryInterceptor(ICurrentUser currentUser, TimeProvider 
             context.Add(new HistoryRecord
             {
                 Id = Guid.CreateVersion7(),
-                EntityType = entry.Metadata.ClrType.Name,
+                EntityType = entry.Metadata.GetRootType().ClrType.Name,
                 EntityId = (Guid)entry.Property(IdPropertyName).CurrentValue!,
                 Operation = ToOperation(entry.State),
                 UserId = currentUser.UserId,

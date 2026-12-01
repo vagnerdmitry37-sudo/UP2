@@ -26,6 +26,10 @@ internal static class OrderItemPreparer
         }
 
         List<Guid> productIds = [.. items.Select(item => item.ProductId).Distinct()];
+        Guid defaultLanguageId = await dbContext.Languages
+            .Where(language => language.IsDefault)
+            .Select(language => language.Id)
+            .FirstOrDefaultAsync(cancellationToken);
         Dictionary<Guid, PricedProduct> products = await dbContext.Products
             .AsNoTracking()
             .Where(product => productIds.Contains(product.Id))
@@ -55,7 +59,7 @@ internal static class OrderItemPreparer
                 ?? throw new InvalidOperationException($"Product {product.Id} has no price in the base currency.");
             item.Id = Guid.CreateVersion7();
             item.ProductType = product.Type;
-            item.ProductName = product.Name;
+            item.ProductName = ProductTexts.InLanguage(product.Name, defaultLanguageId);
             item.UnitPrice = unitPrice;
             item.StartsAt = item.StartsAt.ToUniversalTime();
             item.TotalPrice = OrderItemPricing.TotalPrice(product.Type, unitPrice, item.Passengers);
@@ -64,5 +68,5 @@ internal static class OrderItemPreparer
         return null;
     }
 
-    private sealed record PricedProduct(Guid Id, ProductType Type, string Name, decimal? BasePrice);
+    private sealed record PricedProduct(Guid Id, ProductType Type, Dictionary<string, string> Name, decimal? BasePrice);
 }

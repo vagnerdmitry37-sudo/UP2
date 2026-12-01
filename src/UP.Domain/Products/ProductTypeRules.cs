@@ -9,6 +9,4 @@ public static class ProductTypeRules
         ProductType.IndividualTransfer => Products.PricingType.PerVehicle,
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
     };
-
-    public static bool HasRoute(ProductType type) => type is ProductType.IndividualTransfer;
 }

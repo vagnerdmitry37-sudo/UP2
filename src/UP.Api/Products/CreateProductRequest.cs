@@ -6,16 +6,13 @@ namespace UP.Api.Products;
 
 public sealed record CreateProductRequest(
     [EnumDataType(typeof(ProductType))] ProductType Type,
-    [Required, MaxLength(200)] string Name,
-    [Required, MaxLength(160)] string SeoDescription,
+    [Required, LocalizedText(200)] Dictionary<string, string> Name,
+    [Required, LocalizedText(160)] Dictionary<string, string> SeoDescription,
+    [Required, LocalizedText(200)] Dictionary<string, string> ShortDescription,
     [Required, MinLength(1)] IReadOnlyList<ProductPriceRequest> Prices,
-    [Required(AllowEmptyStrings = true), MaxLength(200)] string ShortDescription = "",
-    TransferRouteRequest? Route = null)
+    IndividualTransferRequest? IndividualTransfer = null)
     : IValidatableObject
 {
-    [MaxLength(100)]
-    public IReadOnlyList<ProductTranslationRequest> Translations { get; init; } = [];
-
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
-        ProductRouteValidation.Validate(Type, Route, Translations);
+        ProductTypeFieldsValidation.Validate(Type, IndividualTransfer);
 }

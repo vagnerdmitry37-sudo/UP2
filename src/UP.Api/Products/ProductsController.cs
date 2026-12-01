@@ -15,6 +15,7 @@ public sealed class ProductsController(IProductService productService) : Control
     private const int MaxProductsPerRequest = 100;
     private const string PricesKey = "Prices";
     private const string TranslationsKey = "Translations";
+    private const string TypeKey = "Type";
 
     [HttpPost]
     [Authorize]
@@ -28,11 +29,6 @@ public sealed class ProductsController(IProductService productService) : Control
         if (HasDuplicateCurrencies(requests.Select(request => request.Prices)))
         {
             return DuplicateCurrenciesProblem();
-        }
-
-        if (HasDuplicateLanguages(requests.Select(request => request.Translations)))
-        {
-            return DuplicateLanguagesProblem();
         }
 
         CreateProductsResult result = await productService.CreateAsync(
@@ -111,11 +107,6 @@ public sealed class ProductsController(IProductService productService) : Control
             return DuplicateCurrenciesProblem();
         }
 
-        if (HasDuplicateLanguages(requests.Select(request => request.Translations)))
-        {
-            return DuplicateLanguagesProblem();
-        }
-
         UpdateProductsResult result = await productService.UpdateAsync(
             [.. requests.Select(request => request.ToProduct())],
             cancellationToken);
@@ -125,6 +116,14 @@ public sealed class ProductsController(IProductService productService) : Control
             return Problem(
                 statusCode: StatusCodes.Status404NotFound,
                 detail: $"Products not found: {string.Join(", ", result.MissingIds)}");
+        }
+
+        if (result.TypeChangedIds.Count > 0)
+        {
+            ModelState.AddModelError(
+                TypeKey,
+                $"The type of a saved product can't be changed: {string.Join(", ", result.TypeChangedIds)}");
+            return ValidationProblem(ModelState);
         }
 
         if (result.PricesError is { } pricesError)
@@ -197,22 +196,16 @@ public sealed class ProductsController(IProductService productService) : Control
         return ValidationProblem(ModelState);
     }
 
-    private static bool HasDuplicateLanguages(
-        IEnumerable<IReadOnlyList<ProductTranslationRequest>> translationLists) =>
-        translationLists.Any(translations =>
-            translations.DistinctBy(translation => translation.LanguageId).Count() != translations.Count);
-
-    private ActionResult DuplicateLanguagesProblem()
-    {
-        ModelState.AddModelError(TranslationsKey, "Each language can have only one translation.");
-        return ValidationProblem(ModelState);
-    }
-
     private ActionResult TranslationsProblem(ProductTranslationsError error)
     {
-        string message = error.MissingLanguageIds.Count > 0
-            ? $"Languages not found: {string.Join(", ", error.MissingLanguageIds)}"
-            : $"{error.DefaultLanguageCode} is the default language. Its text goes in Name and the descriptions.";
+        string message = error switch
+        {
+            { MissingLanguageIds.Count: > 0 } =>
+                $"Languages not found: {string.Join(", ", error.MissingLanguageIds)}",
+            { DefaultLanguageCode: null } => "Add a default language before creating products.",
+            _ => $"Enter every required text in {string.Join(", ", error.IncompleteLanguageCodes)}. "
+                + $"The default language ({error.DefaultLanguageCode}) always needs them.",
+        };
 
         ModelState.AddModelError(TranslationsKey, message);
         return ValidationProblem(ModelState);

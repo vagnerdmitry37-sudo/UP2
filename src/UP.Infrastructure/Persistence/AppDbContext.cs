@@ -12,6 +12,7 @@ using UP.Domain.Products;
 using UP.Domain.Settings;
 using UP.Infrastructure.Auth;
 using UP.Infrastructure.Identity;
+using UP.Infrastructure.Products;
 
 namespace UP.Infrastructure.Persistence;
 
@@ -39,6 +40,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
+
+        builder.HasPostgresExtension("hstore");
+        ProductTextFunctions.Register(builder);
 
         builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }

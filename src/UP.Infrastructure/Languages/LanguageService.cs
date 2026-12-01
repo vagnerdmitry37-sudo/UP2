@@ -100,31 +100,23 @@ internal sealed class LanguageService(AppDbContext dbContext, TimeProvider timeP
             return new UpdateDefaultLanguageResult(newDefault, []);
         }
 
-        List<Product> products = await dbContext.Products
-            .Include(product => product.Translations)
-            .ToListAsync(cancellationToken);
+        Guid oldDefaultId = await dbContext.Languages
+            .Where(language => language.IsDefault)
+            .Select(language => language.Id)
+            .FirstOrDefaultAsync(cancellationToken);
+        List<Product> products = await dbContext.Products.AsNoTracking().ToListAsync(cancellationToken);
+        string newDefaultId = id.ToString();
         List<string> productNamesWithoutTranslation =
         [
             .. products
-                .Where(product => !product.Translations.Exists(translation => translation.LanguageId == id))
-                .Select(product => product.Name)
+                .Where(product => product.RequiredTexts().Any(text => !text.ContainsKey(newDefaultId)))
+                .Select(product => ProductTexts.InLanguage(product.Name, oldDefaultId))
                 .Order(StringComparer.Ordinal),
         ];
 
         if (productNamesWithoutTranslation.Count > 0)
         {
             return new UpdateDefaultLanguageResult(newDefault, productNamesWithoutTranslation);
-        }
-
-        Language? oldDefault = await dbContext.Languages.FirstOrDefaultAsync(language => language.IsDefault, cancellationToken);
-        if (oldDefault is not null)
-        {
-            foreach (Product product in products)
-            {
-                SwapDefaultText(product, oldDefault.Id, id);
-            }
-
-            oldDefault.IsDefault = false;
         }
 
         newDefault.IsDefault = true;
@@ -153,12 +145,15 @@ internal sealed class LanguageService(AppDbContext dbContext, TimeProvider timeP
             return new DeleteLanguagesResult([], defaultLanguage.Code, []);
         }
 
-        List<string> codesInTranslations = await dbContext.Set<ProductTranslation>()
-            .Where(translation => ids.Contains(translation.LanguageId))
-            .Select(translation => translation.Language!.Code)
-            .Distinct()
-            .OrderBy(code => code)
-            .ToListAsync(cancellationToken);
+        List<Product> products = await dbContext.Products.AsNoTracking().ToListAsync(cancellationToken);
+        List<string> codesInTranslations =
+        [
+            .. existingLanguages
+                .Where(language => products.Any(product =>
+                    product.Texts().Any(text => text.ContainsKey(language.Id.ToString()))))
+                .Select(language => language.Code)
+                .Order(StringComparer.Ordinal),
+        ];
 
         if (codesInTranslations.Count > 0)
         {
@@ -209,25 +204,6 @@ internal sealed class LanguageService(AppDbContext dbContext, TimeProvider timeP
             .ToListAsync(cancellationToken);
 
         return [.. ids.Select(id => languages.Find(language => language.Id == id)).OfType<Language>()];
-    }
-
-    private static void SwapDefaultText(Product product, Guid oldDefaultId, Guid newDefaultId)
-    {
-        ProductTranslation newDefaultText =
-            product.Translations.First(translation => translation.LanguageId == newDefaultId);
-        product.Translations.Remove(newDefaultText);
-        product.Translations.Add(new ProductTranslation
-        {
-            ProductId = product.Id,
-            LanguageId = oldDefaultId,
-            Name = product.Name,
-            ShortDescription = product.ShortDescription,
-            SeoDescription = product.SeoDescription,
-        });
-
-        product.Name = newDefaultText.Name;
-        product.ShortDescription = newDefaultText.ShortDescription;
-        product.SeoDescription = newDefaultText.SeoDescription;
     }
 
     private async Task SaveWithDefaultAsync(Guid newDefaultId, CancellationToken cancellationToken)

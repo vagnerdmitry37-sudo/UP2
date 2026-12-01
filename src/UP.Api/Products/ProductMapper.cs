@@ -8,20 +8,65 @@ namespace UP.Api.Products;
 [Mapper]
 internal static partial class ProductMapper
 {
-    [MapperIgnoreTarget(nameof(Product.Id))]
-    public static partial Product ToProduct(this CreateProductRequest request);
+    public static Product ToProduct(this CreateProductRequest request)
+    {
+        Product product = NewProduct(request.Type, request.IndividualTransfer);
+        product.Name = request.Name;
+        product.SeoDescription = request.SeoDescription;
+        product.ShortDescription = request.ShortDescription;
+        product.Prices = [.. request.Prices.Select(price => price.ToPrice())];
+        return product;
+    }
 
-    public static partial Product ToProduct(this UpdateProductRequest request);
-
-    [MapperIgnoreSource(nameof(Product.Translations))]
-    public static partial ProductResponse ToResponse(this Product product);
-
-    public static partial IReadOnlyList<ProductResponse> ToResponses(this IReadOnlyList<Product> products);
+    public static Product ToProduct(this UpdateProductRequest request)
+    {
+        Product product = NewProduct(request.Type, request.IndividualTransfer);
+        product.Id = request.Id;
+        product.Name = request.Name;
+        product.SeoDescription = request.SeoDescription;
+        product.ShortDescription = request.ShortDescription;
+        product.Prices = [.. request.Prices.Select(price => price.ToPrice())];
+        return product;
+    }
 
     [MapNestedProperties(nameof(ProductDetails.Product))]
+    [MapProperty(
+        nameof(ProductDetails.Product),
+        nameof(ProductDetailsResponse.IndividualTransfer),
+        Use = nameof(ToIndividualTransferResponse))]
     public static partial ProductDetailsResponse ToResponse(this ProductDetails details);
 
     public static partial IReadOnlyList<ProductDetailsResponse> ToResponses(this IReadOnlyList<ProductDetails> products);
+
+    public static partial ProductsQuery ToQuery(this GetProductsRequest request);
+
+    public static ProductsPageResponse ToResponse(this ProductsPage page) => new(
+        [.. page.Items.Select(product => ToResponse(product, page.DefaultLanguageId))],
+        page.TotalRecords);
+
+    private static ProductResponse ToResponse(Product product, Guid languageId) => new(
+        product.Id,
+        product.Type,
+        ProductTexts.InLanguage(product.Name, languageId),
+        ProductTexts.InLanguage(product.SeoDescription, languageId),
+        ProductTexts.InLanguage(product.ShortDescription, languageId),
+        ToPriceResponses(product.Prices));
+
+    private static Product NewProduct(ProductType type, IndividualTransferRequest? individualTransfer) => type switch
+    {
+        ProductType.GroupExcursion => new GroupExcursion(),
+        ProductType.IndividualExcursion => new IndividualExcursion(),
+        ProductType.GroupTransfer => new GroupTransfer(),
+        ProductType.IndividualTransfer => new IndividualTransfer
+        {
+            From = individualTransfer!.From,
+            To = individualTransfer.To,
+        },
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
+    };
+
+    private static IndividualTransferResponse? ToIndividualTransferResponse(Product product) =>
+        product is IndividualTransfer transfer ? new IndividualTransferResponse(transfer.From, transfer.To) : null;
 
     [MapperIgnoreTarget(nameof(ProductPrice.ProductId))]
     [MapperIgnoreTarget(nameof(ProductPrice.Currency))]
@@ -40,27 +85,4 @@ internal static partial class ProductMapper
                 price.Amount,
                 price.IsCalculated)),
     ];
-
-    [MapperIgnoreTarget(nameof(ProductTranslation.ProductId))]
-    [MapperIgnoreTarget(nameof(ProductTranslation.Language))]
-    private static partial ProductTranslation ToTranslation(this ProductTranslationRequest request);
-
-    private static IReadOnlyList<ProductTranslationResponse> ToTranslationResponses(List<ProductTranslation> translations) =>
-    [
-        .. translations
-            .OrderBy(translation => translation.Language!.Code, StringComparer.Ordinal)
-            .Select(translation => new ProductTranslationResponse(
-                translation.LanguageId,
-                translation.Language!.Code,
-                translation.Name,
-                translation.ShortDescription,
-                translation.SeoDescription,
-                translation.Route?.ToRouteResponse())),
-    ];
-
-    private static partial TransferRouteResponse ToRouteResponse(this TransferRoute route);
-
-    public static partial ProductsQuery ToQuery(this GetProductsRequest request);
-
-    public static partial ProductsPageResponse ToResponse(this ProductsPage page);
 }

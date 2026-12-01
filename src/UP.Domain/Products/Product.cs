@@ -2,27 +2,30 @@ using UP.Domain.Currencies;
 
 namespace UP.Domain.Products;
 
-public sealed class Product
+public abstract class Product(ProductType type)
 {
     public Guid Id { get; set; }
 
-    public ProductType Type { get; set; }
+    public ProductType Type { get; set; } = type;
 
-    public string Name { get; set; } = string.Empty;
+    public Dictionary<string, string> Name { get; set; } = [];
 
-    public string SeoDescription { get; set; } = string.Empty;
+    public Dictionary<string, string> SeoDescription { get; set; } = [];
 
-    public string ShortDescription { get; set; } = string.Empty;
-
-    public TransferRoute? Route { get; set; }
+    public Dictionary<string, string> ShortDescription { get; set; } = [];
 
     public List<ProductPrice> Prices { get; set; } = [];
 
-    public List<ProductTranslation> Translations { get; set; } = [];
+    public virtual IEnumerable<Dictionary<string, string>> RequiredTexts() => [Name, SeoDescription];
+
+    public virtual IEnumerable<Dictionary<string, string>> OptionalTexts() => [ShortDescription];
+
+    public IEnumerable<Dictionary<string, string>> Texts() => [.. RequiredTexts(), .. OptionalTexts()];
 
     public void AddCalculatedPrices(IReadOnlyList<Currency> currencies)
     {
-        ProductPrice? basePrice = Prices.Find(price => price.Currency?.IsBase == true);
+        Currency? baseCurrency = currencies.FirstOrDefault(currency => currency.IsBase);
+        ProductPrice? basePrice = Prices.Find(price => price.CurrencyId == baseCurrency?.Id);
         if (basePrice is null)
         {
             return;
