@@ -49,7 +49,6 @@ public sealed class LanguagesController(ILanguageService languageService) : Cont
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     public async Task<ActionResult<IReadOnlyList<LanguageResponse>>> Update(
         [MinLength(1), MaxLength(MaxLanguagesPerRequest)] IReadOnlyList<UpdateLanguageRequest> requests,
         CancellationToken cancellationToken)
@@ -57,12 +56,6 @@ public sealed class LanguagesController(ILanguageService languageService) : Cont
         if (requests.DistinctBy(request => request.Id).Count() != requests.Count)
         {
             ModelState.AddModelError(string.Empty, "Each language can appear only once.");
-            return ValidationProblem(ModelState);
-        }
-
-        if (requests.DistinctBy(request => request.Code).Count() != requests.Count)
-        {
-            ModelState.AddModelError(string.Empty, "Each code can appear only once.");
             return ValidationProblem(ModelState);
         }
 
@@ -75,13 +68,6 @@ public sealed class LanguagesController(ILanguageService languageService) : Cont
             return Problem(
                 statusCode: StatusCodes.Status404NotFound,
                 detail: $"Languages not found: {string.Join(", ", result.MissingIds)}");
-        }
-
-        if (result.TakenCodes.Count > 0)
-        {
-            return Problem(
-                statusCode: StatusCodes.Status409Conflict,
-                detail: $"Codes already used by other languages: {string.Join(", ", result.TakenCodes)}");
         }
 
         return Ok(result.Updated.ToResponses());

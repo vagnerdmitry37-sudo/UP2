@@ -41,15 +41,15 @@ internal static partial class ProductMapper
     public static partial ProductsQuery ToQuery(this GetProductsRequest request);
 
     public static ProductsPageResponse ToResponse(this ProductsPage page) => new(
-        [.. page.Items.Select(product => ToResponse(product, page.DefaultLanguageId))],
+        [.. page.Items.Select(product => ToResponse(product, page.DefaultLanguageCode))],
         page.TotalRecords);
 
-    private static ProductResponse ToResponse(Product product, Guid languageId) => new(
+    private static ProductResponse ToResponse(Product product, string languageCode) => new(
         product.Id,
         product.Type,
-        ProductTexts.InLanguage(product.Name, languageId),
-        ProductTexts.InLanguage(product.SeoDescription, languageId),
-        ProductTexts.InLanguage(product.ShortDescription, languageId),
+        ProductTexts.InLanguage(product.Name, languageCode),
+        ProductTexts.InLanguage(product.SeoDescription, languageCode),
+        ProductTexts.InLanguage(product.ShortDescription, languageCode),
         ToPriceResponses(product.Prices));
 
     private static Product NewProduct(ProductType type, IndividualTransferRequest? individualTransfer) => type switch

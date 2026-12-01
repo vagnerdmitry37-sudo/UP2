@@ -69,13 +69,13 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
                 || EF.Functions.ILike(ProductTextFunctions.AllLanguages(product.ShortDescription), pattern, LikeEscape));
         }
 
-        Guid defaultLanguageId = await dbContext.Languages
+        string defaultLanguageCode = await dbContext.Languages
             .Where(language => language.IsDefault)
-            .Select(language => language.Id)
-            .FirstOrDefaultAsync(cancellationToken);
+            .Select(language => language.Code)
+            .FirstOrDefaultAsync(cancellationToken) ?? string.Empty;
 
         int totalRecords = await matching.CountAsync(cancellationToken);
-        List<Product> items = await Sort(matching, query.SortField, query.SortOrder, defaultLanguageId.ToString())
+        List<Product> items = await Sort(matching, query.SortField, query.SortOrder, defaultLanguageCode)
             .Skip(query.First)
             .Take(query.Rows)
             .Include(product => product.Prices)
@@ -84,7 +84,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
 
         await AddCalculatedPricesAsync(items, cancellationToken);
 
-        return new ProductsPage(items, totalRecords, defaultLanguageId);
+        return new ProductsPage(items, totalRecords, defaultLanguageCode);
     }
 
     public async Task<IReadOnlyList<ProductDetails>> GetByIdsAsync(
@@ -252,21 +252,21 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
     {
         List<Language> languages = await dbContext.Languages.AsNoTracking().ToListAsync(cancellationToken);
         Language? defaultLanguage = languages.Find(language => language.IsDefault);
-        HashSet<string> languageIds = [.. languages.Select(language => language.Id.ToString())];
+        HashSet<string> languageCodes = [.. languages.Select(language => language.Code)];
 
-        List<string> missingLanguageIds =
+        List<string> unknownLanguageCodes =
         [
             .. products
                 .SelectMany(product => product.Texts())
                 .SelectMany(text => text.Keys)
                 .Distinct()
-                .Where(languageId => !languageIds.Contains(languageId))
+                .Where(languageCode => !languageCodes.Contains(languageCode))
                 .Order(StringComparer.Ordinal),
         ];
 
-        if (missingLanguageIds.Count > 0 || defaultLanguage is null)
+        if (unknownLanguageCodes.Count > 0 || defaultLanguage is null)
         {
-            return new ProductTranslationsError(missingLanguageIds, defaultLanguage?.Code, []);
+            return new ProductTranslationsError(unknownLanguageCodes, defaultLanguage?.Code, []);
         }
 
         List<string> incompleteLanguageCodes =
@@ -285,10 +285,9 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
 
     private static bool HasRequiredTexts(Product product, Language language)
     {
-        string languageId = language.Id.ToString();
-        bool used = language.IsDefault || product.Texts().Any(text => text.ContainsKey(languageId));
+        bool used = language.IsDefault || product.Texts().Any(text => text.ContainsKey(language.Code));
 
-        return !used || product.RequiredTexts().All(text => text.ContainsKey(languageId));
+        return !used || product.RequiredTexts().All(text => text.ContainsKey(language.Code));
     }
 
     private static void ReplacePrices(
@@ -322,15 +321,15 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
         IQueryable<Product> products,
         ProductSortField? sortField,
         int sortOrder,
-        string defaultLanguageId)
+        string defaultLanguageCode)
     {
         bool descending = sortOrder < 0;
 
         IOrderedQueryable<Product> sorted = sortField switch
         {
             ProductSortField.Name => descending
-                ? products.OrderByDescending(product => ProductTextFunctions.InLanguage(product.Name, defaultLanguageId))
-                : products.OrderBy(product => ProductTextFunctions.InLanguage(product.Name, defaultLanguageId)),
+                ? products.OrderByDescending(product => ProductTextFunctions.InLanguage(product.Name, defaultLanguageCode))
+                : products.OrderBy(product => ProductTextFunctions.InLanguage(product.Name, defaultLanguageCode)),
             ProductSortField.Type => descending
                 ? products.OrderByDescending(product => product.Type)
                 : products.OrderBy(product => product.Type),

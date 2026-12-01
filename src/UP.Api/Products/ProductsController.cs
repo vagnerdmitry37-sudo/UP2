@@ -200,8 +200,8 @@ public sealed class ProductsController(IProductService productService) : Control
     {
         string message = error switch
         {
-            { MissingLanguageIds.Count: > 0 } =>
-                $"Languages not found: {string.Join(", ", error.MissingLanguageIds)}",
+            { UnknownLanguageCodes.Count: > 0 } =>
+                $"Languages not found: {string.Join(", ", error.UnknownLanguageCodes)}",
             { DefaultLanguageCode: null } => "Add a default language before creating products.",
             _ => $"Enter every required text in {string.Join(", ", error.IncompleteLanguageCodes)}. "
                 + $"The default language ({error.DefaultLanguageCode}) always needs them.",
