@@ -19,7 +19,25 @@ public sealed class UpdateProductTests(ApiFactory factory) : IntegrationTest(fac
     public async Task Updated_product_is_returned()
     {
         string accessToken = await SignInAsync();
-        ProductResponse created = (await CreateProductsAsync(accessToken, 1))[0];
+        ProductDetailsResponse created = (await CreateProductsAsync(accessToken, 1))[0];
+
+        HttpResponseMessage response = await Client.UpdateProductsAsync(
+            accessToken,
+            ProductsApi.NewProduct(id: created.Id, name: "Night Walk", price: 40m));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        ProductDetailsResponse product = (await response.ReadProductsAsync()).ShouldHaveSingleItem();
+        product.Id.ShouldBe(created.Id);
+        product.Type.ShouldBe(ProductType.GroupExcursion);
+        product.Name[DefaultLanguageCode].ShouldBe("Night Walk");
+        product.Prices.ShouldHaveSingleItem().Amount.ShouldBe(40m);
+    }
+
+    [Fact]
+    public async Task Changing_type_of_saved_product_is_rejected_and_saves_nothing()
+    {
+        string accessToken = await SignInAsync();
+        ProductDetailsResponse created = (await CreateProductsAsync(accessToken, 1))[0];
 
         HttpResponseMessage response = await Client.UpdateProductsAsync(
             accessToken,
@@ -27,22 +45,17 @@ public sealed class UpdateProductTests(ApiFactory factory) : IntegrationTest(fac
                 id: created.Id,
                 type: "IndividualTransfer",
                 name: "Airport to hotel",
-                price: 40m,
-                route: ProductsApi.AirportRoute));
+                individualTransfer: ProductsApi.AirportTransfer));
 
-        response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        ProductResponse product = (await response.ReadProductsAsync()).ShouldHaveSingleItem();
-        product.Id.ShouldBe(created.Id);
-        product.Type.ShouldBe(ProductType.IndividualTransfer);
-        product.Name.ShouldBe("Airport to hotel");
-        product.Prices.ShouldHaveSingleItem().Amount.ShouldBe(40m);
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await SavedNamesAsync()).ShouldBe(["Old Town Walk"]);
     }
 
     [Fact]
     public async Task Several_products_are_updated_in_one_request()
     {
         string accessToken = await SignInAsync();
-        List<ProductResponse> created = await CreateProductsAsync(accessToken, 2);
+        List<ProductDetailsResponse> created = await CreateProductsAsync(accessToken, 2);
 
         HttpResponseMessage response = await Client.UpdateProductsAsync(
             accessToken,
@@ -57,7 +70,7 @@ public sealed class UpdateProductTests(ApiFactory factory) : IntegrationTest(fac
     public async Task One_invalid_product_rejects_the_whole_request_and_saves_nothing()
     {
         string accessToken = await SignInAsync();
-        List<ProductResponse> created = await CreateProductsAsync(accessToken, 2);
+        List<ProductDetailsResponse> created = await CreateProductsAsync(accessToken, 2);
 
         HttpResponseMessage response = await Client.UpdateProductsAsync(
             accessToken,
@@ -73,7 +86,7 @@ public sealed class UpdateProductTests(ApiFactory factory) : IntegrationTest(fac
     public async Task Unknown_product_returns_404_and_saves_nothing()
     {
         string accessToken = await SignInAsync();
-        List<ProductResponse> created = await CreateProductsAsync(accessToken, 1);
+        List<ProductDetailsResponse> created = await CreateProductsAsync(accessToken, 1);
         Guid unknownId = Guid.CreateVersion7();
 
         HttpResponseMessage response = await Client.UpdateProductsAsync(
@@ -90,7 +103,7 @@ public sealed class UpdateProductTests(ApiFactory factory) : IntegrationTest(fac
     public async Task Same_product_twice_is_rejected()
     {
         string accessToken = await SignInAsync();
-        ProductResponse created = (await CreateProductsAsync(accessToken, 1))[0];
+        ProductDetailsResponse created = (await CreateProductsAsync(accessToken, 1))[0];
 
         HttpResponseMessage response = await Client.UpdateProductsAsync(
             accessToken,
@@ -115,7 +128,7 @@ public sealed class UpdateProductTests(ApiFactory factory) : IntegrationTest(fac
     public async Task Updating_products_without_sign_in_is_rejected()
     {
         string accessToken = await SignInAsync();
-        ProductResponse created = (await CreateProductsAsync(accessToken, 1))[0];
+        ProductDetailsResponse created = (await CreateProductsAsync(accessToken, 1))[0];
 
         HttpResponseMessage response = await Client.UpdateProductsAsync(
             accessToken: null,
@@ -130,14 +143,17 @@ public sealed class UpdateProductTests(ApiFactory factory) : IntegrationTest(fac
         return token.AccessToken;
     }
 
-    private async Task<List<ProductResponse>> CreateProductsAsync(string accessToken, int count) =>
+    private async Task<List<ProductDetailsResponse>> CreateProductsAsync(string accessToken, int count) =>
         await (await Client.CreateProductsAsync(
             accessToken,
             [.. Enumerable.Range(0, count).Select(_ => ProductsApi.NewProduct())])).ReadProductsAsync();
 
-    private Task<List<string>> SavedNamesAsync() =>
-        QueryDatabaseAsync(db => db.Products
+    private async Task<List<string>> SavedNamesAsync()
+    {
+        List<Dictionary<string, string>> names = await QueryDatabaseAsync(db => db.Products
             .OrderBy(product => product.Id)
             .Select(product => product.Name)
             .ToListAsync(CancellationToken));
+        return [.. names.Select(name => name[DefaultLanguageCode])];
+    }
 }

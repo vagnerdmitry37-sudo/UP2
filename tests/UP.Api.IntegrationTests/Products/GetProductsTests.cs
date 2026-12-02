@@ -37,7 +37,7 @@ public sealed class GetProductsTests(ApiFactory factory) : IntegrationTest(facto
     {
         string token = await SignInAsync();
         await Client.CreateProductsAsync(token, ProductsApi.NewProduct(name: "Old Town Walk"));
-        await Client.CreateProductsAsync(token, ProductsApi.NewProduct(type: "IndividualTransfer", name: "Airport to hotel", route: ProductsApi.AirportRoute));
+        await Client.CreateProductsAsync(token, ProductsApi.NewProduct(type: "IndividualTransfer", name: "Airport to hotel", individualTransfer: ProductsApi.AirportTransfer));
 
         ProductsPageResponse page = await GetPageAsync();
 
@@ -164,21 +164,21 @@ public sealed class GetProductsTests(ApiFactory factory) : IntegrationTest(facto
     public async Task Requested_products_are_returned_in_requested_order()
     {
         string token = await SignInAsync();
-        ProductResponse walk = await CreateProductAsync(token, "Old Town Walk");
+        ProductDetailsResponse walk = await CreateProductAsync(token, "Old Town Walk");
         await CreateProductAsync(token, "Food Tour");
-        ProductResponse transfer = await CreateProductAsync(token, "Airport to hotel");
+        ProductDetailsResponse transfer = await CreateProductAsync(token, "Airport to hotel");
 
         HttpResponseMessage response = await Client.GetProductsByIdsAsync(transfer.Id, walk.Id);
 
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
-        (await response.ReadProductsAsync()).Select(product => product.Name).ShouldBe(["Airport to hotel", "Old Town Walk"]);
+        (await response.ReadProductsAsync()).Select(product => product.Name[DefaultLanguageCode]).ShouldBe(["Airport to hotel", "Old Town Walk"]);
     }
 
     [Fact]
     public async Task Same_id_twice_returns_the_product_once()
     {
         string token = await SignInAsync();
-        ProductResponse walk = await CreateProductAsync(token, "Old Town Walk");
+        ProductDetailsResponse walk = await CreateProductAsync(token, "Old Town Walk");
 
         HttpResponseMessage response = await Client.GetProductsByIdsAsync(walk.Id, walk.Id);
 
@@ -190,7 +190,7 @@ public sealed class GetProductsTests(ApiFactory factory) : IntegrationTest(facto
     public async Task Unknown_id_returns_404_naming_it()
     {
         string token = await SignInAsync();
-        ProductResponse walk = await CreateProductAsync(token, "Old Town Walk");
+        ProductDetailsResponse walk = await CreateProductAsync(token, "Old Town Walk");
         Guid unknownId = Guid.CreateVersion7();
 
         HttpResponseMessage response = await Client.GetProductsByIdsAsync(walk.Id, unknownId);
@@ -231,7 +231,7 @@ public sealed class GetProductsTests(ApiFactory factory) : IntegrationTest(facto
             accessToken,
             [.. names.Select(name => ProductsApi.NewProduct(name: name))])).StatusCode.ShouldBe(HttpStatusCode.Created);
 
-    private async Task<ProductResponse> CreateProductAsync(string accessToken, string name) =>
+    private async Task<ProductDetailsResponse> CreateProductAsync(string accessToken, string name) =>
         (await (await Client.CreateProductsAsync(accessToken, ProductsApi.NewProduct(name: name)))
             .ReadProductsAsync()).ShouldHaveSingleItem();
 }

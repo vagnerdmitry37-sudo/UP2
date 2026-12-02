@@ -33,7 +33,7 @@ public sealed class CreateOrderTests(ApiFactory factory) : IntegrationTest(facto
         order.Number.ShouldMatch(@"^ORD-\d{4}-\d{6}$");
         order.Items.Select(item => item.TotalPrice).ShouldBe([120m, 100m]);
         order.TotalPrice.ShouldBe(220m);
-        order.Items[0].ProductName.ShouldBe(excursion.Name);
+        order.Items[0].ProductName.ShouldBe(excursion.Name[DefaultLanguageCode]);
         order.Items[0].UnitPrice.ShouldBe(40m);
     }
 
@@ -148,14 +148,7 @@ public sealed class CreateOrderTests(ApiFactory factory) : IntegrationTest(facto
 
     private async Task<Product> SeedProductAsync(ProductType type, decimal price)
     {
-        var product = new Product
-        {
-            Id = Guid.CreateVersion7(),
-            Type = type,
-            Name = $"{type} product",
-            SeoDescription = "Seeded for an order test",
-            Prices = BasePrices(price),
-        };
+        Product product = SeededProduct(type, $"{type} product", "Seeded for an order test", price);
         await QueryDatabaseAsync(db =>
         {
             db.Products.Add(product);

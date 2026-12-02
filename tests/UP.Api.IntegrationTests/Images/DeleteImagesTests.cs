@@ -96,14 +96,7 @@ public sealed class DeleteImagesTests(ApiFactory factory) : IntegrationTest(fact
 
     private async Task<Guid> SaveProductAsync()
     {
-        var product = new Product
-        {
-            Id = Guid.CreateVersion7(),
-            Type = ProductType.GroupExcursion,
-            Name = "Old Town Walk",
-            SeoDescription = "Three hours through the historic centre",
-            Prices = BasePrices(25.50m),
-        };
+        Product product = SeededProduct(ProductType.GroupExcursion, "Old Town Walk", "Three hours through the historic centre", 25.50m);
 
         await QueryDatabaseAsync(db =>
         {

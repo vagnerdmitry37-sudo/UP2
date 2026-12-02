@@ -14,6 +14,7 @@ internal static partial class ProductMapper
         product.Name = request.Name;
         product.SeoDescription = request.SeoDescription;
         product.ShortDescription = request.ShortDescription;
+        product.Plan = ProductPlanHtml.Sanitize(request.Plan);
         product.Prices = [.. request.Prices.Select(price => price.ToPrice())];
         return product;
     }
@@ -25,6 +26,7 @@ internal static partial class ProductMapper
         product.Name = request.Name;
         product.SeoDescription = request.SeoDescription;
         product.ShortDescription = request.ShortDescription;
+        product.Plan = ProductPlanHtml.Sanitize(request.Plan);
         product.Prices = [.. request.Prices.Select(price => price.ToPrice())];
         return product;
     }

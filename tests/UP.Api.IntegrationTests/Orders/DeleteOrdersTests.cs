@@ -77,14 +77,7 @@ public sealed class DeleteOrdersTests(ApiFactory factory) : IntegrationTest(fact
 
     private async Task<Guid> SeedProductAsync()
     {
-        var product = new Product
-        {
-            Id = Guid.CreateVersion7(),
-            Type = ProductType.GroupExcursion,
-            Name = "Day trip to Bamberg",
-            SeoDescription = "Seeded for an order test",
-            Prices = BasePrices(40m),
-        };
+        Product product = SeededProduct(ProductType.GroupExcursion, "Day trip to Bamberg", "Seeded for an order test", 40m);
         await QueryDatabaseAsync(db =>
         {
             db.Products.Add(product);

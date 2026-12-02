@@ -19,7 +19,11 @@ internal static class ProductsApi
 
     private static CancellationToken CancellationToken => TestContext.Current.CancellationToken;
 
-    public static readonly object AirportRoute = new { from = "Prague Airport", to = "Karlovy Vary" };
+    public static readonly object AirportTransfer = new
+    {
+        from = IntegrationTest.InDefaultLanguage("Prague Airport"),
+        to = IntegrationTest.InDefaultLanguage("Karlovy Vary"),
+    };
 
     public static object NewProduct(
         string type = "GroupExcursion",
@@ -27,14 +31,17 @@ internal static class ProductsApi
         decimal price = 25.50m,
         Guid? id = null,
         string seoDescription = "Three hours through the historic centre",
-        object? route = null) =>
+        object? individualTransfer = null,
+        Dictionary<string, string>? plan = null) =>
         new
         {
             id,
             type,
-            name,
-            seoDescription,
-            route,
+            name = IntegrationTest.InDefaultLanguage(name),
+            seoDescription = IntegrationTest.InDefaultLanguage(seoDescription),
+            shortDescription = new Dictionary<string, string>(),
+            plan = plan ?? [],
+            individualTransfer,
             prices = new[] { new { currencyId = IntegrationTest.BaseCurrencyId, amount = price } },
         };
 
@@ -75,8 +82,8 @@ internal static class ProductsApi
         return await client.SendAsync(request, CancellationToken);
     }
 
-    public static async Task<List<ProductResponse>> ReadProductsAsync(this HttpResponseMessage response) =>
-        await response.Content.ReadFromJsonAsync<List<ProductResponse>>(JsonOptions, CancellationToken)
+    public static async Task<List<ProductDetailsResponse>> ReadProductsAsync(this HttpResponseMessage response) =>
+        await response.Content.ReadFromJsonAsync<List<ProductDetailsResponse>>(JsonOptions, CancellationToken)
         ?? throw new InvalidOperationException("Response has no products.");
 
     public static async Task<ProductsPageResponse> ReadProductsPageAsync(this HttpResponseMessage response) =>

@@ -21,7 +21,7 @@ public sealed class DeleteProductTests(ApiFactory factory) : IntegrationTest(fac
     public async Task Several_products_are_deleted_in_one_request()
     {
         string accessToken = await SignInAsync();
-        List<ProductResponse> created = await CreateProductsAsync(accessToken, 3);
+        List<ProductDetailsResponse> created = await CreateProductsAsync(accessToken, 3);
 
         HttpResponseMessage response = await Client.DeleteProductsAsync(
             accessToken,
@@ -36,7 +36,7 @@ public sealed class DeleteProductTests(ApiFactory factory) : IntegrationTest(fac
     public async Task Same_id_twice_deletes_the_product_once()
     {
         string accessToken = await SignInAsync();
-        ProductResponse created = (await CreateProductsAsync(accessToken, 1))[0];
+        ProductDetailsResponse created = (await CreateProductsAsync(accessToken, 1))[0];
 
         HttpResponseMessage response = await Client.DeleteProductsAsync(accessToken, created.Id, created.Id);
 
@@ -48,7 +48,7 @@ public sealed class DeleteProductTests(ApiFactory factory) : IntegrationTest(fac
     public async Task Deleting_a_product_deletes_its_images_and_files()
     {
         string accessToken = await SignInAsync();
-        List<ProductResponse> created = await CreateProductsAsync(accessToken, 2);
+        List<ProductDetailsResponse> created = await CreateProductsAsync(accessToken, 2);
         Guid deletedId = created[0].Id;
         Guid keptId = created[1].Id;
         await Client.CreateImagesAsync(accessToken, deletedId, ImagesApi.NewPhoto(40, 30), ImagesApi.NewPhoto(40, 30));
@@ -67,7 +67,7 @@ public sealed class DeleteProductTests(ApiFactory factory) : IntegrationTest(fac
     public async Task Unknown_product_returns_404_and_deletes_nothing()
     {
         string accessToken = await SignInAsync();
-        ProductResponse created = (await CreateProductsAsync(accessToken, 1))[0];
+        ProductDetailsResponse created = (await CreateProductsAsync(accessToken, 1))[0];
         Guid unknownId = Guid.CreateVersion7();
 
         HttpResponseMessage response = await Client.DeleteProductsAsync(accessToken, created.Id, unknownId);
@@ -81,7 +81,7 @@ public sealed class DeleteProductTests(ApiFactory factory) : IntegrationTest(fac
     public async Task Product_used_in_order_is_refused_with_conflict_and_deletes_nothing()
     {
         string accessToken = await SignInAsync();
-        List<ProductResponse> created = await CreateProductsAsync(accessToken, 2);
+        List<ProductDetailsResponse> created = await CreateProductsAsync(accessToken, 2);
         Guid orderedId = created[0].Id;
         (await Client.CreateOrderForNewCustomerAsync(accessToken, OrdersApi.NewItem(orderedId)))
             .EnsureSuccessStatusCode();
@@ -107,7 +107,7 @@ public sealed class DeleteProductTests(ApiFactory factory) : IntegrationTest(fac
     public async Task Deleting_products_without_sign_in_is_rejected()
     {
         string accessToken = await SignInAsync();
-        ProductResponse created = (await CreateProductsAsync(accessToken, 1))[0];
+        ProductDetailsResponse created = (await CreateProductsAsync(accessToken, 1))[0];
 
         HttpResponseMessage response = await Client.DeleteProductsAsync(accessToken: null, created.Id);
 
@@ -121,7 +121,7 @@ public sealed class DeleteProductTests(ApiFactory factory) : IntegrationTest(fac
         return token.AccessToken;
     }
 
-    private async Task<List<ProductResponse>> CreateProductsAsync(string accessToken, int count) =>
+    private async Task<List<ProductDetailsResponse>> CreateProductsAsync(string accessToken, int count) =>
         await (await Client.CreateProductsAsync(
             accessToken,
             [.. Enumerable.Range(0, count).Select(_ => ProductsApi.NewProduct())])).ReadProductsAsync();

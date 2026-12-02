@@ -9,6 +9,7 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
 {
     private const int TypeMaxLength = 50;
     private const string TextColumnType = "hstore";
+    private const string EmptyTextSql = "''::hstore";
 
     public void Configure(EntityTypeBuilder<Product> builder)
     {
@@ -31,6 +32,10 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Property(product => product.Name).HasColumnType(TextColumnType).IsRequired();
         builder.Property(product => product.SeoDescription).HasColumnType(TextColumnType).IsRequired();
         builder.Property(product => product.ShortDescription).HasColumnType(TextColumnType).IsRequired();
+        builder.Property(product => product.Plan)
+            .HasColumnType(TextColumnType)
+            .HasDefaultValueSql(EmptyTextSql)
+            .IsRequired();
 
         builder.HasMany(product => product.Prices)
             .WithOne()

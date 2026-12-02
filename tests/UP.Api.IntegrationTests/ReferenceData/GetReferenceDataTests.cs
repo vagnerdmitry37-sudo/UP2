@@ -27,6 +27,6 @@ public sealed class GetReferenceDataTests(ApiFactory factory) : IntegrationTest(
     {
         ReferenceDataResponse referenceData = await (await Client.GetReferenceDataAsync()).ReadReferenceDataAsync();
 
-        referenceData.ProductTypes.ShouldContain(new ProductTypeOption(ProductType.GroupExcursion, "Group excursion", PricingType.PerPerson, false));
+        referenceData.ProductTypes.ShouldContain(new ProductTypeOption(ProductType.GroupExcursion, "Group excursion", PricingType.PerPerson));
     }
 }

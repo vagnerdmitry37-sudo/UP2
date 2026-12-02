@@ -444,6 +444,12 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("hstore");
 
+                    b.Property<Dictionary<string, string>>("Plan")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("hstore")
+                        .HasDefaultValueSql("''::hstore");
+
                     b.Property<Dictionary<string, string>>("SeoDescription")
                         .IsRequired()
                         .HasColumnType("hstore");

@@ -23,14 +23,14 @@ public sealed class HistoryRecordTests(ApiFactory factory) : IntegrationTest(fac
     public async Task Creating_product_records_created_history_with_user()
     {
         string accessToken = await SignInAsync();
-        ProductResponse product = await CreateProductAsync(accessToken);
+        ProductDetailsResponse product = await CreateProductAsync(accessToken);
 
         List<HistoryRecordResponse> history = await GetProductHistoryAsync(accessToken, product.Id);
 
         HistoryRecordResponse record = history.ShouldHaveSingleItem();
         record.Operation.ShouldBe(HistoryOperation.Created);
         record.UserId.ShouldBe(await UserIdAsync());
-        record.Changes.GetProperty("Name").GetString().ShouldBe("Old Town Walk");
+        record.Changes.GetProperty("Name").GetProperty(DefaultLanguageCode).GetString().ShouldBe("Old Town Walk");
         record.Changes.GetProperty("Type").GetString().ShouldBe("GroupExcursion");
         record.Changes.TryGetProperty("Id", out _).ShouldBeFalse();
     }
@@ -39,7 +39,7 @@ public sealed class HistoryRecordTests(ApiFactory factory) : IntegrationTest(fac
     public async Task Updating_product_records_only_changed_fields()
     {
         string accessToken = await SignInAsync();
-        ProductResponse product = await CreateProductAsync(accessToken);
+        ProductDetailsResponse product = await CreateProductAsync(accessToken);
 
         await Client.UpdateProductsAsync(accessToken, ProductsApi.NewProduct(id: product.Id, name: "Night Walk"));
 
@@ -47,15 +47,15 @@ public sealed class HistoryRecordTests(ApiFactory factory) : IntegrationTest(fac
         history.Select(record => record.Operation).ShouldBe([HistoryOperation.Created, HistoryOperation.Updated]);
         JsonElement changes = history[1].Changes;
         changes.EnumerateObject().Select(property => property.Name).ShouldBe(["Name"]);
-        changes.GetProperty("Name").GetProperty("old").GetString().ShouldBe("Old Town Walk");
-        changes.GetProperty("Name").GetProperty("new").GetString().ShouldBe("Night Walk");
+        changes.GetProperty("Name").GetProperty("old").GetProperty(DefaultLanguageCode).GetString().ShouldBe("Old Town Walk");
+        changes.GetProperty("Name").GetProperty("new").GetProperty(DefaultLanguageCode).GetString().ShouldBe("Night Walk");
     }
 
     [Fact]
     public async Task Updating_product_without_changes_records_nothing()
     {
         string accessToken = await SignInAsync();
-        ProductResponse product = await CreateProductAsync(accessToken);
+        ProductDetailsResponse product = await CreateProductAsync(accessToken);
 
         await Client.UpdateProductsAsync(accessToken, ProductsApi.NewProduct(id: product.Id));
 
@@ -67,7 +67,7 @@ public sealed class HistoryRecordTests(ApiFactory factory) : IntegrationTest(fac
     public async Task Deleting_product_keeps_history_and_records_deleted()
     {
         string accessToken = await SignInAsync();
-        ProductResponse product = await CreateProductAsync(accessToken);
+        ProductDetailsResponse product = await CreateProductAsync(accessToken);
 
         await Client.DeleteProductsAsync(accessToken, product.Id);
 
@@ -92,7 +92,7 @@ public sealed class HistoryRecordTests(ApiFactory factory) : IntegrationTest(fac
         return token.AccessToken;
     }
 
-    private async Task<ProductResponse> CreateProductAsync(string accessToken) =>
+    private async Task<ProductDetailsResponse> CreateProductAsync(string accessToken) =>
         (await (await Client.CreateProductsAsync(accessToken, ProductsApi.NewProduct())).ReadProductsAsync())[0];
 
     private async Task<List<HistoryRecordResponse>> GetProductHistoryAsync(string accessToken, Guid productId)

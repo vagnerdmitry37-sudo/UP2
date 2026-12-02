@@ -87,14 +87,7 @@ public sealed class GetOrderItemsTests(ApiFactory factory) : IntegrationTest(fac
 
     private async Task<Product> SeedProductAsync()
     {
-        var product = new Product
-        {
-            Id = Guid.CreateVersion7(),
-            Type = ProductType.GroupExcursion,
-            Name = "Group excursion",
-            SeoDescription = "Seeded for an order item test",
-            Prices = BasePrices(40m),
-        };
+        Product product = SeededProduct(ProductType.GroupExcursion, "Group excursion", "Seeded for an order item test", 40m);
         await QueryDatabaseAsync(db =>
         {
             db.Products.Add(product);

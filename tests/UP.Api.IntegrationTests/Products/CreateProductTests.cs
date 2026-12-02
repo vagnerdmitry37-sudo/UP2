@@ -23,11 +23,11 @@ public sealed class CreateProductTests(ApiFactory factory) : IntegrationTest(fac
         HttpResponseMessage response = await Client.CreateProductsAsync(accessToken, ProductsApi.NewProduct());
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
-        ProductResponse product = (await response.ReadProductsAsync()).ShouldHaveSingleItem();
+        ProductDetailsResponse product = (await response.ReadProductsAsync()).ShouldHaveSingleItem();
         product.Id.ShouldNotBe(Guid.Empty);
         product.Type.ShouldBe(ProductType.GroupExcursion);
-        product.Name.ShouldBe("Old Town Walk");
-        product.SeoDescription.ShouldBe("Three hours through the historic centre");
+        product.Name[DefaultLanguageCode].ShouldBe("Old Town Walk");
+        product.SeoDescription[DefaultLanguageCode].ShouldBe("Three hours through the historic centre");
         product.Prices.ShouldHaveSingleItem().Amount.ShouldBe(25.50m);
     }
 
@@ -39,11 +39,11 @@ public sealed class CreateProductTests(ApiFactory factory) : IntegrationTest(fac
         HttpResponseMessage response = await Client.CreateProductsAsync(
             accessToken,
             ProductsApi.NewProduct(name: "Old Town Walk"),
-            ProductsApi.NewProduct(type: "IndividualTransfer", name: "Airport to hotel", route: ProductsApi.AirportRoute));
+            ProductsApi.NewProduct(type: "IndividualTransfer", name: "Airport to hotel", individualTransfer: ProductsApi.AirportTransfer));
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
-        List<ProductResponse> products = await response.ReadProductsAsync();
-        products.Select(product => product.Name).ShouldBe(["Old Town Walk", "Airport to hotel"]);
+        List<ProductDetailsResponse> products = await response.ReadProductsAsync();
+        products.Select(product => product.Name[DefaultLanguageCode]).ShouldBe(["Old Town Walk", "Airport to hotel"]);
         products.Select(product => product.Id).Distinct().Count().ShouldBe(2);
         int savedCount = await QueryDatabaseAsync(db => db.Products.CountAsync(CancellationToken));
         savedCount.ShouldBe(2);
@@ -54,7 +54,7 @@ public sealed class CreateProductTests(ApiFactory factory) : IntegrationTest(fac
     {
         string accessToken = await SignInAsync();
 
-        ProductResponse created = (await (await Client.CreateProductsAsync(accessToken, ProductsApi.NewProduct()))
+        ProductDetailsResponse created = (await (await Client.CreateProductsAsync(accessToken, ProductsApi.NewProduct()))
             .ReadProductsAsync()).ShouldHaveSingleItem();
 
         bool saved = await QueryDatabaseAsync(db => db.Products.AnyAsync(product => product.Id == created.Id, CancellationToken));
@@ -68,12 +68,45 @@ public sealed class CreateProductTests(ApiFactory factory) : IntegrationTest(fac
 
         HttpResponseMessage response = await Client.CreateProductsAsync(
             accessToken,
-            ProductsApi.NewProduct(type: "IndividualTransfer", name: "Airport to hotel", route: ProductsApi.AirportRoute));
+            ProductsApi.NewProduct(type: "IndividualTransfer", name: "Airport to hotel", individualTransfer: ProductsApi.AirportTransfer));
 
         response.StatusCode.ShouldBe(HttpStatusCode.Created);
-        ProductResponse transfer = (await response.ReadProductsAsync()).ShouldHaveSingleItem();
+        ProductDetailsResponse transfer = (await response.ReadProductsAsync()).ShouldHaveSingleItem();
         transfer.Type.ShouldBe(ProductType.IndividualTransfer);
-        transfer.Route.ShouldBe(new TransferRouteResponse("Prague Airport", "Karlovy Vary"));
+        transfer.IndividualTransfer.ShouldNotBeNull();
+        transfer.IndividualTransfer.From[DefaultLanguageCode].ShouldBe("Prague Airport");
+        transfer.IndividualTransfer.To[DefaultLanguageCode].ShouldBe("Karlovy Vary");
+    }
+
+    [Fact]
+    public async Task Plan_keeps_only_headings_paragraphs_and_line_breaks()
+    {
+        string accessToken = await SignInAsync();
+        string sentPlan = """
+            <h1>Day plan</h1><h3 class="time">07:00</h3><p onclick="steal()">Pick-up at the <strong>hotel</strong><br></p>
+            <img src="x" onerror="steal()"><script>steal()</script><a href="javascript:steal()">Castle</a>
+            """;
+
+        HttpResponseMessage response = await Client.CreateProductsAsync(
+            accessToken,
+            ProductsApi.NewProduct(plan: InDefaultLanguage(sentPlan)));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        ProductDetailsResponse product = (await response.ReadProductsAsync()).ShouldHaveSingleItem();
+        product.Plan[DefaultLanguageCode].ShouldBe("Day plan<h3>07:00</h3><p>Pick-up at the hotel<br></p>\nCastle");
+    }
+
+    [Fact]
+    public async Task Plan_without_text_is_not_saved()
+    {
+        string accessToken = await SignInAsync();
+
+        HttpResponseMessage response = await Client.CreateProductsAsync(
+            accessToken,
+            ProductsApi.NewProduct(plan: InDefaultLanguage("<p><br></p>")));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Created);
+        (await response.ReadProductsAsync()).ShouldHaveSingleItem().Plan.ShouldBeEmpty();
     }
 
     [Fact]
@@ -134,8 +167,10 @@ public sealed class CreateProductTests(ApiFactory factory) : IntegrationTest(fac
             new
             {
                 type = "GroupExcursion",
-                name = "Old Town Walk",
-                seoDescription = "Three hours through the historic centre",
+                name = InDefaultLanguage("Old Town Walk"),
+                seoDescription = InDefaultLanguage("Three hours through the historic centre"),
+                shortDescription = new Dictionary<string, string>(),
+                plan = new Dictionary<string, string>(),
                 prices = new[] { new { currencyId = BaseCurrencyId, amount = "25.50" } },
             });
 

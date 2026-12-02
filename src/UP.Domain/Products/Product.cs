@@ -14,11 +14,13 @@ public abstract class Product(ProductType type)
 
     public Dictionary<string, string> ShortDescription { get; set; } = [];
 
+    public Dictionary<string, string> Plan { get; set; } = [];
+
     public List<ProductPrice> Prices { get; set; } = [];
 
     public virtual IEnumerable<Dictionary<string, string>> RequiredTexts() => [Name, SeoDescription];
 
-    public virtual IEnumerable<Dictionary<string, string>> OptionalTexts() => [ShortDescription];
+    public virtual IEnumerable<Dictionary<string, string>> OptionalTexts() => [ShortDescription, Plan];
 
     public IEnumerable<Dictionary<string, string>> Texts() => [.. RequiredTexts(), .. OptionalTexts()];
 

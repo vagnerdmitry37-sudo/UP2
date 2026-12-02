@@ -9,6 +9,7 @@ public sealed record ProductDetailsResponse(
     Dictionary<string, string> Name,
     Dictionary<string, string> SeoDescription,
     Dictionary<string, string> ShortDescription,
+    Dictionary<string, string> Plan,
     IndividualTransferResponse? IndividualTransfer,
     IReadOnlyList<ProductPriceResponse> Prices,
     IReadOnlyList<ImageResponse> Images);
