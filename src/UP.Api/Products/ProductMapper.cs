@@ -11,6 +11,7 @@ internal static partial class ProductMapper
     public static Product ToProduct(this CreateProductRequest request)
     {
         Product product = NewProduct(request.Type, request.IndividualTransfer);
+        product.Status = request.Status;
         product.Name = request.Name;
         product.SeoDescription = request.SeoDescription;
         product.ShortDescription = request.ShortDescription;
@@ -23,6 +24,7 @@ internal static partial class ProductMapper
     {
         Product product = NewProduct(request.Type, request.IndividualTransfer);
         product.Id = request.Id;
+        product.Status = request.Status;
         product.Name = request.Name;
         product.SeoDescription = request.SeoDescription;
         product.ShortDescription = request.ShortDescription;
@@ -40,7 +42,13 @@ internal static partial class ProductMapper
 
     public static partial IReadOnlyList<ProductDetailsResponse> ToResponses(this IReadOnlyList<ProductDetails> products);
 
-    public static partial ProductsQuery ToQuery(this GetProductsRequest request);
+    public static ProductsQuery ToQuery(this GetProductsRequest request, bool publishedOnly) => new(
+        request.First,
+        request.Rows,
+        request.SortField,
+        request.SortOrder,
+        request.GlobalFilter,
+        publishedOnly);
 
     public static ProductsPageResponse ToResponse(this ProductsPage page) => new(
         [.. page.Items.Select(product => ToResponse(product, page.DefaultLanguageCode))],
@@ -49,6 +57,7 @@ internal static partial class ProductMapper
     private static ProductResponse ToResponse(Product product, string languageCode) => new(
         product.Id,
         product.Type,
+        product.Status,
         ProductTexts.InLanguage(product.Name, languageCode),
         ProductTexts.InLanguage(product.SeoDescription, languageCode),
         ProductTexts.InLanguage(product.ShortDescription, languageCode),

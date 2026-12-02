@@ -5,6 +5,7 @@ namespace UP.Api.Products;
 public sealed record ProductResponse(
     Guid Id,
     ProductType Type,
+    ProductStatus Status,
     string Name,
     string SeoDescription,
     string ShortDescription,

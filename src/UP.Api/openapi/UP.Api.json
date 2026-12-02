@@ -4855,6 +4855,7 @@
       "CreateProductRequest": {
         "required": [
           "type",
+          "status",
           "name",
           "seoDescription",
           "shortDescription",
@@ -4865,6 +4866,9 @@
         "properties": {
           "type": {
             "$ref": "#/components/schemas/ProductType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProductStatus"
           },
           "name": {
             "type": "object",
@@ -5455,6 +5459,7 @@
         "required": [
           "id",
           "type",
+          "status",
           "name",
           "seoDescription",
           "shortDescription",
@@ -5471,6 +5476,9 @@
           },
           "type": {
             "$ref": "#/components/schemas/ProductType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProductStatus"
           },
           "name": {
             "type": "object",
@@ -5570,6 +5578,7 @@
         "required": [
           "id",
           "type",
+          "status",
           "name",
           "seoDescription",
           "shortDescription",
@@ -5583,6 +5592,9 @@
           },
           "type": {
             "$ref": "#/components/schemas/ProductType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProductStatus"
           },
           "name": {
             "type": "string"
@@ -5628,6 +5640,28 @@
           }
         }
       },
+      "ProductStatus": {
+        "enum": [
+          "Draft",
+          "Published",
+          "Archived"
+        ]
+      },
+      "ProductStatusOption": {
+        "required": [
+          "value",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/ProductStatus"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
       "ProductType": {
         "enum": [
           "GroupExcursion",
@@ -5658,6 +5692,7 @@
       "ReferenceDataResponse": {
         "required": [
           "productTypes",
+          "productStatuses",
           "pricingTypes",
           "orderStatuses",
           "themes"
@@ -5668,6 +5703,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ProductTypeOption"
+            }
+          },
+          "productStatuses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductStatusOption"
             }
           },
           "pricingTypes": {
@@ -5903,6 +5944,7 @@
         "required": [
           "id",
           "type",
+          "status",
           "name",
           "seoDescription",
           "shortDescription",
@@ -5917,6 +5959,9 @@
           },
           "type": {
             "$ref": "#/components/schemas/ProductType"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProductStatus"
           },
           "name": {
             "type": "object",

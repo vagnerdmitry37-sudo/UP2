@@ -15,6 +15,14 @@ internal static class ReferenceDataLabels
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
     };
 
+    public static string Label(this ProductStatus status) => status switch
+    {
+        ProductStatus.Draft => "Draft",
+        ProductStatus.Published => "Published",
+        ProductStatus.Archived => "Archived",
+        _ => throw new ArgumentOutOfRangeException(nameof(status), status, null),
+    };
+
     public static string Label(this PricingType pricingType) => pricingType switch
     {
         PricingType.PerPerson => "Per person",

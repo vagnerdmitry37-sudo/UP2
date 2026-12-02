@@ -8,6 +8,8 @@ public abstract class Product(ProductType type)
 
     public ProductType Type { get; set; } = type;
 
+    public ProductStatus Status { get; set; }
+
     public Dictionary<string, string> Name { get; set; } = [];
 
     public Dictionary<string, string> SeoDescription { get; set; } = [];

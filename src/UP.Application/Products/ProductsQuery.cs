@@ -5,4 +5,5 @@ public sealed record ProductsQuery(
     int Rows,
     ProductSortField? SortField,
     int SortOrder,
-    string? GlobalFilter);
+    string? GlobalFilter,
+    bool PublishedOnly);

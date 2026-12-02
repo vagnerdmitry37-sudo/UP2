@@ -47,6 +47,7 @@ public sealed class ProductsController(IProductService productService) : Control
 
         IReadOnlyList<ProductDetails> created = await productService.GetByIdsAsync(
             [.. result.Created.Select(product => product.Id)],
+            publishedOnly: false,
             cancellationToken);
 
         return StatusCode(StatusCodes.Status201Created, created.ToResponses());
@@ -59,7 +60,9 @@ public sealed class ProductsController(IProductService productService) : Control
         [FromQuery] GetProductsRequest request,
         CancellationToken cancellationToken)
     {
-        ProductsPage page = await productService.GetAllAsync(request.ToQuery(), cancellationToken);
+        ProductsPage page = await productService.GetAllAsync(
+            request.ToQuery(publishedOnly: !IsSignedIn),
+            cancellationToken);
 
         return Ok(page.ToResponse());
     }
@@ -73,7 +76,10 @@ public sealed class ProductsController(IProductService productService) : Control
         CancellationToken cancellationToken)
     {
         Guid[] requestedIds = [.. ids.Distinct()];
-        IReadOnlyList<ProductDetails> products = await productService.GetByIdsAsync(requestedIds, cancellationToken);
+        IReadOnlyList<ProductDetails> products = await productService.GetByIdsAsync(
+            requestedIds,
+            publishedOnly: !IsSignedIn,
+            cancellationToken);
 
         if (products.Count != requestedIds.Length)
         {
@@ -138,6 +144,7 @@ public sealed class ProductsController(IProductService productService) : Control
 
         IReadOnlyList<ProductDetails> updated = await productService.GetByIdsAsync(
             [.. result.Updated.Select(product => product.Id)],
+            publishedOnly: false,
             cancellationToken);
 
         return Ok(updated.ToResponses());
@@ -172,6 +179,8 @@ public sealed class ProductsController(IProductService productService) : Control
 
         return NoContent();
     }
+
+    private bool IsSignedIn => User.Identity?.IsAuthenticated == true;
 
     private static bool HasDuplicateCurrencies(IEnumerable<IReadOnlyList<ProductPriceRequest>> priceLists) =>
         priceLists.Any(prices => prices.DistinctBy(price => price.CurrencyId).Count() != prices.Count);

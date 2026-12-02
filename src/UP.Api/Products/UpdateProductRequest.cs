@@ -7,6 +7,7 @@ namespace UP.Api.Products;
 public sealed record UpdateProductRequest(
     Guid Id,
     [EnumDataType(typeof(ProductType))] ProductType Type,
+    [EnumDataType(typeof(ProductStatus))] ProductStatus Status,
     [Required, LocalizedText(200)] Dictionary<string, string> Name,
     [Required, LocalizedText(160)] Dictionary<string, string> SeoDescription,
     [Required, LocalizedText(200)] Dictionary<string, string> ShortDescription,

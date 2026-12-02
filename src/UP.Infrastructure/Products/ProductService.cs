@@ -60,6 +60,11 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
     {
         IQueryable<Product> matching = dbContext.Products.AsNoTracking();
 
+        if (query.PublishedOnly)
+        {
+            matching = matching.Where(product => product.Status == ProductStatus.Published);
+        }
+
         if (!string.IsNullOrWhiteSpace(query.GlobalFilter))
         {
             string pattern = $"%{EscapeLikePattern(query.GlobalFilter.Trim())}%";
@@ -89,6 +94,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
 
     public async Task<IReadOnlyList<ProductDetails>> GetByIdsAsync(
         IReadOnlyList<Guid> ids,
+        bool publishedOnly,
         CancellationToken cancellationToken)
     {
         List<Product> products = await dbContext.Products
@@ -96,6 +102,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             .Include(product => product.Prices)
             .ThenInclude(price => price.Currency)
             .Where(product => ids.Contains(product.Id))
+            .Where(product => !publishedOnly || product.Status == ProductStatus.Published)
             .ToListAsync(cancellationToken);
 
         await AddCalculatedPricesAsync(products, cancellationToken);

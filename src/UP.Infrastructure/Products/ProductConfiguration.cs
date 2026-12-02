@@ -8,6 +8,8 @@ namespace UP.Infrastructure.Products;
 internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
 {
     private const int TypeMaxLength = 50;
+    private const int StatusMaxLength = 50;
+    private const string ExistingProductsStatusSql = "'Published'";
     private const string TextColumnType = "hstore";
     private const string EmptyTextSql = "''::hstore";
 
@@ -29,6 +31,12 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasValue<IndividualTransfer>(ProductType.IndividualTransfer)
             .HasValue<GroupTransfer>(ProductType.GroupTransfer);
 
+        builder.Property(product => product.Status)
+            .HasConversion<string>()
+            .HasMaxLength(StatusMaxLength)
+            .HasDefaultValueSql(ExistingProductsStatusSql)
+            .IsRequired();
+
         builder.Property(product => product.Name).HasColumnType(TextColumnType).IsRequired();
         builder.Property(product => product.SeoDescription).HasColumnType(TextColumnType).IsRequired();
         builder.Property(product => product.ShortDescription).HasColumnType(TextColumnType).IsRequired();
@@ -43,5 +51,6 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(product => product.Type);
+        builder.HasIndex(product => product.Status);
     }
 }
