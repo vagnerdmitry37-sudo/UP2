@@ -5,4 +5,5 @@ namespace UP.Application.Products;
 public sealed record CreateProductsResult(
     IReadOnlyList<Product> Created,
     ProductPricesError? PricesError,
-    ProductTranslationsError? TranslationsError);
+    ProductTranslationsError? TranslationsError,
+    IReadOnlyList<Guid> MissingMeetingPointIds);

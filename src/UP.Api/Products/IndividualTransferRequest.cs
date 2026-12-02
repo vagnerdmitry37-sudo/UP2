@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 
+using UP.Api.Translations;
+
 namespace UP.Api.Products;
 
 public sealed record IndividualTransferRequest(

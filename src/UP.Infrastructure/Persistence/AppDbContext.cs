@@ -7,12 +7,14 @@ using UP.Domain.Customers;
 using UP.Domain.HistoryRecords;
 using UP.Domain.Images;
 using UP.Domain.Languages;
+using UP.Domain.MeetingPoints;
 using UP.Domain.Orders;
 using UP.Domain.Products;
 using UP.Domain.Settings;
 using UP.Infrastructure.Auth;
 using UP.Infrastructure.Identity;
 using UP.Infrastructure.Products;
+using UP.Infrastructure.Translations;
 
 namespace UP.Infrastructure.Persistence;
 
@@ -37,12 +39,14 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<Image> Images => Set<Image>();
 
+    public DbSet<MeetingPoint> MeetingPoints => Set<MeetingPoint>();
+
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
 
         builder.HasPostgresExtension("hstore");
-        ProductTextFunctions.Register(builder);
+        TranslatedTextFunctions.Register(builder);
 
         builder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }

@@ -25,6 +25,7 @@ internal static class ProductsApi
             ["currencyId"] = IntegrationTest.BaseCurrencyId,
             ["amount"] = 25.50m,
         }),
+        ["meetingPointIds"] = new JsonArray(),
     };
 
     public static Task<HttpResponseMessage> CreateProductsAsync(

@@ -4,6 +4,7 @@ using UP.Application.OrderItems;
 using UP.Application.Orders;
 using UP.Domain.Orders;
 using UP.Domain.Products;
+using UP.Domain.Translations;
 using UP.Infrastructure.Persistence;
 
 namespace UP.Infrastructure.OrderItems;
@@ -59,7 +60,7 @@ internal static class OrderItemPreparer
                 ?? throw new InvalidOperationException($"Product {product.Id} has no price in the base currency.");
             item.Id = Guid.CreateVersion7();
             item.ProductType = product.Type;
-            item.ProductName = ProductTexts.InLanguage(product.Name, defaultLanguageCode);
+            item.ProductName = TranslatedTexts.InLanguage(product.Name, defaultLanguageCode);
             item.UnitPrice = unitPrice;
             item.StartsAt = item.StartsAt.ToUniversalTime();
             item.TotalPrice = OrderItemPricing.TotalPrice(product.Type, unitPrice, item.Passengers);

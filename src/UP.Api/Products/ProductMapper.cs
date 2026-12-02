@@ -1,7 +1,10 @@
 using Riok.Mapperly.Abstractions;
 
+using UP.Api.MeetingPoints;
+using UP.Application.MeetingPoints;
 using UP.Application.Products;
 using UP.Domain.Products;
+using UP.Domain.Translations;
 
 namespace UP.Api.Products;
 
@@ -17,6 +20,7 @@ internal static partial class ProductMapper
         product.ShortDescription = request.ShortDescription;
         product.Plan = ProductPlanHtml.Sanitize(request.Plan);
         product.Prices = [.. request.Prices.Select(price => price.ToPrice())];
+        product.MeetingPoints = ToMeetingPointLinks(request.MeetingPointIds);
         return product;
     }
 
@@ -30,6 +34,7 @@ internal static partial class ProductMapper
         product.ShortDescription = request.ShortDescription;
         product.Plan = ProductPlanHtml.Sanitize(request.Plan);
         product.Prices = [.. request.Prices.Select(price => price.ToPrice())];
+        product.MeetingPoints = ToMeetingPointLinks(request.MeetingPointIds);
         return product;
     }
 
@@ -38,6 +43,10 @@ internal static partial class ProductMapper
         nameof(ProductDetails.Product),
         nameof(ProductDetailsResponse.IndividualTransfer),
         Use = nameof(ToIndividualTransferResponse))]
+    [MapProperty(
+        nameof(ProductDetails.MeetingPoints),
+        nameof(ProductDetailsResponse.MeetingPoints),
+        Use = nameof(ToMeetingPointResponses))]
     public static partial ProductDetailsResponse ToResponse(this ProductDetails details);
 
     public static partial IReadOnlyList<ProductDetailsResponse> ToResponses(this IReadOnlyList<ProductDetails> products);
@@ -58,9 +67,9 @@ internal static partial class ProductMapper
         product.Id,
         product.Type,
         product.Status,
-        ProductTexts.InLanguage(product.Name, languageCode),
-        ProductTexts.InLanguage(product.SeoDescription, languageCode),
-        ProductTexts.InLanguage(product.ShortDescription, languageCode),
+        TranslatedTexts.InLanguage(product.Name, languageCode),
+        TranslatedTexts.InLanguage(product.SeoDescription, languageCode),
+        TranslatedTexts.InLanguage(product.ShortDescription, languageCode),
         ToPriceResponses(product.Prices));
 
     private static Product NewProduct(ProductType type, IndividualTransferRequest? individualTransfer) => type switch
@@ -75,6 +84,18 @@ internal static partial class ProductMapper
         },
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
     };
+
+    private static List<ProductMeetingPoint> ToMeetingPointLinks(IReadOnlyList<Guid> meetingPointIds) =>
+    [
+        .. meetingPointIds.Select((meetingPointId, index) => new ProductMeetingPoint
+        {
+            MeetingPointId = meetingPointId,
+            SortOrder = index,
+        }),
+    ];
+
+    private static IReadOnlyList<MeetingPointDetailsResponse> ToMeetingPointResponses(
+        IReadOnlyList<MeetingPointDetails> meetingPoints) => meetingPoints.ToResponses();
 
     private static IndividualTransferResponse? ToIndividualTransferResponse(Product product) =>
         product is IndividualTransfer transfer ? new IndividualTransferResponse(transfer.From, transfer.To) : null;

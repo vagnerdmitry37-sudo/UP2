@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace UP.Api.Products;
+namespace UP.Api.Translations;
 
 [AttributeUsage(AttributeTargets.Property | AttributeTargets.Parameter)]
 internal sealed class LocalizedTextAttribute(int maxLength) : ValidationAttribute

@@ -20,6 +20,8 @@ public abstract class Product(ProductType type)
 
     public List<ProductPrice> Prices { get; set; } = [];
 
+    public List<ProductMeetingPoint> MeetingPoints { get; set; } = [];
+
     public virtual IEnumerable<Dictionary<string, string>> RequiredTexts() => [Name, SeoDescription];
 
     public virtual IEnumerable<Dictionary<string, string>> OptionalTexts() => [ShortDescription, Plan];

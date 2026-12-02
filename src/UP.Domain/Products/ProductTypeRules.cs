@@ -9,4 +9,11 @@ public static class ProductTypeRules
         ProductType.IndividualTransfer => Products.PricingType.PerVehicle,
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
     };
+
+    public static int? MaxMeetingPoints(ProductType type) => type switch
+    {
+        ProductType.GroupExcursion or ProductType.GroupTransfer => null,
+        ProductType.IndividualExcursion or ProductType.IndividualTransfer => 1,
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
+    };
 }

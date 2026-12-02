@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
+using UP.Api.Translations;
 using UP.Domain.Products;
 
 namespace UP.Api.Products;
@@ -13,9 +14,10 @@ public sealed record UpdateProductRequest(
     [Required, LocalizedText(200)] Dictionary<string, string> ShortDescription,
     [Required, LocalizedText(20000)] Dictionary<string, string> Plan,
     [Required, MinLength(1)] IReadOnlyList<ProductPriceRequest> Prices,
+    [Required] IReadOnlyList<Guid> MeetingPointIds,
     IndividualTransferRequest? IndividualTransfer = null)
     : IValidatableObject
 {
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
-        ProductTypeFieldsValidation.Validate(Type, IndividualTransfer);
+        ProductTypeFieldsValidation.Validate(Type, IndividualTransfer, MeetingPointIds);
 }

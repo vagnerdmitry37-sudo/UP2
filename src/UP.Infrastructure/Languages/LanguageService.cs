@@ -3,7 +3,9 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 using UP.Application.Languages;
 using UP.Domain.Languages;
+using UP.Domain.MeetingPoints;
 using UP.Domain.Products;
+using UP.Domain.Translations;
 using UP.Infrastructure.Persistence;
 
 namespace UP.Infrastructure.Languages;
@@ -84,7 +86,7 @@ internal sealed class LanguageService(AppDbContext dbContext, TimeProvider timeP
         Language? newDefault = await dbContext.Languages.FirstOrDefaultAsync(language => language.Id == id, cancellationToken);
         if (newDefault is null || newDefault.IsDefault)
         {
-            return new UpdateDefaultLanguageResult(newDefault, []);
+            return new UpdateDefaultLanguageResult(newDefault, [], []);
         }
 
         string oldDefaultCode = await dbContext.Languages
@@ -96,19 +98,31 @@ internal sealed class LanguageService(AppDbContext dbContext, TimeProvider timeP
         [
             .. products
                 .Where(product => product.RequiredTexts().Any(text => !text.ContainsKey(newDefault.Code)))
-                .Select(product => ProductTexts.InLanguage(product.Name, oldDefaultCode))
+                .Select(product => TranslatedTexts.InLanguage(product.Name, oldDefaultCode))
                 .Order(StringComparer.Ordinal),
         ];
 
-        if (productNamesWithoutTranslation.Count > 0)
+        List<MeetingPoint> meetingPoints = await dbContext.MeetingPoints.AsNoTracking().ToListAsync(cancellationToken);
+        List<string> meetingPointNamesWithoutTranslation =
+        [
+            .. meetingPoints
+                .Where(meetingPoint => meetingPoint.RequiredTexts().Any(text => !text.ContainsKey(newDefault.Code)))
+                .Select(meetingPoint => TranslatedTexts.InLanguage(meetingPoint.Name, oldDefaultCode))
+                .Order(StringComparer.Ordinal),
+        ];
+
+        if (productNamesWithoutTranslation.Count > 0 || meetingPointNamesWithoutTranslation.Count > 0)
         {
-            return new UpdateDefaultLanguageResult(newDefault, productNamesWithoutTranslation);
+            return new UpdateDefaultLanguageResult(
+                newDefault,
+                productNamesWithoutTranslation,
+                meetingPointNamesWithoutTranslation);
         }
 
         newDefault.IsDefault = true;
         await SaveWithDefaultAsync(id, cancellationToken);
 
-        return new UpdateDefaultLanguageResult(newDefault, []);
+        return new UpdateDefaultLanguageResult(newDefault, [], []);
     }
 
     public async Task<DeleteLanguagesResult> DeleteAsync(
@@ -132,11 +146,14 @@ internal sealed class LanguageService(AppDbContext dbContext, TimeProvider timeP
         }
 
         List<Product> products = await dbContext.Products.AsNoTracking().ToListAsync(cancellationToken);
+        List<MeetingPoint> meetingPoints = await dbContext.MeetingPoints.AsNoTracking().ToListAsync(cancellationToken);
         List<string> codesInTranslations =
         [
             .. existingLanguages
-                .Where(language => products.Any(product =>
-                    product.Texts().Any(text => text.ContainsKey(language.Code))))
+                .Where(language =>
+                    products.Any(product => product.Texts().Any(text => text.ContainsKey(language.Code)))
+                    || meetingPoints.Any(meetingPoint =>
+                        meetingPoint.Texts().Any(text => text.ContainsKey(language.Code))))
                 .Select(language => language.Code)
                 .Order(StringComparer.Ordinal),
         ];

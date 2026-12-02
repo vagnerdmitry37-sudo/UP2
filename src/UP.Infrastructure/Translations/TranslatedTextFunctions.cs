@@ -4,9 +4,9 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using Microsoft.EntityFrameworkCore.Storage;
 
-namespace UP.Infrastructure.Products;
+namespace UP.Infrastructure.Translations;
 
-internal static class ProductTextFunctions
+internal static class TranslatedTextFunctions
 {
     private const string ValueSeparator = "chr(10)";
 

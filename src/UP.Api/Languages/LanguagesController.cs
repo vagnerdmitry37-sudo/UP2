@@ -101,6 +101,14 @@ public sealed class LanguagesController(ILanguageService languageService) : Cont
                     + string.Join(", ", result.ProductNamesWithoutTranslation));
         }
 
+        if (result.MeetingPointNamesWithoutTranslation.Count > 0)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: $"Meeting points without a {result.DefaultLanguage.Code} name: "
+                    + string.Join(", ", result.MeetingPointNamesWithoutTranslation));
+        }
+
         return Ok(result.DefaultLanguage.ToResponse());
     }
 
@@ -174,7 +182,8 @@ public sealed class LanguagesController(ILanguageService languageService) : Cont
         {
             return Problem(
                 statusCode: StatusCodes.Status409Conflict,
-                detail: $"Languages are used in product translations: {string.Join(", ", result.CodesInTranslations)}");
+                detail: "Languages are used in product or meeting point translations: "
+                    + string.Join(", ", result.CodesInTranslations));
         }
 
         return NoContent();

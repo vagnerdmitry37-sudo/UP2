@@ -3,12 +3,15 @@ using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 
 using UP.Application.Images;
+using UP.Application.MeetingPoints;
 using UP.Application.Products;
 using UP.Domain.Currencies;
 using UP.Domain.Images;
 using UP.Domain.Languages;
+using UP.Domain.MeetingPoints;
 using UP.Domain.Products;
 using UP.Infrastructure.Persistence;
+using UP.Infrastructure.Translations;
 
 namespace UP.Infrastructure.Products;
 
@@ -30,14 +33,21 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
 
         if (pricesError is not null)
         {
-            return new CreateProductsResult([], pricesError, null);
+            return new CreateProductsResult([], pricesError, null, []);
         }
 
         ProductTranslationsError? translationsError = await CheckTranslationsAsync(products, cancellationToken);
 
         if (translationsError is not null)
         {
-            return new CreateProductsResult([], null, translationsError);
+            return new CreateProductsResult([], null, translationsError, []);
+        }
+
+        List<Guid> missingMeetingPointIds = await FindMissingMeetingPointIdsAsync(products, cancellationToken);
+
+        if (missingMeetingPointIds.Count > 0)
+        {
+            return new CreateProductsResult([], null, null, missingMeetingPointIds);
         }
 
         foreach (Product product in products)
@@ -48,12 +58,17 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
                 price.ProductId = product.Id;
                 price.Currency = currencies[price.CurrencyId];
             }
+
+            foreach (ProductMeetingPoint link in product.MeetingPoints)
+            {
+                link.ProductId = product.Id;
+            }
         }
 
         dbContext.Products.AddRange(products);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new CreateProductsResult(products, null, null);
+        return new CreateProductsResult(products, null, null, []);
     }
 
     public async Task<ProductsPage> GetAllAsync(ProductsQuery query, CancellationToken cancellationToken)
@@ -69,9 +84,9 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
         {
             string pattern = $"%{EscapeLikePattern(query.GlobalFilter.Trim())}%";
             matching = matching.Where(product =>
-                EF.Functions.ILike(ProductTextFunctions.AllLanguages(product.Name), pattern, LikeEscape)
-                || EF.Functions.ILike(ProductTextFunctions.AllLanguages(product.SeoDescription), pattern, LikeEscape)
-                || EF.Functions.ILike(ProductTextFunctions.AllLanguages(product.ShortDescription), pattern, LikeEscape));
+                EF.Functions.ILike(TranslatedTextFunctions.AllLanguages(product.Name), pattern, LikeEscape)
+                || EF.Functions.ILike(TranslatedTextFunctions.AllLanguages(product.SeoDescription), pattern, LikeEscape)
+                || EF.Functions.ILike(TranslatedTextFunctions.AllLanguages(product.ShortDescription), pattern, LikeEscape));
         }
 
         string defaultLanguageCode = await dbContext.Languages
@@ -101,6 +116,8 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             .AsNoTracking()
             .Include(product => product.Prices)
             .ThenInclude(price => price.Currency)
+            .Include(product => product.MeetingPoints)
+            .ThenInclude(link => link.MeetingPoint)
             .Where(product => ids.Contains(product.Id))
             .Where(product => !publishedOnly || product.Status == ProductStatus.Published)
             .ToListAsync(cancellationToken);
@@ -112,6 +129,12 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             ids,
             cancellationToken);
 
+        List<Guid> meetingPointIds =
+            [.. products.SelectMany(product => product.MeetingPoints).Select(link => link.MeetingPointId).Distinct()];
+        IReadOnlyList<PublicImage> meetingPointImages = meetingPointIds.Count > 0
+            ? await imageService.GetAllAsync(ImageEntityType.MeetingPoint, meetingPointIds, cancellationToken)
+            : [];
+
         return
         [
             .. ids
@@ -119,7 +142,8 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
                 .OfType<Product>()
                 .Select(product => new ProductDetails(
                     product,
-                    [.. images.Where(image => image.EntityId == product.Id)])),
+                    [.. images.Where(image => image.EntityId == product.Id)],
+                    ToMeetingPointDetails(product, meetingPointImages))),
         ];
     }
 
@@ -131,13 +155,14 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
         List<Product> existingProducts = await dbContext.Products
             .Include(product => product.Prices)
             .ThenInclude(price => price.Currency)
+            .Include(product => product.MeetingPoints)
             .Where(product => ids.Contains(product.Id))
             .ToListAsync(cancellationToken);
         List<Guid> missingIds = [.. ids.Except(existingProducts.Select(product => product.Id))];
 
         if (missingIds.Count > 0)
         {
-            return new UpdateProductsResult([], missingIds, [], null, null);
+            return new UpdateProductsResult([], missingIds, [], null, null, []);
         }
 
         List<Guid> typeChangedIds =
@@ -149,7 +174,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
 
         if (typeChangedIds.Count > 0)
         {
-            return new UpdateProductsResult([], [], typeChangedIds, null, null);
+            return new UpdateProductsResult([], [], typeChangedIds, null, null, []);
         }
 
         (Dictionary<Guid, Currency> currencies, ProductPricesError? pricesError) =
@@ -157,14 +182,21 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
 
         if (pricesError is not null)
         {
-            return new UpdateProductsResult([], [], [], pricesError, null);
+            return new UpdateProductsResult([], [], [], pricesError, null, []);
         }
 
         ProductTranslationsError? translationsError = await CheckTranslationsAsync(products, cancellationToken);
 
         if (translationsError is not null)
         {
-            return new UpdateProductsResult([], [], [], null, translationsError);
+            return new UpdateProductsResult([], [], [], null, translationsError, []);
+        }
+
+        List<Guid> missingMeetingPointIds = await FindMissingMeetingPointIdsAsync(products, cancellationToken);
+
+        if (missingMeetingPointIds.Count > 0)
+        {
+            return new UpdateProductsResult([], [], [], null, null, missingMeetingPointIds);
         }
 
         foreach (Product existingProduct in existingProducts)
@@ -172,6 +204,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             Product product = products.First(product => product.Id == existingProduct.Id);
             dbContext.Entry(existingProduct).CurrentValues.SetValues(product);
             ReplacePrices(existingProduct, product.Prices, currencies);
+            ReplaceMeetingPoints(existingProduct, product.MeetingPoints);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -181,7 +214,8 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             [],
             [],
             null,
-            null);
+            null,
+            []);
     }
 
     public async Task<DeleteProductsResult> DeleteAsync(
@@ -290,6 +324,57 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             : null;
     }
 
+    private async Task<List<Guid>> FindMissingMeetingPointIdsAsync(
+        IReadOnlyList<Product> products,
+        CancellationToken cancellationToken)
+    {
+        List<Guid> meetingPointIds =
+            [.. products.SelectMany(product => product.MeetingPoints).Select(link => link.MeetingPointId).Distinct()];
+        List<Guid> existingIds = await dbContext.MeetingPoints
+            .Where(meetingPoint => meetingPointIds.Contains(meetingPoint.Id))
+            .Select(meetingPoint => meetingPoint.Id)
+            .ToListAsync(cancellationToken);
+
+        return [.. meetingPointIds.Except(existingIds)];
+    }
+
+    private static List<MeetingPointDetails> ToMeetingPointDetails(
+        Product product,
+        IReadOnlyList<PublicImage> meetingPointImages) =>
+    [
+        .. product.MeetingPoints
+            .OrderBy(link => link.SortOrder)
+            .Select(link => link.MeetingPoint)
+            .OfType<MeetingPoint>()
+            .Select(meetingPoint => new MeetingPointDetails(
+                meetingPoint,
+                [.. meetingPointImages.Where(image => image.EntityId == meetingPoint.Id)])),
+    ];
+
+    private static void ReplaceMeetingPoints(Product existingProduct, List<ProductMeetingPoint> links)
+    {
+        existingProduct.MeetingPoints.RemoveAll(existing =>
+            !links.Exists(link => link.MeetingPointId == existing.MeetingPointId));
+
+        foreach (ProductMeetingPoint link in links)
+        {
+            ProductMeetingPoint? existing =
+                existingProduct.MeetingPoints.Find(each => each.MeetingPointId == link.MeetingPointId);
+            if (existing is not null)
+            {
+                existing.SortOrder = link.SortOrder;
+                continue;
+            }
+
+            existingProduct.MeetingPoints.Add(new ProductMeetingPoint
+            {
+                ProductId = existingProduct.Id,
+                MeetingPointId = link.MeetingPointId,
+                SortOrder = link.SortOrder,
+            });
+        }
+    }
+
     private static bool HasRequiredTexts(Product product, Language language)
     {
         bool used = language.IsDefault || product.Texts().Any(text => text.ContainsKey(language.Code));
@@ -335,8 +420,8 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
         IOrderedQueryable<Product> sorted = sortField switch
         {
             ProductSortField.Name => descending
-                ? products.OrderByDescending(product => ProductTextFunctions.InLanguage(product.Name, defaultLanguageCode))
-                : products.OrderBy(product => ProductTextFunctions.InLanguage(product.Name, defaultLanguageCode)),
+                ? products.OrderByDescending(product => TranslatedTextFunctions.InLanguage(product.Name, defaultLanguageCode))
+                : products.OrderBy(product => TranslatedTextFunctions.InLanguage(product.Name, defaultLanguageCode)),
             ProductSortField.Type => descending
                 ? products.OrderByDescending(product => product.Type)
                 : products.OrderBy(product => product.Type),

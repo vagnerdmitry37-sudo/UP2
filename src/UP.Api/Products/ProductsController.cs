@@ -16,6 +16,7 @@ public sealed class ProductsController(IProductService productService) : Control
     private const string PricesKey = "Prices";
     private const string TranslationsKey = "Translations";
     private const string TypeKey = "Type";
+    private const string MeetingPointIdsKey = "MeetingPointIds";
 
     [HttpPost]
     [Authorize]
@@ -43,6 +44,11 @@ public sealed class ProductsController(IProductService productService) : Control
         if (result.TranslationsError is { } translationsError)
         {
             return TranslationsProblem(translationsError);
+        }
+
+        if (result.MissingMeetingPointIds.Count > 0)
+        {
+            return MeetingPointsProblem(result.MissingMeetingPointIds);
         }
 
         IReadOnlyList<ProductDetails> created = await productService.GetByIdsAsync(
@@ -142,6 +148,11 @@ public sealed class ProductsController(IProductService productService) : Control
             return TranslationsProblem(translationsError);
         }
 
+        if (result.MissingMeetingPointIds.Count > 0)
+        {
+            return MeetingPointsProblem(result.MissingMeetingPointIds);
+        }
+
         IReadOnlyList<ProductDetails> updated = await productService.GetByIdsAsync(
             [.. result.Updated.Select(product => product.Id)],
             publishedOnly: false,
@@ -202,6 +213,12 @@ public sealed class ProductsController(IProductService productService) : Control
         };
 
         ModelState.AddModelError(PricesKey, message);
+        return ValidationProblem(ModelState);
+    }
+
+    private ActionResult MeetingPointsProblem(IReadOnlyList<Guid> missingMeetingPointIds)
+    {
+        ModelState.AddModelError(MeetingPointIdsKey, $"Meeting points not found: {string.Join(", ", missingMeetingPointIds)}");
         return ValidationProblem(ModelState);
     }
 

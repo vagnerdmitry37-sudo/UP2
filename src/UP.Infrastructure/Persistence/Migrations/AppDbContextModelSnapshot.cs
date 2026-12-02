@@ -340,6 +340,32 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.ToTable("Languages", (string)null);
                 });
 
+            modelBuilder.Entity("UP.Domain.MeetingPoints.MeetingPoint", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Dictionary<string, string>>("Description")
+                        .IsRequired()
+                        .HasColumnType("hstore");
+
+                    b.Property<string>("MapUrl")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<Dictionary<string, string>>("Name")
+                        .IsRequired()
+                        .HasColumnType("hstore");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("MeetingPoints", (string)null);
+                });
+
             modelBuilder.Entity("UP.Domain.Orders.Order", b =>
                 {
                     b.Property<Guid>("Id")
@@ -481,6 +507,24 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.HasDiscriminator<string>("Type");
 
                     b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("UP.Domain.Products.ProductMeetingPoint", b =>
+                {
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("MeetingPointId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ProductId", "MeetingPointId");
+
+                    b.HasIndex("MeetingPointId");
+
+                    b.ToTable("ProductMeetingPoints", (string)null);
                 });
 
             modelBuilder.Entity("UP.Domain.Products.ProductPrice", b =>
@@ -738,6 +782,23 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("UP.Domain.Products.ProductMeetingPoint", b =>
+                {
+                    b.HasOne("UP.Domain.MeetingPoints.MeetingPoint", "MeetingPoint")
+                        .WithMany()
+                        .HasForeignKey("MeetingPointId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("UP.Domain.Products.Product", null)
+                        .WithMany("MeetingPoints")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MeetingPoint");
+                });
+
             modelBuilder.Entity("UP.Domain.Products.ProductPrice", b =>
                 {
                     b.HasOne("UP.Domain.Currencies.Currency", "Currency")
@@ -785,6 +846,8 @@ namespace UP.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("UP.Domain.Products.Product", b =>
                 {
+                    b.Navigation("MeetingPoints");
+
                     b.Navigation("Prices");
                 });
 #pragma warning restore 612, 618

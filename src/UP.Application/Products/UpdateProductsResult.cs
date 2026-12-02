@@ -7,4 +7,5 @@ public sealed record UpdateProductsResult(
     IReadOnlyList<Guid> MissingIds,
     IReadOnlyList<Guid> TypeChangedIds,
     ProductPricesError? PricesError,
-    ProductTranslationsError? TranslationsError);
+    ProductTranslationsError? TranslationsError,
+    IReadOnlyList<Guid> MissingMeetingPointIds);
