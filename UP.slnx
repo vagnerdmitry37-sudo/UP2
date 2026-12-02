@@ -7,5 +7,6 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/UP.Api.IntegrationTests/UP.Api.IntegrationTests.csproj" />
+    <Project Path="tests/UP.UnitTests/UP.UnitTests.csproj" />
   </Folder>
 </Solution>

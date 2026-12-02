@@ -57,6 +57,10 @@ Package versions are managed centrally in `Directory.Packages.props`: add `<Pack
 - Use `Client` (base address `https://localhost`): the `__Secure-` refresh cookie only round-trips over HTTPS. Assert database state with `QueryDatabaseAsync`.
 - Test classes go in feature folders (`Auth/`). Test names use underscores (`Login_returns_401_for_unknown_email`); CA1707 is off in `tests/.editorconfig`.
 
+`tests/UP.UnitTests` (xUnit v3, no Docker) covers pure functions with many input cases (`ProductPlanHtml.Sanitize`, `ProductTypeRules`, reference-data labels). `UP.Api` exposes its internals to it.
+
+Strategy (details in the `tester` skill): integration tests are a few business scenarios per feature (saved, refused and nothing saved, who may call, a rule visible through the API), never field echoes. A test knows only the fields it is about: payloads come from one valid-request builder per entity, seed data from one `Seed<Entity>Async` helper, and assertions check only the scenario's outcome. Why: the earlier suite broke in 15–20 files on every new product field, so a red run no longer meant something important was broken. On 2026-12-02 all feature tests except `Auth/` were deleted to be rebuilt under these rules.
+
 ## Architecture
 
 Clean Architecture: four projects under `src/`. Dependencies point inward only, enforced by project references:
