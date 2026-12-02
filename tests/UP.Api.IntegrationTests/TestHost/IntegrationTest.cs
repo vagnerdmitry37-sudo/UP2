@@ -1,7 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 
+using UP.Api.IntegrationTests.Auth;
 using UP.Domain.Currencies;
 using UP.Domain.Languages;
+using UP.Domain.Orders;
 using UP.Infrastructure.Persistence;
 
 namespace UP.Api.IntegrationTests.TestHost;
@@ -59,6 +61,22 @@ public abstract class IntegrationTest(ApiFactory factory) : IAsyncLifetime
     protected HttpClient CreateSessionClient() => Track(Factory.CreateHttpsClient());
 
     protected HttpClient CreateClientWithoutCookies() => Track(Factory.CreateHttpsClient(handleCookies: false));
+
+    protected async Task<string> SignInAsync() =>
+        (await Client.RegisterAndLoginAsync("seller@example.com", "correct-horse-battery")).AccessToken;
+
+    protected Task<int> SeedOrderAsync(Guid productId) => QueryDatabaseAsync(db =>
+    {
+        Guid orderId = Guid.CreateVersion7();
+        db.Orders.Add(new Order
+        {
+            Id = orderId,
+            Number = "1",
+            CreatedAt = DateTimeOffset.UtcNow,
+            Items = [new OrderItem { Id = Guid.CreateVersion7(), OrderId = orderId, ProductId = productId }],
+        });
+        return db.SaveChangesAsync(CancellationToken);
+    });
 
     protected async Task<T> QueryDatabaseAsync<T>(Func<AppDbContext, Task<T>> query)
     {
