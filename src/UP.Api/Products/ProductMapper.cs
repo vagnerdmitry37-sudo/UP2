@@ -15,6 +15,7 @@ internal static partial class ProductMapper
     {
         Product product = NewProduct(request.Type, request.IndividualTransfer);
         product.Status = request.Status;
+        product.DurationMinutes = request.DurationMinutes;
         product.Name = request.Name;
         product.SeoDescription = request.SeoDescription;
         product.ShortDescription = request.ShortDescription;
@@ -32,6 +33,7 @@ internal static partial class ProductMapper
         Product product = NewProduct(request.Type, request.IndividualTransfer);
         product.Id = request.Id;
         product.Status = request.Status;
+        product.DurationMinutes = request.DurationMinutes;
         product.Name = request.Name;
         product.SeoDescription = request.SeoDescription;
         product.ShortDescription = request.ShortDescription;

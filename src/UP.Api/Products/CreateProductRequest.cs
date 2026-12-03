@@ -8,6 +8,7 @@ namespace UP.Api.Products;
 public sealed record CreateProductRequest(
     [EnumDataType(typeof(ProductType))] ProductType Type,
     [EnumDataType(typeof(ProductStatus))] ProductStatus Status,
+    [Range(1, 10080)] int? DurationMinutes,
     [Required, LocalizedText(200)] Dictionary<string, string> Name,
     [Required, LocalizedText(160)] Dictionary<string, string> SeoDescription,
     [Required, LocalizedText(200)] Dictionary<string, string> ShortDescription,

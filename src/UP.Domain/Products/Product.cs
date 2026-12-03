@@ -10,6 +10,8 @@ public abstract class Product(ProductType type)
 
     public ProductStatus Status { get; set; }
 
+    public int? DurationMinutes { get; set; }
+
     public Dictionary<string, string> Name { get; set; } = [];
 
     public Dictionary<string, string> SeoDescription { get; set; } = [];

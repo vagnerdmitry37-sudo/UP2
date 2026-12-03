@@ -5437,6 +5437,7 @@
         "required": [
           "type",
           "status",
+          "durationMinutes",
           "name",
           "seoDescription",
           "shortDescription",
@@ -5454,6 +5455,13 @@
           },
           "status": {
             "$ref": "#/components/schemas/ProductStatus"
+          },
+          "durationMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           },
           "name": {
             "type": "object",
@@ -6147,6 +6155,7 @@
           "id",
           "type",
           "status",
+          "durationMinutes",
           "name",
           "seoDescription",
           "shortDescription",
@@ -6170,6 +6179,13 @@
           },
           "status": {
             "$ref": "#/components/schemas/ProductStatus"
+          },
+          "durationMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           },
           "name": {
             "type": "object",
@@ -6698,6 +6714,7 @@
           "id",
           "type",
           "status",
+          "durationMinutes",
           "name",
           "seoDescription",
           "shortDescription",
@@ -6719,6 +6736,13 @@
           },
           "status": {
             "$ref": "#/components/schemas/ProductStatus"
+          },
+          "durationMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           },
           "name": {
             "type": "object",

@@ -8,6 +8,7 @@ public sealed record ProductDetailsResponse(
     Guid Id,
     ProductType Type,
     ProductStatus Status,
+    int? DurationMinutes,
     Dictionary<string, string> Name,
     Dictionary<string, string> SeoDescription,
     Dictionary<string, string> ShortDescription,

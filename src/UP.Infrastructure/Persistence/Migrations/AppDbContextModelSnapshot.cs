@@ -472,6 +472,9 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .HasColumnType("hstore")
                         .HasDefaultValueSql("''::hstore");
 
+                    b.Property<int?>("DurationMinutes")
+                        .HasColumnType("integer");
+
                     b.Property<Dictionary<string, string>>("Included")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
