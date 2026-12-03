@@ -183,6 +183,9 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(18,6)")
                         .HasDefaultValue(1m);
 
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Symbol")
                         .IsRequired()
                         .HasMaxLength(5)
@@ -222,6 +225,9 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
 
                     b.HasKey("Id");
 
@@ -328,6 +334,9 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Code")
@@ -361,6 +370,9 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("hstore");
 
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
                     b.HasKey("Id");
 
                     b.ToTable("MeetingPoints", (string)null);
@@ -381,6 +393,9 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -438,6 +453,9 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
 
                     b.Property<DateTimeOffset>("StartsAt")
                         .HasColumnType("timestamp with time zone");
@@ -498,6 +516,9 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.Property<Dictionary<string, string>>("ShortDescription")
                         .IsRequired()
                         .HasColumnType("hstore");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Status")
                         .IsRequired()

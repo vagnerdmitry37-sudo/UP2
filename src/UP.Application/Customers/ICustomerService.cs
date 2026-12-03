@@ -13,4 +13,6 @@ public interface ICustomerService
     Task<CustomersPage> GetAllAsync(int first, int rows, string? globalFilter, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Customer>> GetByIdsAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken);
+
+    Task<bool> MoveAsync(Guid id, Guid targetId, CancellationToken cancellationToken);
 }

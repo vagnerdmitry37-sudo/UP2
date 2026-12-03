@@ -22,4 +22,6 @@ public interface IProductPlanStepService
         CancellationToken cancellationToken);
 
     Task<ProductPlanStepsResult> DeleteAsync(Guid productId, IReadOnlyList<Guid> ids, CancellationToken cancellationToken);
+
+    Task<bool> MoveAsync(Guid productId, Guid id, Guid targetId, CancellationToken cancellationToken);
 }

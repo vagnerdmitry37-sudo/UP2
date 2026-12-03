@@ -15,4 +15,6 @@ public interface IOrderService
     Task<OrdersPage> GetAllAsync(int first, int rows, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Guid>> DeleteAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken);
+
+    Task<bool> MoveAsync(Guid id, Guid targetId, CancellationToken cancellationToken);
 }

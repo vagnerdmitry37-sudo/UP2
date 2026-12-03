@@ -7,4 +7,6 @@ internal static class LanguageRoutes
     public const string ByIds = "by-ids";
 
     public const string DefaultLanguage = "default-language";
+
+    public const string Order = "order";
 }

@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+using UP.Api.Ordering;
 using UP.Application.OrderItems;
 using UP.Application.Orders;
 using UP.Domain.Orders;
@@ -150,6 +151,27 @@ public sealed class OrderItemsController(IOrderItemService orderItemService) : C
         if (result.Error is not null)
         {
             return Problem(statusCode: StatusCodes.Status404NotFound, detail: result.ErrorDetail);
+        }
+
+        return NoContent();
+    }
+
+    [HttpPut(OrderItemRoutes.Order)]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Move(
+        Guid orderId,
+        MoveRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!await orderItemService.MoveAsync(orderId, request.Id, request.TargetId, cancellationToken))
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                detail: "The moved row is no longer in this list. Reload the list and try again.");
         }
 
         return NoContent();

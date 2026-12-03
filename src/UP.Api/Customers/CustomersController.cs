@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+using UP.Api.Ordering;
 using UP.Application.Customers;
 using UP.Domain.Customers;
 
@@ -151,6 +152,25 @@ public sealed class CustomersController(ICustomerService customerService) : Cont
             return Problem(
                 statusCode: StatusCodes.Status409Conflict,
                 detail: $"Customers still have orders: {string.Join(", ", result.IdsWithOrders)}");
+        }
+
+        return NoContent();
+    }
+
+    [HttpPut(CustomerRoutes.Order)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Move(
+        MoveRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!await customerService.MoveAsync(request.Id, request.TargetId, cancellationToken))
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                detail: "The moved row is no longer in this list. Reload the list and try again.");
         }
 
         return NoContent();

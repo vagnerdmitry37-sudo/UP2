@@ -18,6 +18,7 @@ internal static partial class OrderMapper
     [MapperIgnoreTarget(nameof(Order.Customer))]
     [MapperIgnoreTarget(nameof(Order.CreatedAt))]
     [MapperIgnoreTarget(nameof(Order.TotalPrice))]
+    [MapperIgnoreTarget(nameof(Order.SortOrder))]
     public static partial Order ToOrder(this CreateOrderRequest request);
 
     [MapperIgnoreTarget(nameof(Order.Number))]
@@ -26,16 +27,18 @@ internal static partial class OrderMapper
     [MapperIgnoreTarget(nameof(Order.CreatedAt))]
     [MapperIgnoreTarget(nameof(Order.TotalPrice))]
     [MapperIgnoreTarget(nameof(Order.Items))]
+    [MapperIgnoreTarget(nameof(Order.SortOrder))]
     public static partial Order ToOrder(this UpdateOrderRequest request);
 
     [MapperIgnoreSource(nameof(Order.CustomerId))]
-    [MapProperty(nameof(Order.Items), nameof(OrderResponse.Items), Use = nameof(ToResponsesByStartTime))]
+    [MapProperty(nameof(Order.Items), nameof(OrderResponse.Items), Use = nameof(ToResponsesBySortOrder))]
+    [MapperIgnoreSource(nameof(Order.SortOrder))]
     public static partial OrderResponse ToResponse(this Order order);
 
     public static partial IReadOnlyList<OrderResponse> ToResponses(this IReadOnlyList<Order> orders);
 
     public static partial OrdersPageResponse ToResponse(this OrdersPage page);
 
-    private static IReadOnlyList<OrderItemResponse> ToResponsesByStartTime(List<OrderItem> items) =>
-        [.. items.OrderBy(item => item.StartsAt).ThenBy(item => item.Id).Select(item => item.ToResponse())];
+    private static IReadOnlyList<OrderItemResponse> ToResponsesBySortOrder(List<OrderItem> items) =>
+        [.. items.OrderBy(item => item.SortOrder).ThenBy(item => item.Id).Select(item => item.ToResponse())];
 }

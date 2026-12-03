@@ -6,6 +6,7 @@ using UP.Application.OrderItems;
 using UP.Application.Orders;
 using UP.Domain.Customers;
 using UP.Domain.Orders;
+using UP.Infrastructure.Ordering;
 using UP.Infrastructure.OrderItems;
 using UP.Infrastructure.Persistence;
 
@@ -46,6 +47,7 @@ internal sealed class OrderService(AppDbContext dbContext, TimeProvider timeProv
             return new CreateOrdersResult([], itemsError.Error, itemsError.ErrorDetail);
         }
 
+        int sortOrder = await SortOrdering.NextSortOrderAsync(dbContext.Orders, cancellationToken);
         foreach (Order order in orders)
         {
             long sequenceValue = await dbContext.Database
@@ -53,6 +55,12 @@ internal sealed class OrderService(AppDbContext dbContext, TimeProvider timeProv
                 .SingleAsync(cancellationToken);
 
             order.Id = Guid.CreateVersion7();
+            order.SortOrder = sortOrder++;
+            for (int index = 0; index < order.Items.Count; index++)
+            {
+                order.Items[index].SortOrder = index;
+            }
+
             order.Customer = customers[order.CustomerId.GetValueOrDefault()];
             order.Number = string.Create(CultureInfo.InvariantCulture, $"ORD-{now.Year}-{sequenceValue:D6}");
             order.Status = OrderStatus.Pending;
@@ -138,8 +146,8 @@ internal sealed class OrderService(AppDbContext dbContext, TimeProvider timeProv
             .AsNoTracking()
             .Include(order => order.Items)
             .Include(order => order.Customer)
-            .OrderByDescending(order => order.CreatedAt)
-            .ThenByDescending(order => order.Id)
+            .OrderBy(order => order.SortOrder)
+            .ThenBy(order => order.Id)
             .Skip(first)
             .Take(rows)
             .AsSplitQuery()
@@ -147,6 +155,9 @@ internal sealed class OrderService(AppDbContext dbContext, TimeProvider timeProv
 
         return new OrdersPage(items, totalRecords);
     }
+
+    public Task<bool> MoveAsync(Guid id, Guid targetId, CancellationToken cancellationToken) =>
+        SortOrdering.MoveAsync(dbContext, dbContext.Orders, id, targetId, cancellationToken);
 
     public async Task<IReadOnlyList<Guid>> DeleteAsync(
         IReadOnlyList<Guid> ids,

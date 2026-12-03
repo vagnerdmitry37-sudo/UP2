@@ -10,6 +10,7 @@ using UP.Domain.Images;
 using UP.Domain.Languages;
 using UP.Domain.MeetingPoints;
 using UP.Domain.Products;
+using UP.Infrastructure.Ordering;
 using UP.Infrastructure.Persistence;
 using UP.Infrastructure.Translations;
 
@@ -50,9 +51,11 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             return new CreateProductsResult([], null, null, missingMeetingPointIds);
         }
 
+        int sortOrder = await SortOrdering.NextSortOrderAsync(dbContext.Products, cancellationToken);
         foreach (Product product in products)
         {
             product.Id = Guid.CreateVersion7();
+            product.SortOrder = sortOrder++;
             foreach (ProductPrice price in product.Prices)
             {
                 price.ProductId = product.Id;
@@ -106,6 +109,9 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
 
         return new ProductsPage(items, totalRecords, defaultLanguageCode);
     }
+
+    public Task<bool> MoveAsync(Guid id, Guid targetId, CancellationToken cancellationToken) =>
+        SortOrdering.MoveAsync(dbContext, dbContext.Products, id, targetId, cancellationToken);
 
     public async Task<IReadOnlyList<ProductDetails>> GetByIdsAsync(
         IReadOnlyList<Guid> ids,
@@ -203,6 +209,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
         foreach (Product existingProduct in existingProducts)
         {
             Product product = products.First(product => product.Id == existingProduct.Id);
+            product.SortOrder = existingProduct.SortOrder;
             dbContext.Entry(existingProduct).CurrentValues.SetValues(product);
             ReplacePrices(existingProduct, product.Prices, currencies);
             ReplaceMeetingPoints(existingProduct, product.MeetingPoints);
@@ -430,8 +437,8 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
                 ? products.OrderByDescending(BasePrice)
                 : products.OrderBy(BasePrice),
             _ => descending
-                ? products.OrderByDescending(product => product.Id)
-                : products.OrderBy(product => product.Id),
+                ? products.OrderByDescending(product => product.SortOrder)
+                : products.OrderBy(product => product.SortOrder),
         };
 
         return sorted.ThenBy(product => product.Id);

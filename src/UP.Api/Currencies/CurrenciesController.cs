@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+using UP.Api.Ordering;
 using UP.Application.Currencies;
 using UP.Domain.Currencies;
 
@@ -178,6 +179,25 @@ public sealed class CurrenciesController(ICurrencyService currencyService) : Con
             return Problem(
                 statusCode: StatusCodes.Status409Conflict,
                 detail: $"Currencies are used in product prices: {string.Join(", ", result.CodesInPrices)}");
+        }
+
+        return NoContent();
+    }
+
+    [HttpPut(CurrencyRoutes.Order)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Move(
+        MoveRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!await currencyService.MoveAsync(request.Id, request.TargetId, cancellationToken))
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                detail: "The moved row is no longer in this list. Reload the list and try again.");
         }
 
         return NoContent();

@@ -11,12 +11,15 @@ internal static partial class CurrencyMapper
     [MapperIgnoreTarget(nameof(Currency.Id))]
     [MapperIgnoreTarget(nameof(Currency.CreatedAt))]
     [MapperIgnoreTarget(nameof(Currency.IsBase))]
+    [MapperIgnoreTarget(nameof(Currency.SortOrder))]
     public static partial Currency ToCurrency(this CreateCurrencyRequest request);
 
     [MapperIgnoreTarget(nameof(Currency.CreatedAt))]
     [MapperIgnoreTarget(nameof(Currency.IsBase))]
+    [MapperIgnoreTarget(nameof(Currency.SortOrder))]
     public static partial Currency ToCurrency(this UpdateCurrencyRequest request);
 
+    [MapperIgnoreSource(nameof(Currency.SortOrder))]
     public static partial CurrencyResponse ToResponse(this Currency currency);
 
     public static partial IReadOnlyList<CurrencyResponse> ToResponses(this IReadOnlyList<Currency> currencies);

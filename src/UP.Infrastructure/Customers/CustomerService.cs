@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 
 using UP.Application.Customers;
 using UP.Domain.Customers;
+using UP.Infrastructure.Ordering;
 using UP.Infrastructure.Persistence;
 
 namespace UP.Infrastructure.Customers;
@@ -26,9 +27,11 @@ internal sealed class CustomerService(AppDbContext dbContext, TimeProvider timeP
         }
 
         DateTimeOffset now = timeProvider.GetUtcNow();
+        int sortOrder = await SortOrdering.NextSortOrderAsync(dbContext.Customers, cancellationToken);
         foreach (Customer customer in customers)
         {
             customer.Id = Guid.CreateVersion7();
+            customer.SortOrder = sortOrder++;
             customer.CreatedAt = now;
         }
 
@@ -130,14 +133,17 @@ internal sealed class CustomerService(AppDbContext dbContext, TimeProvider timeP
 
         int totalRecords = await matching.CountAsync(cancellationToken);
         List<Customer> items = await matching
-            .OrderByDescending(customer => customer.CreatedAt)
-            .ThenByDescending(customer => customer.Id)
+            .OrderBy(customer => customer.SortOrder)
+            .ThenBy(customer => customer.Id)
             .Skip(first)
             .Take(rows)
             .ToListAsync(cancellationToken);
 
         return new CustomersPage(items, totalRecords);
     }
+
+    public Task<bool> MoveAsync(Guid id, Guid targetId, CancellationToken cancellationToken) =>
+        SortOrdering.MoveAsync(dbContext, dbContext.Customers, id, targetId, cancellationToken);
 
     public async Task<IReadOnlyList<Customer>> GetByIdsAsync(
         IReadOnlyList<Guid> ids,

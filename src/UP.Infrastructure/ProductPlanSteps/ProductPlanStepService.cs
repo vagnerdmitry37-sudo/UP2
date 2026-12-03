@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using UP.Application.ProductPlanSteps;
 using UP.Domain.Languages;
 using UP.Domain.Products;
+using UP.Infrastructure.Ordering;
 using UP.Infrastructure.Persistence;
 
 namespace UP.Infrastructure.ProductPlanSteps;
@@ -33,6 +34,14 @@ internal sealed class ProductPlanStepService(AppDbContext dbContext) : IProductP
 
         return new ProductPlanStepsPage(steps, totalRecords);
     }
+
+    public Task<bool> MoveAsync(Guid productId, Guid id, Guid targetId, CancellationToken cancellationToken) =>
+        SortOrdering.MoveAsync(
+            dbContext,
+            dbContext.Set<ProductPlanStep>().Where(step => step.ProductId == productId),
+            id,
+            targetId,
+            cancellationToken);
 
     public async Task<IReadOnlyList<ProductPlanStep>?> GetByIdsAsync(
         Guid productId,
@@ -69,9 +78,11 @@ internal sealed class ProductPlanStepService(AppDbContext dbContext) : IProductP
             return new ProductPlanStepsResult([], ProductPlanStepError.Translations, translationsError);
         }
 
+        int sortOrder = product.PlanSteps.Select(step => step.SortOrder).DefaultIfEmpty(-1).Max() + 1;
         foreach (ProductPlanStep step in steps)
         {
             step.Id = Guid.CreateVersion7();
+            step.SortOrder = sortOrder++;
         }
 
         product.PlanSteps.AddRange(steps);
@@ -113,7 +124,6 @@ internal sealed class ProductPlanStepService(AppDbContext dbContext) : IProductP
         {
             ProductPlanStep step = steps[index];
             ProductPlanStep existingStep = existingSteps[index];
-            existingStep.SortOrder = step.SortOrder;
             existingStep.Icon = step.Icon;
             existingStep.Title = step.Title;
             existingStep.Description = step.Description;

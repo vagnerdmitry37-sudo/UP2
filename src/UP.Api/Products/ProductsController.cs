@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+using UP.Api.Ordering;
 using UP.Application.Products;
 using UP.Domain.Products;
 
@@ -235,5 +236,25 @@ public sealed class ProductsController(IProductService productService) : Control
 
         ModelState.AddModelError(TranslationsKey, message);
         return ValidationProblem(ModelState);
+    }
+
+    [HttpPut(ProductRoutes.Order)]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Move(
+        MoveRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!await productService.MoveAsync(request.Id, request.TargetId, cancellationToken))
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                detail: "The moved row is no longer in this list. Reload the list and try again.");
+        }
+
+        return NoContent();
     }
 }

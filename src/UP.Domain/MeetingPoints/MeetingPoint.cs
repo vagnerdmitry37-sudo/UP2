@@ -1,8 +1,12 @@
+using UP.Domain.Ordering;
+
 namespace UP.Domain.MeetingPoints;
 
-public sealed class MeetingPoint
+public sealed class MeetingPoint : ISortable
 {
     public Guid Id { get; set; }
+
+    public int SortOrder { get; set; }
 
     public Dictionary<string, string> Name { get; set; } = [];
 

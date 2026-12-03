@@ -10,9 +10,11 @@ internal static partial class ProductPlanStepMapper
 {
     [MapperIgnoreTarget(nameof(ProductPlanStep.Id))]
     [MapperIgnoreTarget(nameof(ProductPlanStep.ProductId))]
+    [MapperIgnoreTarget(nameof(ProductPlanStep.SortOrder))]
     public static partial ProductPlanStep ToProductPlanStep(this CreateProductPlanStepRequest request);
 
     [MapperIgnoreTarget(nameof(ProductPlanStep.ProductId))]
+    [MapperIgnoreTarget(nameof(ProductPlanStep.SortOrder))]
     public static partial ProductPlanStep ToProductPlanStep(this UpdateProductPlanStepRequest request);
 
     [MapperIgnoreSource(nameof(ProductPlanStep.ProductId))]

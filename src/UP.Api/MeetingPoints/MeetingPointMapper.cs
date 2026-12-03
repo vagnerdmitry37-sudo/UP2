@@ -12,9 +12,11 @@ internal static partial class MeetingPointMapper
 {
     [MapperIgnoreTarget(nameof(MeetingPoint.Id))]
     [MapperIgnoreTarget(nameof(MeetingPoint.CreatedAt))]
+    [MapperIgnoreTarget(nameof(MeetingPoint.SortOrder))]
     public static partial MeetingPoint ToMeetingPoint(this CreateMeetingPointRequest request);
 
     [MapperIgnoreTarget(nameof(MeetingPoint.CreatedAt))]
+    [MapperIgnoreTarget(nameof(MeetingPoint.SortOrder))]
     public static partial MeetingPoint ToMeetingPoint(this UpdateMeetingPointRequest request);
 
     public static MeetingPointDetailsResponse ToResponse(this MeetingPointDetails details) => new(

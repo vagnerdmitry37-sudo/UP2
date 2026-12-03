@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 using UP.Application.Currencies;
 using UP.Domain.Currencies;
 using UP.Domain.Products;
+using UP.Infrastructure.Ordering;
 using UP.Infrastructure.Persistence;
 
 namespace UP.Infrastructure.Currencies;
@@ -32,9 +33,11 @@ internal sealed class CurrencyService(AppDbContext dbContext, TimeProvider timeP
         Currency? newBase = oldBase is null ? currencies[0] : null;
 
         DateTimeOffset now = timeProvider.GetUtcNow();
+        int sortOrder = await SortOrdering.NextSortOrderAsync(dbContext.Currencies, cancellationToken);
         foreach (Currency currency in currencies)
         {
             currency.Id = Guid.CreateVersion7();
+            currency.SortOrder = sortOrder++;
             currency.CreatedAt = now;
             currency.IsBase = false;
         }
@@ -169,14 +172,17 @@ internal sealed class CurrencyService(AppDbContext dbContext, TimeProvider timeP
 
         int totalRecords = await matching.CountAsync(cancellationToken);
         List<Currency> items = await matching
-            .OrderByDescending(currency => currency.IsBase)
-            .ThenBy(currency => currency.Code)
+            .OrderBy(currency => currency.SortOrder)
+            .ThenBy(currency => currency.Id)
             .Skip(first)
             .Take(rows)
             .ToListAsync(cancellationToken);
 
         return new CurrenciesPage(items, totalRecords);
     }
+
+    public Task<bool> MoveAsync(Guid id, Guid targetId, CancellationToken cancellationToken) =>
+        SortOrdering.MoveAsync(dbContext, dbContext.Currencies, id, targetId, cancellationToken);
 
     public async Task<IReadOnlyList<Currency>> GetByIdsAsync(
         IReadOnlyList<Guid> ids,

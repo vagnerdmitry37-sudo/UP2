@@ -23,4 +23,6 @@ public interface IMeetingPointService
         CancellationToken cancellationToken);
 
     Task<DeleteMeetingPointsResult> DeleteAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken);
+
+    Task<bool> MoveAsync(Guid id, Guid targetId, CancellationToken cancellationToken);
 }

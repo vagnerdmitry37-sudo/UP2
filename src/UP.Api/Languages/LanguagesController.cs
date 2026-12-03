@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+using UP.Api.Ordering;
 using UP.Application.Languages;
 using UP.Domain.Languages;
 
@@ -184,6 +185,25 @@ public sealed class LanguagesController(ILanguageService languageService) : Cont
                 statusCode: StatusCodes.Status409Conflict,
                 detail: "Languages are used in product or meeting point translations: "
                     + string.Join(", ", result.CodesInTranslations));
+        }
+
+        return NoContent();
+    }
+
+    [HttpPut(LanguageRoutes.Order)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Move(
+        MoveRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!await languageService.MoveAsync(request.Id, request.TargetId, cancellationToken))
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                detail: "The moved row is no longer in this list. Reload the list and try again.");
         }
 
         return NoContent();

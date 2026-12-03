@@ -1,10 +1,13 @@
 using UP.Domain.Currencies;
+using UP.Domain.Ordering;
 
 namespace UP.Domain.Products;
 
-public abstract class Product(ProductType type)
+public abstract class Product(ProductType type) : ISortable
 {
     public Guid Id { get; set; }
+
+    public int SortOrder { get; set; }
 
     public ProductType Type { get; set; } = type;
 

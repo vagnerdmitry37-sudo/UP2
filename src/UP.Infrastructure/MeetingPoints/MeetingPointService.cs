@@ -5,6 +5,7 @@ using UP.Application.MeetingPoints;
 using UP.Domain.Images;
 using UP.Domain.Languages;
 using UP.Domain.MeetingPoints;
+using UP.Infrastructure.Ordering;
 using UP.Infrastructure.Persistence;
 using UP.Infrastructure.Translations;
 
@@ -30,9 +31,11 @@ internal sealed class MeetingPointService(
         }
 
         DateTimeOffset now = timeProvider.GetUtcNow();
+        int sortOrder = await SortOrdering.NextSortOrderAsync(dbContext.MeetingPoints, cancellationToken);
         foreach (MeetingPoint meetingPoint in meetingPoints)
         {
             meetingPoint.Id = Guid.CreateVersion7();
+            meetingPoint.SortOrder = sortOrder++;
             meetingPoint.CreatedAt = now;
         }
 
@@ -64,7 +67,7 @@ internal sealed class MeetingPointService(
 
         int totalRecords = await matching.CountAsync(cancellationToken);
         List<MeetingPoint> items = await matching
-            .OrderBy(meetingPoint => TranslatedTextFunctions.InLanguage(meetingPoint.Name, defaultLanguageCode))
+            .OrderBy(meetingPoint => meetingPoint.SortOrder)
             .ThenBy(meetingPoint => meetingPoint.Id)
             .Skip(first)
             .Take(rows)
@@ -72,6 +75,9 @@ internal sealed class MeetingPointService(
 
         return new MeetingPointsPage(items, totalRecords, defaultLanguageCode);
     }
+
+    public Task<bool> MoveAsync(Guid id, Guid targetId, CancellationToken cancellationToken) =>
+        SortOrdering.MoveAsync(dbContext, dbContext.MeetingPoints, id, targetId, cancellationToken);
 
     public async Task<IReadOnlyList<MeetingPointDetails>> GetByIdsAsync(
         IReadOnlyList<Guid> ids,

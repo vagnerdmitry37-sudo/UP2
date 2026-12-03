@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using UP.Application.OrderItems;
 using UP.Application.Orders;
 using UP.Domain.Orders;
+using UP.Infrastructure.Ordering;
 using UP.Infrastructure.Persistence;
 
 namespace UP.Infrastructure.OrderItems;
@@ -25,7 +26,7 @@ internal sealed class OrderItemService(AppDbContext dbContext, TimeProvider time
             .Where(item => item.OrderId == orderId);
         int totalRecords = await orderItems.CountAsync(cancellationToken);
         List<OrderItem> items = await orderItems
-            .OrderBy(item => item.StartsAt)
+            .OrderBy(item => item.SortOrder)
             .ThenBy(item => item.Id)
             .Skip(first)
             .Take(rows)
@@ -33,6 +34,14 @@ internal sealed class OrderItemService(AppDbContext dbContext, TimeProvider time
 
         return new OrderItemsPage(items, totalRecords);
     }
+
+    public Task<bool> MoveAsync(Guid orderId, Guid id, Guid targetId, CancellationToken cancellationToken) =>
+        SortOrdering.MoveAsync(
+            dbContext,
+            dbContext.Set<OrderItem>().Where(item => item.OrderId == orderId),
+            id,
+            targetId,
+            cancellationToken);
 
     public async Task<IReadOnlyList<OrderItem>?> GetByIdsAsync(
         Guid orderId,
@@ -71,6 +80,12 @@ internal sealed class OrderItemService(AppDbContext dbContext, TimeProvider time
         if (itemsError is not null)
         {
             return itemsError;
+        }
+
+        int sortOrder = order.Items.Select(item => item.SortOrder).DefaultIfEmpty(-1).Max() + 1;
+        foreach (OrderItem item in items)
+        {
+            item.SortOrder = sortOrder++;
         }
 
         order.Items.AddRange(items);

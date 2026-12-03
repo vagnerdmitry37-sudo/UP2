@@ -1,6 +1,8 @@
+using UP.Domain.Ordering;
+
 namespace UP.Domain.Products;
 
-public sealed class ProductPlanStep
+public sealed class ProductPlanStep : ISortable
 {
     public Guid Id { get; set; }
 

@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+using UP.Api.Ordering;
 using UP.Application.Orders;
 using UP.Domain.Orders;
 
@@ -147,6 +148,26 @@ public sealed class OrdersController(IOrderService orderService) : ControllerBas
             return Problem(
                 statusCode: StatusCodes.Status404NotFound,
                 detail: $"Orders not found: {string.Join(", ", missingIds)}");
+        }
+
+        return NoContent();
+    }
+
+    [HttpPut(OrderRoutes.Order)]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Move(
+        MoveRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!await orderService.MoveAsync(request.Id, request.TargetId, cancellationToken))
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                detail: "The moved row is no longer in this list. Reload the list and try again.");
         }
 
         return NoContent();

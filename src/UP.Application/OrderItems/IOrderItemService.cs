@@ -22,4 +22,6 @@ public interface IOrderItemService
         CancellationToken cancellationToken);
 
     Task<OrderItemsResult> DeleteAsync(Guid orderId, IReadOnlyList<Guid> ids, CancellationToken cancellationToken);
+
+    Task<bool> MoveAsync(Guid orderId, Guid id, Guid targetId, CancellationToken cancellationToken);
 }

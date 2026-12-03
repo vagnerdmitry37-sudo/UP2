@@ -1,10 +1,13 @@
+using UP.Domain.Ordering;
 using UP.Domain.Products;
 
 namespace UP.Domain.Orders;
 
-public sealed class OrderItem
+public sealed class OrderItem : ISortable
 {
     public Guid Id { get; set; }
+
+    public int SortOrder { get; set; }
 
     public Guid OrderId { get; set; }
 

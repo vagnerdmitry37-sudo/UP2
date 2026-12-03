@@ -1,10 +1,14 @@
+using UP.Domain.Ordering;
+
 namespace UP.Domain.Currencies;
 
-public sealed class Currency
+public sealed class Currency : ISortable
 {
     private const int AmountDecimals = 2;
 
     public Guid Id { get; set; }
+
+    public int SortOrder { get; set; }
 
     public string Code { get; set; } = string.Empty;
 

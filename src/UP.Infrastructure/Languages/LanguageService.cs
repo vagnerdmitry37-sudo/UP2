@@ -6,6 +6,7 @@ using UP.Domain.Languages;
 using UP.Domain.MeetingPoints;
 using UP.Domain.Products;
 using UP.Domain.Translations;
+using UP.Infrastructure.Ordering;
 using UP.Infrastructure.Persistence;
 
 namespace UP.Infrastructure.Languages;
@@ -32,9 +33,11 @@ internal sealed class LanguageService(AppDbContext dbContext, TimeProvider timeP
         bool hasDefault = await dbContext.Languages.AnyAsync(language => language.IsDefault, cancellationToken);
 
         DateTimeOffset now = timeProvider.GetUtcNow();
+        int sortOrder = await SortOrdering.NextSortOrderAsync(dbContext.Languages, cancellationToken);
         foreach (Language language in languages)
         {
             language.Id = Guid.CreateVersion7();
+            language.SortOrder = sortOrder++;
             language.CreatedAt = now;
             language.IsDefault = false;
         }
@@ -199,14 +202,17 @@ internal sealed class LanguageService(AppDbContext dbContext, TimeProvider timeP
 
         int totalRecords = await matching.CountAsync(cancellationToken);
         List<Language> items = await matching
-            .OrderByDescending(language => language.IsDefault)
-            .ThenBy(language => language.Code)
+            .OrderBy(language => language.SortOrder)
+            .ThenBy(language => language.Id)
             .Skip(first)
             .Take(rows)
             .ToListAsync(cancellationToken);
 
         return new LanguagesPage(items, totalRecords);
     }
+
+    public Task<bool> MoveAsync(Guid id, Guid targetId, CancellationToken cancellationToken) =>
+        SortOrdering.MoveAsync(dbContext, dbContext.Languages, id, targetId, cancellationToken);
 
     public async Task<IReadOnlyList<Language>> GetByIdsAsync(
         IReadOnlyList<Guid> ids,
