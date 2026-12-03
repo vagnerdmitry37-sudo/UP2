@@ -18,7 +18,10 @@ internal static partial class ProductMapper
         product.Name = request.Name;
         product.SeoDescription = request.SeoDescription;
         product.ShortDescription = request.ShortDescription;
-        product.Plan = ProductPlanHtml.Sanitize(request.Plan);
+        product.Description = ProductRichTextHtml.Sanitize(request.Description);
+        product.Plan = ProductRichTextHtml.Sanitize(request.Plan);
+        product.Included = ProductRichTextHtml.Sanitize(request.Included);
+        product.NotIncluded = ProductRichTextHtml.Sanitize(request.NotIncluded);
         product.Prices = [.. request.Prices.Select(price => price.ToPrice())];
         product.MeetingPoints = ToMeetingPointLinks(request.MeetingPointIds);
         return product;
@@ -32,7 +35,10 @@ internal static partial class ProductMapper
         product.Name = request.Name;
         product.SeoDescription = request.SeoDescription;
         product.ShortDescription = request.ShortDescription;
-        product.Plan = ProductPlanHtml.Sanitize(request.Plan);
+        product.Description = ProductRichTextHtml.Sanitize(request.Description);
+        product.Plan = ProductRichTextHtml.Sanitize(request.Plan);
+        product.Included = ProductRichTextHtml.Sanitize(request.Included);
+        product.NotIncluded = ProductRichTextHtml.Sanitize(request.NotIncluded);
         product.Prices = [.. request.Prices.Select(price => price.ToPrice())];
         product.MeetingPoints = ToMeetingPointLinks(request.MeetingPointIds);
         return product;

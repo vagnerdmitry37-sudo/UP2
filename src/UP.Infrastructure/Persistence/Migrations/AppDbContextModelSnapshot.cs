@@ -466,9 +466,27 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<Dictionary<string, string>>("Description")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("hstore")
+                        .HasDefaultValueSql("''::hstore");
+
+                    b.Property<Dictionary<string, string>>("Included")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("hstore")
+                        .HasDefaultValueSql("''::hstore");
+
                     b.Property<Dictionary<string, string>>("Name")
                         .IsRequired()
                         .HasColumnType("hstore");
+
+                    b.Property<Dictionary<string, string>>("NotIncluded")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("hstore")
+                        .HasDefaultValueSql("''::hstore");
 
                     b.Property<Dictionary<string, string>>("Plan")
                         .IsRequired()

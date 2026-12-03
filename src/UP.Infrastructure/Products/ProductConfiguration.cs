@@ -40,7 +40,19 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Property(product => product.Name).HasColumnType(TextColumnType).IsRequired();
         builder.Property(product => product.SeoDescription).HasColumnType(TextColumnType).IsRequired();
         builder.Property(product => product.ShortDescription).HasColumnType(TextColumnType).IsRequired();
+        builder.Property(product => product.Description)
+            .HasColumnType(TextColumnType)
+            .HasDefaultValueSql(EmptyTextSql)
+            .IsRequired();
         builder.Property(product => product.Plan)
+            .HasColumnType(TextColumnType)
+            .HasDefaultValueSql(EmptyTextSql)
+            .IsRequired();
+        builder.Property(product => product.Included)
+            .HasColumnType(TextColumnType)
+            .HasDefaultValueSql(EmptyTextSql)
+            .IsRequired();
+        builder.Property(product => product.NotIncluded)
             .HasColumnType(TextColumnType)
             .HasDefaultValueSql(EmptyTextSql)
             .IsRequired();

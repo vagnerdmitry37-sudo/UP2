@@ -19,7 +19,10 @@ internal static class ProductsApi
         ["name"] = new JsonObject { [IntegrationTest.DefaultLanguageCode] = "Old Town Walk" },
         ["seoDescription"] = new JsonObject { [IntegrationTest.DefaultLanguageCode] = "Three hours through the historic centre" },
         ["shortDescription"] = new JsonObject(),
+        ["description"] = new JsonObject(),
         ["plan"] = new JsonObject(),
+        ["included"] = new JsonObject(),
+        ["notIncluded"] = new JsonObject(),
         ["prices"] = new JsonArray(new JsonObject
         {
             ["currencyId"] = IntegrationTest.BaseCurrencyId,

@@ -16,7 +16,13 @@ public abstract class Product(ProductType type)
 
     public Dictionary<string, string> ShortDescription { get; set; } = [];
 
+    public Dictionary<string, string> Description { get; set; } = [];
+
     public Dictionary<string, string> Plan { get; set; } = [];
+
+    public Dictionary<string, string> Included { get; set; } = [];
+
+    public Dictionary<string, string> NotIncluded { get; set; } = [];
 
     public List<ProductPrice> Prices { get; set; } = [];
 
@@ -24,7 +30,7 @@ public abstract class Product(ProductType type)
 
     public virtual IEnumerable<Dictionary<string, string>> RequiredTexts() => [Name, SeoDescription];
 
-    public virtual IEnumerable<Dictionary<string, string>> OptionalTexts() => [ShortDescription, Plan];
+    public virtual IEnumerable<Dictionary<string, string>> OptionalTexts() => [ShortDescription, Description, Plan, Included, NotIncluded];
 
     public IEnumerable<Dictionary<string, string>> Texts() => [.. RequiredTexts(), .. OptionalTexts()];
 

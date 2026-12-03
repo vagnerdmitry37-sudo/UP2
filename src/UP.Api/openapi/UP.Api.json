@@ -5440,7 +5440,10 @@
           "name",
           "seoDescription",
           "shortDescription",
+          "description",
           "plan",
+          "included",
+          "notIncluded",
           "prices",
           "meetingPointIds"
         ],
@@ -5470,7 +5473,25 @@
               "type": "string"
             }
           },
+          "description": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
           "plan": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "included": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "notIncluded": {
             "type": "object",
             "additionalProperties": {
               "type": "string"
@@ -6129,7 +6150,10 @@
           "name",
           "seoDescription",
           "shortDescription",
+          "description",
           "plan",
+          "included",
+          "notIncluded",
           "individualTransfer",
           "prices",
           "images",
@@ -6165,7 +6189,25 @@
               "type": "string"
             }
           },
+          "description": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
           "plan": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "included": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "notIncluded": {
             "type": "object",
             "additionalProperties": {
               "type": "string"
@@ -6659,7 +6701,10 @@
           "name",
           "seoDescription",
           "shortDescription",
+          "description",
           "plan",
+          "included",
+          "notIncluded",
           "prices",
           "meetingPointIds"
         ],
@@ -6693,7 +6738,25 @@
               "type": "string"
             }
           },
+          "description": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
           "plan": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "included": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "notIncluded": {
             "type": "object",
             "additionalProperties": {
               "type": "string"

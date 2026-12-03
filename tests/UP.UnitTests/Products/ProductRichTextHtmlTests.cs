@@ -2,7 +2,7 @@ using UP.Api.Products;
 
 namespace UP.UnitTests.Products;
 
-public sealed class ProductPlanHtmlTests
+public sealed class ProductRichTextHtmlTests
 {
     [Fact]
     public void Plan_keeps_only_headings_paragraphs_and_line_breaks()
@@ -12,7 +12,7 @@ public sealed class ProductPlanHtmlTests
             <img src="x" onerror="steal()"><script>steal()</script><a href="javascript:steal()">Castle</a>
             """;
 
-        Dictionary<string, string> plan = ProductPlanHtml.Sanitize(new() { ["en"] = sentPlan });
+        Dictionary<string, string> plan = ProductRichTextHtml.Sanitize(new() { ["en"] = sentPlan });
 
         plan["en"].ShouldBe("Day plan<h3>07:00</h3><p>Pick-up at the hotel<br></p>\nCastle");
     }
@@ -20,7 +20,7 @@ public sealed class ProductPlanHtmlTests
     [Fact]
     public void Language_whose_plan_has_no_text_is_dropped()
     {
-        Dictionary<string, string> plan = ProductPlanHtml.Sanitize(new()
+        Dictionary<string, string> plan = ProductRichTextHtml.Sanitize(new()
         {
             ["en"] = "<p>Old Town</p>",
             ["de"] = "<p><br></p><script>steal()</script>",
