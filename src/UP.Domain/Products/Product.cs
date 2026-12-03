@@ -20,8 +20,6 @@ public abstract class Product(ProductType type)
 
     public Dictionary<string, string> Description { get; set; } = [];
 
-    public Dictionary<string, string> Plan { get; set; } = [];
-
     public Dictionary<string, string> Included { get; set; } = [];
 
     public Dictionary<string, string> NotIncluded { get; set; } = [];
@@ -30,9 +28,11 @@ public abstract class Product(ProductType type)
 
     public List<ProductMeetingPoint> MeetingPoints { get; set; } = [];
 
+    public List<ProductPlanStep> PlanSteps { get; set; } = [];
+
     public virtual IEnumerable<Dictionary<string, string>> RequiredTexts() => [Name, SeoDescription];
 
-    public virtual IEnumerable<Dictionary<string, string>> OptionalTexts() => [ShortDescription, Description, Plan, Included, NotIncluded];
+    public virtual IEnumerable<Dictionary<string, string>> OptionalTexts() => [ShortDescription, Description, Included, NotIncluded];
 
     public IEnumerable<Dictionary<string, string>> Texts() => [.. RequiredTexts(), .. OptionalTexts()];
 

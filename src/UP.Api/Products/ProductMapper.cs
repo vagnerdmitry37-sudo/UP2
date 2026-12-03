@@ -1,6 +1,7 @@
 using Riok.Mapperly.Abstractions;
 
 using UP.Api.MeetingPoints;
+using UP.Api.ProductPlanSteps;
 using UP.Application.MeetingPoints;
 using UP.Application.Products;
 using UP.Domain.Products;
@@ -20,7 +21,6 @@ internal static partial class ProductMapper
         product.SeoDescription = request.SeoDescription;
         product.ShortDescription = request.ShortDescription;
         product.Description = ProductRichTextHtml.Sanitize(request.Description);
-        product.Plan = ProductRichTextHtml.Sanitize(request.Plan);
         product.Included = ProductRichTextHtml.Sanitize(request.Included);
         product.NotIncluded = ProductRichTextHtml.Sanitize(request.NotIncluded);
         product.Prices = [.. request.Prices.Select(price => price.ToPrice())];
@@ -38,7 +38,6 @@ internal static partial class ProductMapper
         product.SeoDescription = request.SeoDescription;
         product.ShortDescription = request.ShortDescription;
         product.Description = ProductRichTextHtml.Sanitize(request.Description);
-        product.Plan = ProductRichTextHtml.Sanitize(request.Plan);
         product.Included = ProductRichTextHtml.Sanitize(request.Included);
         product.NotIncluded = ProductRichTextHtml.Sanitize(request.NotIncluded);
         product.Prices = [.. request.Prices.Select(price => price.ToPrice())];
@@ -55,6 +54,10 @@ internal static partial class ProductMapper
         nameof(ProductDetails.MeetingPoints),
         nameof(ProductDetailsResponse.MeetingPoints),
         Use = nameof(ToMeetingPointResponses))]
+    [MapProperty(
+        new[] { nameof(ProductDetails.Product), nameof(Product.PlanSteps) },
+        nameof(ProductDetailsResponse.PlanSteps),
+        Use = nameof(ToPlanStepResponses))]
     public static partial ProductDetailsResponse ToResponse(this ProductDetails details);
 
     public static partial IReadOnlyList<ProductDetailsResponse> ToResponses(this IReadOnlyList<ProductDetails> products);
@@ -104,6 +107,9 @@ internal static partial class ProductMapper
 
     private static IReadOnlyList<MeetingPointDetailsResponse> ToMeetingPointResponses(
         IReadOnlyList<MeetingPointDetails> meetingPoints) => meetingPoints.ToResponses();
+
+    private static IReadOnlyList<ProductPlanStepResponse> ToPlanStepResponses(List<ProductPlanStep> steps) =>
+        [.. steps.OrderBy(step => step.SortOrder).ThenBy(step => step.Id).Select(step => step.ToResponse())];
 
     private static IndividualTransferResponse? ToIndividualTransferResponse(Product product) =>
         product is IndividualTransfer transfer ? new IndividualTransferResponse(transfer.From, transfer.To) : null;

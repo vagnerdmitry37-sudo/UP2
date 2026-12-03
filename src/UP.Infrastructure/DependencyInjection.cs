@@ -19,6 +19,7 @@ using UP.Application.Languages;
 using UP.Application.MeetingPoints;
 using UP.Application.OrderItems;
 using UP.Application.Orders;
+using UP.Application.ProductPlanSteps;
 using UP.Application.Products;
 using UP.Application.Settings;
 using UP.Infrastructure.Auth;
@@ -32,6 +33,7 @@ using UP.Infrastructure.MeetingPoints;
 using UP.Infrastructure.OrderItems;
 using UP.Infrastructure.Orders;
 using UP.Infrastructure.Persistence;
+using UP.Infrastructure.ProductPlanSteps;
 using UP.Infrastructure.Products;
 using UP.Infrastructure.Settings;
 
@@ -97,6 +99,7 @@ public static class DependencyInjection
         services.AddScoped<IUserSettingsService, UserSettingsService>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IOrderItemService, OrderItemService>();
+        services.AddScoped<IProductPlanStepService, ProductPlanStepService>();
         services.AddScoped<IHistoryRecordService, HistoryRecordService>();
         services.AddScoped<IMeetingPointService, MeetingPointService>();
         services.AddScoped<HistoryInterceptor>();

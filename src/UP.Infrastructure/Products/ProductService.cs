@@ -118,6 +118,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             .ThenInclude(price => price.Currency)
             .Include(product => product.MeetingPoints)
             .ThenInclude(link => link.MeetingPoint)
+            .Include(product => product.PlanSteps)
             .Where(product => ids.Contains(product.Id))
             .Where(product => !publishedOnly || product.Status == ProductStatus.Published)
             .ToListAsync(cancellationToken);

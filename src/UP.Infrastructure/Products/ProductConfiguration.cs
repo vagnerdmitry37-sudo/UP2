@@ -44,10 +44,6 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasColumnType(TextColumnType)
             .HasDefaultValueSql(EmptyTextSql)
             .IsRequired();
-        builder.Property(product => product.Plan)
-            .HasColumnType(TextColumnType)
-            .HasDefaultValueSql(EmptyTextSql)
-            .IsRequired();
         builder.Property(product => product.Included)
             .HasColumnType(TextColumnType)
             .HasDefaultValueSql(EmptyTextSql)
@@ -65,6 +61,11 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.HasMany(product => product.MeetingPoints)
             .WithOne()
             .HasForeignKey(link => link.ProductId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(product => product.PlanSteps)
+            .WithOne()
+            .HasForeignKey(step => step.ProductId)
             .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasIndex(product => product.Type);

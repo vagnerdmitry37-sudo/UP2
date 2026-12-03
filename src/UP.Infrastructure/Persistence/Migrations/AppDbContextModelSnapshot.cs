@@ -491,12 +491,6 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .HasColumnType("hstore")
                         .HasDefaultValueSql("''::hstore");
 
-                    b.Property<Dictionary<string, string>>("Plan")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("hstore")
-                        .HasDefaultValueSql("''::hstore");
-
                     b.Property<Dictionary<string, string>>("SeoDescription")
                         .IsRequired()
                         .HasColumnType("hstore");
@@ -546,6 +540,37 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.HasIndex("MeetingPointId");
 
                     b.ToTable("ProductMeetingPoints", (string)null);
+                });
+
+            modelBuilder.Entity("UP.Domain.Products.ProductPlanStep", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Dictionary<string, string>>("Description")
+                        .IsRequired()
+                        .HasColumnType("hstore");
+
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<Dictionary<string, string>>("Title")
+                        .IsRequired()
+                        .HasColumnType("hstore");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("ProductPlanSteps", (string)null);
                 });
 
             modelBuilder.Entity("UP.Domain.Products.ProductPrice", b =>
@@ -820,6 +845,15 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.Navigation("MeetingPoint");
                 });
 
+            modelBuilder.Entity("UP.Domain.Products.ProductPlanStep", b =>
+                {
+                    b.HasOne("UP.Domain.Products.Product", null)
+                        .WithMany("PlanSteps")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("UP.Domain.Products.ProductPrice", b =>
                 {
                     b.HasOne("UP.Domain.Currencies.Currency", "Currency")
@@ -868,6 +902,8 @@ namespace UP.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("UP.Domain.Products.Product", b =>
                 {
                     b.Navigation("MeetingPoints");
+
+                    b.Navigation("PlanSteps");
 
                     b.Navigation("Prices");
                 });

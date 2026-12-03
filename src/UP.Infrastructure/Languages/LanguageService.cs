@@ -93,11 +93,17 @@ internal sealed class LanguageService(AppDbContext dbContext, TimeProvider timeP
             .Where(language => language.IsDefault)
             .Select(language => language.Code)
             .FirstOrDefaultAsync(cancellationToken) ?? string.Empty;
-        List<Product> products = await dbContext.Products.AsNoTracking().ToListAsync(cancellationToken);
+        List<Product> products = await dbContext.Products
+            .AsNoTracking()
+            .Include(product => product.PlanSteps)
+            .ToListAsync(cancellationToken);
         List<string> productNamesWithoutTranslation =
         [
             .. products
-                .Where(product => product.RequiredTexts().Any(text => !text.ContainsKey(newDefault.Code)))
+                .Where(product =>
+                    product.RequiredTexts().Any(text => !text.ContainsKey(newDefault.Code))
+                    || product.PlanSteps.Exists(step =>
+                        step.RequiredTexts().Any(text => !text.ContainsKey(newDefault.Code))))
                 .Select(product => TranslatedTexts.InLanguage(product.Name, oldDefaultCode))
                 .Order(StringComparer.Ordinal),
         ];
@@ -145,13 +151,18 @@ internal sealed class LanguageService(AppDbContext dbContext, TimeProvider timeP
             return new DeleteLanguagesResult([], defaultLanguage.Code, []);
         }
 
-        List<Product> products = await dbContext.Products.AsNoTracking().ToListAsync(cancellationToken);
+        List<Product> products = await dbContext.Products
+            .AsNoTracking()
+            .Include(product => product.PlanSteps)
+            .ToListAsync(cancellationToken);
         List<MeetingPoint> meetingPoints = await dbContext.MeetingPoints.AsNoTracking().ToListAsync(cancellationToken);
         List<string> codesInTranslations =
         [
             .. existingLanguages
                 .Where(language =>
-                    products.Any(product => product.Texts().Any(text => text.ContainsKey(language.Code)))
+                    products.Any(product =>
+                        product.Texts().Any(text => text.ContainsKey(language.Code))
+                        || product.PlanSteps.Exists(step => step.Texts().Any(text => text.ContainsKey(language.Code))))
                     || meetingPoints.Any(meetingPoint =>
                         meetingPoint.Texts().Any(text => text.ContainsKey(language.Code))))
                 .Select(language => language.Code)

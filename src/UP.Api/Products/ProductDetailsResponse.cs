@@ -1,5 +1,6 @@
 using UP.Api.Images;
 using UP.Api.MeetingPoints;
+using UP.Api.ProductPlanSteps;
 using UP.Domain.Products;
 
 namespace UP.Api.Products;
@@ -13,10 +14,10 @@ public sealed record ProductDetailsResponse(
     Dictionary<string, string> SeoDescription,
     Dictionary<string, string> ShortDescription,
     Dictionary<string, string> Description,
-    Dictionary<string, string> Plan,
     Dictionary<string, string> Included,
     Dictionary<string, string> NotIncluded,
     IndividualTransferResponse? IndividualTransfer,
     IReadOnlyList<ProductPriceResponse> Prices,
     IReadOnlyList<ImageResponse> Images,
-    IReadOnlyList<MeetingPointDetailsResponse> MeetingPoints);
+    IReadOnlyList<MeetingPointDetailsResponse> MeetingPoints,
+    IReadOnlyList<ProductPlanStepResponse> PlanSteps);

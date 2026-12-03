@@ -14,7 +14,6 @@ public sealed record UpdateProductRequest(
     [Required, LocalizedText(160)] Dictionary<string, string> SeoDescription,
     [Required, LocalizedText(200)] Dictionary<string, string> ShortDescription,
     [Required, LocalizedText(20000)] Dictionary<string, string> Description,
-    [Required, LocalizedText(20000)] Dictionary<string, string> Plan,
     [Required, LocalizedText(20000)] Dictionary<string, string> Included,
     [Required, LocalizedText(20000)] Dictionary<string, string> NotIncluded,
     [Required, MinLength(1)] IReadOnlyList<ProductPriceRequest> Prices,
