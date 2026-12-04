@@ -8,25 +8,8 @@ internal static class ProductTypeFieldsValidation
 {
     public static IEnumerable<ValidationResult> Validate(
         ProductType type,
-        IndividualTransferRequest? individualTransfer,
         IReadOnlyList<Guid> meetingPointIds)
     {
-        bool isIndividualTransfer = type == ProductType.IndividualTransfer;
-
-        if (isIndividualTransfer && individualTransfer is null)
-        {
-            yield return new ValidationResult(
-                "Individual transfer fields are required for this product type.",
-                ["IndividualTransfer"]);
-        }
-
-        if (!isIndividualTransfer && individualTransfer is not null)
-        {
-            yield return new ValidationResult(
-                "Individual transfer fields are allowed only for individual transfers.",
-                ["IndividualTransfer"]);
-        }
-
         if (meetingPointIds.Distinct().Count() != meetingPointIds.Count)
         {
             yield return new ValidationResult(

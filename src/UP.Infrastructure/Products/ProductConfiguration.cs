@@ -52,6 +52,14 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasColumnType(TextColumnType)
             .HasDefaultValueSql(EmptyTextSql)
             .IsRequired();
+        builder.Property(product => product.From)
+            .HasColumnType(TextColumnType)
+            .HasDefaultValueSql(EmptyTextSql)
+            .IsRequired();
+        builder.Property(product => product.To)
+            .HasColumnType(TextColumnType)
+            .HasDefaultValueSql(EmptyTextSql)
+            .IsRequired();
 
         builder.HasMany(product => product.Prices)
             .WithOne()

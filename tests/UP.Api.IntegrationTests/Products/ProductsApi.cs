@@ -23,6 +23,8 @@ internal static class ProductsApi
         ["plan"] = new JsonObject(),
         ["included"] = new JsonObject(),
         ["notIncluded"] = new JsonObject(),
+        ["from"] = new JsonObject { [IntegrationTest.DefaultLanguageCode] = "Old Town Square" },
+        ["to"] = new JsonObject { [IntegrationTest.DefaultLanguageCode] = "Prague Castle" },
         ["prices"] = new JsonArray(new JsonObject
         {
             ["currencyId"] = IntegrationTest.BaseCurrencyId,

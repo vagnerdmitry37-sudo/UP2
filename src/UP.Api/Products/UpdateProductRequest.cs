@@ -16,11 +16,12 @@ public sealed record UpdateProductRequest(
     [Required, LocalizedText(20000)] Dictionary<string, string> Description,
     [Required, LocalizedText(20000)] Dictionary<string, string> Included,
     [Required, LocalizedText(20000)] Dictionary<string, string> NotIncluded,
+    [Required, LocalizedText(200)] Dictionary<string, string> From,
+    [Required, LocalizedText(200)] Dictionary<string, string> To,
     [Required, MinLength(1)] IReadOnlyList<ProductPriceRequest> Prices,
-    [Required] IReadOnlyList<Guid> MeetingPointIds,
-    IndividualTransferRequest? IndividualTransfer = null)
+    [Required] IReadOnlyList<Guid> MeetingPointIds)
     : IValidatableObject
 {
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
-        ProductTypeFieldsValidation.Validate(Type, IndividualTransfer, MeetingPointIds);
+        ProductTypeFieldsValidation.Validate(Type, MeetingPointIds);
 }

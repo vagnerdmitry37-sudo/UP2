@@ -14,7 +14,7 @@ internal static partial class ProductMapper
 {
     public static Product ToProduct(this CreateProductRequest request)
     {
-        Product product = NewProduct(request.Type, request.IndividualTransfer);
+        Product product = NewProduct(request.Type);
         product.Status = request.Status;
         product.DurationMinutes = request.DurationMinutes;
         product.Name = request.Name;
@@ -23,6 +23,8 @@ internal static partial class ProductMapper
         product.Description = ProductRichTextHtml.Sanitize(request.Description);
         product.Included = ProductRichTextHtml.Sanitize(request.Included);
         product.NotIncluded = ProductRichTextHtml.Sanitize(request.NotIncluded);
+        product.From = request.From;
+        product.To = request.To;
         product.Prices = [.. request.Prices.Select(price => price.ToPrice())];
         product.MeetingPoints = ToMeetingPointLinks(request.MeetingPointIds);
         return product;
@@ -30,7 +32,7 @@ internal static partial class ProductMapper
 
     public static Product ToProduct(this UpdateProductRequest request)
     {
-        Product product = NewProduct(request.Type, request.IndividualTransfer);
+        Product product = NewProduct(request.Type);
         product.Id = request.Id;
         product.Status = request.Status;
         product.DurationMinutes = request.DurationMinutes;
@@ -40,16 +42,14 @@ internal static partial class ProductMapper
         product.Description = ProductRichTextHtml.Sanitize(request.Description);
         product.Included = ProductRichTextHtml.Sanitize(request.Included);
         product.NotIncluded = ProductRichTextHtml.Sanitize(request.NotIncluded);
+        product.From = request.From;
+        product.To = request.To;
         product.Prices = [.. request.Prices.Select(price => price.ToPrice())];
         product.MeetingPoints = ToMeetingPointLinks(request.MeetingPointIds);
         return product;
     }
 
     [MapNestedProperties(nameof(ProductDetails.Product))]
-    [MapProperty(
-        nameof(ProductDetails.Product),
-        nameof(ProductDetailsResponse.IndividualTransfer),
-        Use = nameof(ToIndividualTransferResponse))]
     [MapProperty(
         nameof(ProductDetails.MeetingPoints),
         nameof(ProductDetailsResponse.MeetingPoints),
@@ -83,16 +83,12 @@ internal static partial class ProductMapper
         TranslatedTexts.InLanguage(product.ShortDescription, languageCode),
         ToPriceResponses(product.Prices));
 
-    private static Product NewProduct(ProductType type, IndividualTransferRequest? individualTransfer) => type switch
+    private static Product NewProduct(ProductType type) => type switch
     {
         ProductType.GroupExcursion => new GroupExcursion(),
         ProductType.IndividualExcursion => new IndividualExcursion(),
         ProductType.GroupTransfer => new GroupTransfer(),
-        ProductType.IndividualTransfer => new IndividualTransfer
-        {
-            From = individualTransfer!.From,
-            To = individualTransfer.To,
-        },
+        ProductType.IndividualTransfer => new IndividualTransfer(),
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
     };
 
@@ -110,9 +106,6 @@ internal static partial class ProductMapper
 
     private static IReadOnlyList<ProductPlanStepResponse> ToPlanStepResponses(List<ProductPlanStep> steps) =>
         [.. steps.OrderBy(step => step.SortOrder).ThenBy(step => step.Id).Select(step => step.ToResponse())];
-
-    private static IndividualTransferResponse? ToIndividualTransferResponse(Product product) =>
-        product is IndividualTransfer transfer ? new IndividualTransferResponse(transfer.From, transfer.To) : null;
 
     [MapperIgnoreTarget(nameof(ProductPrice.ProductId))]
     [MapperIgnoreTarget(nameof(ProductPrice.Currency))]

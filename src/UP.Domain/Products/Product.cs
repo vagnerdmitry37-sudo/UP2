@@ -27,13 +27,17 @@ public abstract class Product(ProductType type) : ISortable
 
     public Dictionary<string, string> NotIncluded { get; set; } = [];
 
+    public Dictionary<string, string> From { get; set; } = [];
+
+    public Dictionary<string, string> To { get; set; } = [];
+
     public List<ProductPrice> Prices { get; set; } = [];
 
     public List<ProductMeetingPoint> MeetingPoints { get; set; } = [];
 
     public List<ProductPlanStep> PlanSteps { get; set; } = [];
 
-    public virtual IEnumerable<Dictionary<string, string>> RequiredTexts() => [Name, SeoDescription];
+    public virtual IEnumerable<Dictionary<string, string>> RequiredTexts() => [Name, SeoDescription, From, To];
 
     public virtual IEnumerable<Dictionary<string, string>> OptionalTexts() => [ShortDescription, Description, Included, NotIncluded];
 

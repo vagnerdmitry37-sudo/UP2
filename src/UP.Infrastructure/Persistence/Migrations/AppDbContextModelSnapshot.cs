@@ -493,6 +493,12 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.Property<int?>("DurationMinutes")
                         .HasColumnType("integer");
 
+                    b.Property<Dictionary<string, string>>("From")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("hstore")
+                        .HasDefaultValueSql("''::hstore");
+
                     b.Property<Dictionary<string, string>>("Included")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -526,6 +532,12 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)")
                         .HasDefaultValueSql("'Published'");
+
+                    b.Property<Dictionary<string, string>>("To")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("hstore")
+                        .HasDefaultValueSql("''::hstore");
 
                     b.Property<string>("Type")
                         .IsRequired()
@@ -761,14 +773,6 @@ namespace UP.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("UP.Domain.Products.IndividualTransfer", b =>
                 {
                     b.HasBaseType("UP.Domain.Products.Product");
-
-                    b.Property<Dictionary<string, string>>("From")
-                        .IsRequired()
-                        .HasColumnType("hstore");
-
-                    b.Property<Dictionary<string, string>>("To")
-                        .IsRequired()
-                        .HasColumnType("hstore");
 
                     b.HasDiscriminator().HasValue("IndividualTransfer");
                 });
