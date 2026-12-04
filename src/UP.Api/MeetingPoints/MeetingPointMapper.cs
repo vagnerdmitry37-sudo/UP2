@@ -31,11 +31,18 @@ internal static partial class MeetingPointMapper
         [.. meetingPoints.Select(details => details.ToResponse())];
 
     public static MeetingPointsPageResponse ToResponse(this MeetingPointsPage page) => new(
-        [.. page.Items.Select(meetingPoint => ToResponse(meetingPoint, page.DefaultLanguageCode))],
+        [.. page.Items.Select(meetingPoint => ToResponse(
+            meetingPoint,
+            page.DefaultLanguageCode,
+            page.ThumbnailUrls.GetValueOrDefault(meetingPoint.Id)))],
         page.TotalRecords);
 
-    private static MeetingPointResponse ToResponse(MeetingPoint meetingPoint, string languageCode) => new(
+    private static MeetingPointResponse ToResponse(
+        MeetingPoint meetingPoint,
+        string languageCode,
+        string? thumbnailUrl) => new(
         meetingPoint.Id,
         TranslatedTexts.InLanguage(meetingPoint.Name, languageCode),
-        meetingPoint.MapUrl);
+        meetingPoint.MapUrl,
+        thumbnailUrl);
 }

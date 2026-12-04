@@ -8,4 +8,5 @@ public sealed record PublicImage(
     Guid EntityId,
     int SortOrder,
     string FileName,
-    string Url);
+    string Url,
+    string ThumbnailUrl);

@@ -73,7 +73,12 @@ internal sealed class VehicleService(
             .Take(rows)
             .ToListAsync(cancellationToken);
 
-        return new VehiclesPage(items, totalRecords, defaultLanguageCode);
+        IReadOnlyDictionary<Guid, string> thumbnailUrls = await imageService.GetCoverThumbnailUrlsAsync(
+            ImageEntityType.Vehicle,
+            [.. items.Select(vehicle => vehicle.Id)],
+            cancellationToken);
+
+        return new VehiclesPage(items, totalRecords, defaultLanguageCode, thumbnailUrls);
     }
 
     public Task<bool> MoveAsync(Guid id, Guid targetId, CancellationToken cancellationToken) =>

@@ -73,7 +73,12 @@ internal sealed class MeetingPointService(
             .Take(rows)
             .ToListAsync(cancellationToken);
 
-        return new MeetingPointsPage(items, totalRecords, defaultLanguageCode);
+        IReadOnlyDictionary<Guid, string> thumbnailUrls = await imageService.GetCoverThumbnailUrlsAsync(
+            ImageEntityType.MeetingPoint,
+            [.. items.Select(meetingPoint => meetingPoint.Id)],
+            cancellationToken);
+
+        return new MeetingPointsPage(items, totalRecords, defaultLanguageCode, thumbnailUrls);
     }
 
     public Task<bool> MoveAsync(Guid id, Guid targetId, CancellationToken cancellationToken) =>

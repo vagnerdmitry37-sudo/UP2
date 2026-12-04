@@ -5,4 +5,5 @@ namespace UP.Application.Vehicles;
 public sealed record VehiclesPage(
     IReadOnlyList<Vehicle> Items,
     int TotalRecords,
-    string DefaultLanguageCode);
+    string DefaultLanguageCode,
+    IReadOnlyDictionary<Guid, string> ThumbnailUrls);

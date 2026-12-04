@@ -6,12 +6,35 @@ internal static class ImageEncoder
 {
     private const int MaxSide = 1600;
     private const int WebpQuality = 80;
+    private const int ThumbnailMaxSide = 160;
+    private const int ThumbnailWebpQuality = 75;
     private const long MaxSourcePixels = 50_000_000;
 
     private static readonly SKEncodedImageFormat[] SupportedFormats =
         [SKEncodedImageFormat.Jpeg, SKEncodedImageFormat.Png, SKEncodedImageFormat.Webp];
 
-    public static byte[]? TryEncodeAsWebp(Stream file)
+    public static EncodedImage? TryEncodeAsWebp(Stream file)
+    {
+        using SKBitmap? upright = TryDecodeUpright(file, MaxSide);
+
+        if (upright is null)
+        {
+            return null;
+        }
+
+        using SKBitmap thumbnail = RotateAndShrink(upright, SKEncodedOrigin.TopLeft, ThumbnailMaxSide);
+
+        return new EncodedImage(EncodeWebp(upright, WebpQuality), EncodeWebp(thumbnail, ThumbnailWebpQuality));
+    }
+
+    public static byte[]? TryEncodeThumbnailAsWebp(Stream file)
+    {
+        using SKBitmap? thumbnail = TryDecodeUpright(file, ThumbnailMaxSide);
+
+        return thumbnail is null ? null : EncodeWebp(thumbnail, ThumbnailWebpQuality);
+    }
+
+    private static SKBitmap? TryDecodeUpright(Stream file, int maxSide)
     {
         using SKCodec? codec = SKCodec.Create(file);
 
@@ -30,13 +53,17 @@ internal static class ImageEncoder
             return null;
         }
 
-        using SKBitmap upright = RotateAndShrink(decoded, codec.EncodedOrigin);
-        using SKData webp = upright.Encode(SKEncodedImageFormat.Webp, WebpQuality);
+        return RotateAndShrink(decoded, codec.EncodedOrigin, maxSide);
+    }
+
+    private static byte[] EncodeWebp(SKBitmap bitmap, int quality)
+    {
+        using SKData webp = bitmap.Encode(SKEncodedImageFormat.Webp, quality);
 
         return webp.ToArray();
     }
 
-    private static SKBitmap RotateAndShrink(SKBitmap source, SKEncodedOrigin origin)
+    private static SKBitmap RotateAndShrink(SKBitmap source, SKEncodedOrigin origin, int maxSide)
     {
         bool isTurnedSideways = origin is SKEncodedOrigin.LeftTop
             or SKEncodedOrigin.RightTop
@@ -44,7 +71,7 @@ internal static class ImageEncoder
             or SKEncodedOrigin.LeftBottom;
         int uprightWidth = isTurnedSideways ? source.Height : source.Width;
         int uprightHeight = isTurnedSideways ? source.Width : source.Height;
-        float scale = Math.Min(1f, (float)MaxSide / Math.Max(uprightWidth, uprightHeight));
+        float scale = Math.Min(1f, (float)maxSide / Math.Max(uprightWidth, uprightHeight));
 
         var target = new SKBitmap(
             Math.Max(1, (int)Math.Round(uprightWidth * scale)),

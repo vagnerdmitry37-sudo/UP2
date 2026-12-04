@@ -79,17 +79,18 @@ internal static partial class ProductMapper
         publishedOnly);
 
     public static ProductsPageResponse ToResponse(this ProductsPage page) => new(
-        [.. page.Items.Select(product => ToResponse(product, page.DefaultLanguageCode))],
+        [.. page.Items.Select(product => ToResponse(product, page.DefaultLanguageCode, page.ThumbnailUrls.GetValueOrDefault(product.Id)))],
         page.TotalRecords);
 
-    private static ProductResponse ToResponse(Product product, string languageCode) => new(
+    private static ProductResponse ToResponse(Product product, string languageCode, string? thumbnailUrl) => new(
         product.Id,
         product.Type,
         product.Status,
         TranslatedTexts.InLanguage(product.Name, languageCode),
         TranslatedTexts.InLanguage(product.SeoDescription, languageCode),
         TranslatedTexts.InLanguage(product.ShortDescription, languageCode),
-        ToPriceResponses(product.Prices));
+        ToPriceResponses(product.Prices),
+        thumbnailUrl);
 
     private static Product NewProduct(ProductType type) => type switch
     {

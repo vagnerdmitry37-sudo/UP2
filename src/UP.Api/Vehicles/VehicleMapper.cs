@@ -33,13 +33,14 @@ internal static partial class VehicleMapper
         [.. vehicles.Select(details => details.ToResponse())];
 
     public static VehiclesPageResponse ToResponse(this VehiclesPage page) => new(
-        [.. page.Items.Select(vehicle => ToResponse(vehicle, page.DefaultLanguageCode))],
+        [.. page.Items.Select(vehicle => ToResponse(vehicle, page.DefaultLanguageCode, page.ThumbnailUrls.GetValueOrDefault(vehicle.Id)))],
         page.TotalRecords);
 
-    private static VehicleResponse ToResponse(Vehicle vehicle, string languageCode) => new(
+    private static VehicleResponse ToResponse(Vehicle vehicle, string languageCode, string? thumbnailUrl) => new(
         vehicle.Id,
         TranslatedTexts.InLanguage(vehicle.Name, languageCode),
         vehicle.PassengerCapacity,
         vehicle.LargeSuitcases,
-        vehicle.SmallSuitcases);
+        vehicle.SmallSuitcases,
+        thumbnailUrl);
 }

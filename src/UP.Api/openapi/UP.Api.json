@@ -5338,6 +5338,38 @@
         }
       }
     },
+    "/api/images/thumbnails": {
+      "post": {
+        "tags": [
+          "Images"
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/images/order": {
       "put": {
         "tags": [
@@ -7792,7 +7824,8 @@
           "entityId",
           "sortOrder",
           "fileName",
-          "url"
+          "url",
+          "thumbnailUrl"
         ],
         "type": "object",
         "properties": {
@@ -7815,6 +7848,9 @@
             "type": "string"
           },
           "url": {
+            "type": "string"
+          },
+          "thumbnailUrl": {
             "type": "string"
           }
         }
@@ -7928,7 +7964,8 @@
         "required": [
           "id",
           "name",
-          "mapUrl"
+          "mapUrl",
+          "thumbnailUrl"
         ],
         "type": "object",
         "properties": {
@@ -7941,6 +7978,12 @@
           },
           "mapUrl": {
             "type": "string"
+          },
+          "thumbnailUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -8443,7 +8486,8 @@
           "name",
           "seoDescription",
           "shortDescription",
-          "prices"
+          "prices",
+          "thumbnailUrl"
         ],
         "type": "object",
         "properties": {
@@ -8471,6 +8515,12 @@
             "items": {
               "$ref": "#/components/schemas/ProductPriceResponse"
             }
+          },
+          "thumbnailUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -9138,7 +9188,8 @@
           "name",
           "passengerCapacity",
           "largeSuitcases",
-          "smallSuitcases"
+          "smallSuitcases",
+          "thumbnailUrl"
         ],
         "type": "object",
         "properties": {
@@ -9160,6 +9211,12 @@
           "smallSuitcases": {
             "type": "integer",
             "format": "int32"
+          },
+          "thumbnailUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

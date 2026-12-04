@@ -5,4 +5,5 @@ public sealed record VehicleResponse(
     string Name,
     int PassengerCapacity,
     int LargeSuitcases,
-    int SmallSuitcases);
+    int SmallSuitcases,
+    string? ThumbnailUrl);

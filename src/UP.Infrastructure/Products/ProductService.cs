@@ -121,7 +121,12 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
 
         await AddCalculatedPricesAsync(items, cancellationToken);
 
-        return new ProductsPage(items, totalRecords, defaultLanguageCode);
+        IReadOnlyDictionary<Guid, string> thumbnailUrls = await imageService.GetCoverThumbnailUrlsAsync(
+            ImageEntityType.Product,
+            [.. items.Select(product => product.Id)],
+            cancellationToken);
+
+        return new ProductsPage(items, totalRecords, defaultLanguageCode, thumbnailUrls);
     }
 
     public Task<bool> MoveAsync(Guid id, Guid targetId, CancellationToken cancellationToken) =>

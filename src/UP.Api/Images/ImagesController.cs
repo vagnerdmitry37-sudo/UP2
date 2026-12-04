@@ -53,6 +53,17 @@ public sealed class ImagesController(IImageService imageService) : ControllerBas
             : ValidationProblem(ModelState);
     }
 
+    [HttpPost(ImageRoutes.Thumbnails)]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<IActionResult> CreateThumbnails(CancellationToken cancellationToken)
+    {
+        await imageService.CreateThumbnailsAsync(cancellationToken);
+
+        return NoContent();
+    }
+
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<ImageResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]

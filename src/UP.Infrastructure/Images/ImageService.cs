@@ -1,3 +1,5 @@
+using System.Net;
+
 using Amazon.Runtime;
 using Amazon.S3;
 using Amazon.S3.Model;
@@ -19,6 +21,7 @@ internal sealed class ImageService(
     ILogger<ImageService> logger) : IImageService
 {
     private const string WebpContentType = "image/webp";
+    private const string ImmutableCacheControl = "public, max-age=31536000, immutable";
 
     private readonly R2Options _r2 = options.Value;
 
@@ -33,20 +36,20 @@ internal sealed class ImageService(
             return new CreateImagesResult(false, [], []);
         }
 
-        List<(string FileName, byte[] Webp)> webpFiles = [];
+        List<(string FileName, EncodedImage Encoded)> encodedFiles = [];
         List<int> invalidFileIndexes = [];
 
         for (int index = 0; index < files.Count; index++)
         {
-            byte[]? webpFile = ImageEncoder.TryEncodeAsWebp(files[index].Content);
+            EncodedImage? encoded = ImageEncoder.TryEncodeAsWebp(files[index].Content);
 
-            if (webpFile is null)
+            if (encoded is null)
             {
                 invalidFileIndexes.Add(index);
             }
             else
             {
-                webpFiles.Add((files[index].FileName, webpFile));
+                encodedFiles.Add((files[index].FileName, encoded));
             }
         }
 
@@ -61,7 +64,7 @@ internal sealed class ImageService(
 
         List<Image> images = [];
 
-        foreach ((string fileName, byte[] webpFile) in webpFiles)
+        foreach ((string fileName, EncodedImage encoded) in encodedFiles)
         {
             Guid imageId = Guid.CreateVersion7();
             var image = new Image
@@ -74,17 +77,8 @@ internal sealed class ImageService(
                 SortOrder = lastSortOrder + images.Count + 1,
             };
 
-            using var content = new MemoryStream(webpFile);
-            await s3.PutObjectAsync(
-                new PutObjectRequest
-                {
-                    BucketName = _r2.Bucket,
-                    Key = image.Key,
-                    InputStream = content,
-                    ContentType = WebpContentType,
-                    UseChunkEncoding = false,
-                },
-                cancellationToken);
+            await PutWebpAsync(image.Key, encoded.Webp, cancellationToken);
+            await PutWebpAsync(ThumbnailKey(image), encoded.ThumbnailWebp, cancellationToken);
 
             images.Add(image);
         }
@@ -108,6 +102,41 @@ internal sealed class ImageService(
             .ToListAsync(cancellationToken);
 
         return [.. images.Select(ToPublicImage)];
+    }
+
+    public async Task<IReadOnlyDictionary<Guid, string>> GetCoverThumbnailUrlsAsync(
+        ImageEntityType entityType,
+        IReadOnlyList<Guid> entityIds,
+        CancellationToken cancellationToken)
+    {
+        List<Image> images = await dbContext.Images
+            .AsNoTracking()
+            .Where(image => image.EntityType == entityType && entityIds.Contains(image.EntityId))
+            .OrderBy(image => image.SortOrder)
+            .ToListAsync(cancellationToken);
+
+        return images
+            .GroupBy(image => image.EntityId)
+            .ToDictionary(group => group.Key, group => PublicUrl(ThumbnailKey(group.First())));
+    }
+
+    public async Task CreateThumbnailsAsync(CancellationToken cancellationToken)
+    {
+        List<Image> images = await dbContext.Images.AsNoTracking().ToListAsync(cancellationToken);
+
+        foreach (Image image in images)
+        {
+            byte[]? thumbnail = await TryEncodeThumbnailFromStoredImageAsync(image, cancellationToken);
+
+            if (thumbnail is null)
+            {
+                logger.LogThumbnailNotCreated(image.Id, image.Key);
+            }
+            else
+            {
+                await PutWebpAsync(ThumbnailKey(image), thumbnail, cancellationToken);
+            }
+        }
     }
 
     public async Task<UpdateImageOrderResult> UpdateOrderAsync(
@@ -178,7 +207,14 @@ internal sealed class ImageService(
                 new DeleteObjectsRequest
                 {
                     BucketName = _r2.Bucket,
-                    Objects = [.. images.Select(image => new KeyVersion { Key = image.Key })],
+                    Objects =
+                    [
+                        .. images.SelectMany(image => new[]
+                        {
+                            new KeyVersion { Key = image.Key },
+                            new KeyVersion { Key = ThumbnailKey(image) },
+                        }),
+                    ],
                 },
                 cancellationToken);
         }
@@ -201,6 +237,43 @@ internal sealed class ImageService(
             _ => throw new ArgumentOutOfRangeException(nameof(entityType), entityType, "Unknown image entity type."),
         };
 
+    private async Task<byte[]?> TryEncodeThumbnailFromStoredImageAsync(Image image, CancellationToken cancellationToken)
+    {
+        try
+        {
+            using GetObjectResponse stored = await s3.GetObjectAsync(_r2.Bucket, image.Key, cancellationToken);
+            using var content = new MemoryStream();
+            await stored.ResponseStream.CopyToAsync(content, cancellationToken);
+            content.Position = 0;
+
+            return ImageEncoder.TryEncodeThumbnailAsWebp(content);
+        }
+        catch (AmazonS3Exception exception) when (exception.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+    }
+
+    private async Task PutWebpAsync(string key, byte[] webp, CancellationToken cancellationToken)
+    {
+        using var content = new MemoryStream(webp);
+        var request = new PutObjectRequest
+        {
+            BucketName = _r2.Bucket,
+            Key = key,
+            InputStream = content,
+            ContentType = WebpContentType,
+            UseChunkEncoding = false,
+        };
+        request.Headers.CacheControl = ImmutableCacheControl;
+
+        await s3.PutObjectAsync(request, cancellationToken);
+    }
+
+    private static string ThumbnailKey(Image image) => $"{image.EntityType}/{image.EntityId}/{image.Id}-thumb.webp";
+
+    private string PublicUrl(string key) => $"{_r2.PublicBaseUrl.TrimEnd('/')}/{key}";
+
     private PublicImage ToPublicImage(Image image) =>
         new(
             image.Id,
@@ -208,5 +281,6 @@ internal sealed class ImageService(
             image.EntityId,
             image.SortOrder,
             image.FileName,
-            $"{_r2.PublicBaseUrl.TrimEnd('/')}/{image.Key}");
+            PublicUrl(image.Key),
+            PublicUrl(ThumbnailKey(image)));
 }

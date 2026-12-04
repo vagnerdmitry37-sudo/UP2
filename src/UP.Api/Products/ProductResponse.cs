@@ -9,4 +9,5 @@ public sealed record ProductResponse(
     string Name,
     string SeoDescription,
     string ShortDescription,
-    IReadOnlyList<ProductPriceResponse> Prices);
+    IReadOnlyList<ProductPriceResponse> Prices,
+    string? ThumbnailUrl);

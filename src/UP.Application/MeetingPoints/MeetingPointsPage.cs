@@ -5,4 +5,5 @@ namespace UP.Application.MeetingPoints;
 public sealed record MeetingPointsPage(
     IReadOnlyList<MeetingPoint> Items,
     int TotalRecords,
-    string DefaultLanguageCode);
+    string DefaultLanguageCode,
+    IReadOnlyDictionary<Guid, string> ThumbnailUrls);

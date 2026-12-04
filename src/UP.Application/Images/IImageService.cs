@@ -15,6 +15,13 @@ public interface IImageService
         IReadOnlyList<Guid> entityIds,
         CancellationToken cancellationToken);
 
+    Task<IReadOnlyDictionary<Guid, string>> GetCoverThumbnailUrlsAsync(
+        ImageEntityType entityType,
+        IReadOnlyList<Guid> entityIds,
+        CancellationToken cancellationToken);
+
+    Task CreateThumbnailsAsync(CancellationToken cancellationToken);
+
     Task<UpdateImageOrderResult> UpdateOrderAsync(
         ImageEntityType entityType,
         Guid entityId,
