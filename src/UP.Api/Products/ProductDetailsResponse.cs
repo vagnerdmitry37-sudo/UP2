@@ -11,6 +11,7 @@ public sealed record ProductDetailsResponse(
     ProductType Type,
     ProductStatus Status,
     int? DurationMinutes,
+    IReadOnlyList<DayOfWeek> AvailableDays,
     Dictionary<string, string> Name,
     Dictionary<string, string> SeoDescription,
     Dictionary<string, string> ShortDescription,

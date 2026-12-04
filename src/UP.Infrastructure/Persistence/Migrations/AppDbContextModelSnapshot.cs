@@ -484,6 +484,12 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.PrimitiveCollection<string[]>("AvailableDays")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text[]")
+                        .HasDefaultValueSql("ARRAY['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']::text[]");
+
                     b.Property<Dictionary<string, string>>("Description")
                         .IsRequired()
                         .ValueGeneratedOnAdd()

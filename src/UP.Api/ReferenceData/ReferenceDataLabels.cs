@@ -47,4 +47,16 @@ internal static class ReferenceDataLabels
         Theme.System => "System",
         _ => throw new ArgumentOutOfRangeException(nameof(theme), theme, null),
     };
+
+    public static string Label(this DayOfWeek day) => day switch
+    {
+        DayOfWeek.Monday => "Monday",
+        DayOfWeek.Tuesday => "Tuesday",
+        DayOfWeek.Wednesday => "Wednesday",
+        DayOfWeek.Thursday => "Thursday",
+        DayOfWeek.Friday => "Friday",
+        DayOfWeek.Saturday => "Saturday",
+        DayOfWeek.Sunday => "Sunday",
+        _ => throw new ArgumentOutOfRangeException(nameof(day), day, null),
+    };
 }

@@ -12,6 +12,8 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
     private const string ExistingProductsStatusSql = "'Published'";
     private const string TextColumnType = "hstore";
     private const string EmptyTextSql = "''::hstore";
+    private const string EveryDaySql =
+        "ARRAY['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']::text[]";
 
     public void Configure(EntityTypeBuilder<Product> builder)
     {
@@ -36,6 +38,12 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasMaxLength(StatusMaxLength)
             .HasDefaultValueSql(ExistingProductsStatusSql)
             .IsRequired();
+
+        builder.PrimitiveCollection(product => product.AvailableDays)
+            .HasDefaultValueSql(EveryDaySql)
+            .IsRequired()
+            .ElementType()
+            .HasConversion<string>();
 
         builder.Property(product => product.Name).HasColumnType(TextColumnType).IsRequired();
         builder.Property(product => product.SeoDescription).HasColumnType(TextColumnType).IsRequired();

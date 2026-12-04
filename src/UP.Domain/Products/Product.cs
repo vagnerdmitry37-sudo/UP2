@@ -15,6 +15,8 @@ public abstract class Product(ProductType type) : ISortable
 
     public int? DurationMinutes { get; set; }
 
+    public List<DayOfWeek> AvailableDays { get; set; } = [];
+
     public Dictionary<string, string> Name { get; set; } = [];
 
     public Dictionary<string, string> SeoDescription { get; set; } = [];

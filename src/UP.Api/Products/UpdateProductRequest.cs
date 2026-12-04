@@ -10,6 +10,7 @@ public sealed record UpdateProductRequest(
     [EnumDataType(typeof(ProductType))] ProductType Type,
     [EnumDataType(typeof(ProductStatus))] ProductStatus Status,
     [Range(1, 10080)] int? DurationMinutes,
+    [Required, MinLength(1)] IReadOnlyList<DayOfWeek> AvailableDays,
     [Required, LocalizedText(200)] Dictionary<string, string> Name,
     [Required, LocalizedText(160)] Dictionary<string, string> SeoDescription,
     [Required, LocalizedText(200)] Dictionary<string, string> ShortDescription,
@@ -24,5 +25,5 @@ public sealed record UpdateProductRequest(
     : IValidatableObject
 {
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
-        ProductTypeFieldsValidation.Validate(Type, MeetingPointIds, VehicleIds);
+        ProductTypeFieldsValidation.Validate(Type, AvailableDays, MeetingPointIds, VehicleIds);
 }

@@ -7535,6 +7535,7 @@
           "type",
           "status",
           "durationMinutes",
+          "availableDays",
           "name",
           "seoDescription",
           "shortDescription",
@@ -7561,6 +7562,12 @@
               "integer"
             ],
             "format": "int32"
+          },
+          "availableDays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayOfWeek"
+            }
           },
           "name": {
             "type": "object",
@@ -7770,6 +7777,32 @@
           "totalRecords": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "DayOfWeek": {
+        "enum": [
+          "Sunday",
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday"
+        ]
+      },
+      "DayOfWeekOption": {
+        "required": [
+          "value",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/DayOfWeek"
+          },
+          "label": {
+            "type": "string"
           }
         }
       },
@@ -8281,6 +8314,7 @@
           "type",
           "status",
           "durationMinutes",
+          "availableDays",
           "name",
           "seoDescription",
           "shortDescription",
@@ -8313,6 +8347,12 @@
               "integer"
             ],
             "format": "int32"
+          },
+          "availableDays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayOfWeek"
+            }
           },
           "name": {
             "type": "object",
@@ -8653,7 +8693,8 @@
           "productStatuses",
           "pricingTypes",
           "orderStatuses",
-          "themes"
+          "themes",
+          "daysOfWeek"
         ],
         "type": "object",
         "properties": {
@@ -8685,6 +8726,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ThemeOption"
+            }
+          },
+          "daysOfWeek": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayOfWeekOption"
             }
           }
         }
@@ -8981,6 +9028,7 @@
           "type",
           "status",
           "durationMinutes",
+          "availableDays",
           "name",
           "seoDescription",
           "shortDescription",
@@ -9011,6 +9059,12 @@
               "integer"
             ],
             "format": "int32"
+          },
+          "availableDays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayOfWeek"
+            }
           },
           "name": {
             "type": "object",
