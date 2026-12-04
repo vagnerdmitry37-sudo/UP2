@@ -44,6 +44,7 @@ internal static class ReferenceDataLabels
     {
         Theme.Light => "Light",
         Theme.Dark => "Dark",
+        Theme.System => "System",
         _ => throw new ArgumentOutOfRangeException(nameof(theme), theme, null),
     };
 }
