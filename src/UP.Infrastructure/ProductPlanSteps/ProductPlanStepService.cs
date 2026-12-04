@@ -125,6 +125,8 @@ internal sealed class ProductPlanStepService(AppDbContext dbContext) : IProductP
             ProductPlanStep step = steps[index];
             ProductPlanStep existingStep = existingSteps[index];
             existingStep.Icon = step.Icon;
+            existingStep.StartTime = step.StartTime;
+            existingStep.EndTime = step.EndTime;
             existingStep.Title = step.Title;
             existingStep.Description = step.Description;
         }

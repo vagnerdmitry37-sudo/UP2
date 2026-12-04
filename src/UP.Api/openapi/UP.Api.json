@@ -7492,6 +7492,8 @@
       "CreateProductPlanStepRequest": {
         "required": [
           "icon",
+          "startTime",
+          "endTime",
           "title",
           "description"
         ],
@@ -7499,6 +7501,20 @@
         "properties": {
           "icon": {
             "type": "string"
+          },
+          "startTime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "time"
+          },
+          "endTime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "time"
           },
           "title": {
             "type": "object",
@@ -8383,6 +8399,9 @@
           "id",
           "sortOrder",
           "icon",
+          "startTime",
+          "endTime",
+          "time",
           "title",
           "description"
         ],
@@ -8398,6 +8417,26 @@
           },
           "icon": {
             "type": "string"
+          },
+          "startTime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "time"
+          },
+          "endTime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "time"
+          },
+          "time": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "title": {
             "type": "object",
@@ -8894,6 +8933,8 @@
         "required": [
           "id",
           "icon",
+          "startTime",
+          "endTime",
           "title",
           "description"
         ],
@@ -8905,6 +8946,20 @@
           },
           "icon": {
             "type": "string"
+          },
+          "startTime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "time"
+          },
+          "endTime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "time"
           },
           "title": {
             "type": "object",

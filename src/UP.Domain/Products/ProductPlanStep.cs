@@ -12,6 +12,10 @@ public sealed class ProductPlanStep : ISortable
 
     public string Icon { get; set; } = string.Empty;
 
+    public TimeOnly? StartTime { get; set; }
+
+    public TimeOnly? EndTime { get; set; }
+
     public Dictionary<string, string> Title { get; set; } = [];
 
     public Dictionary<string, string> Description { get; set; } = [];
