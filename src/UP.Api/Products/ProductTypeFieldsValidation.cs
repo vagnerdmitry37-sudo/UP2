@@ -8,13 +8,21 @@ internal static class ProductTypeFieldsValidation
 {
     public static IEnumerable<ValidationResult> Validate(
         ProductType type,
-        IReadOnlyList<Guid> meetingPointIds)
+        IReadOnlyList<Guid> meetingPointIds,
+        IReadOnlyList<Guid> vehicleIds)
     {
         if (meetingPointIds.Distinct().Count() != meetingPointIds.Count)
         {
             yield return new ValidationResult(
                 "Each meeting point can appear only once.",
                 ["MeetingPointIds"]);
+        }
+
+        if (vehicleIds.Distinct().Count() != vehicleIds.Count)
+        {
+            yield return new ValidationResult(
+                "Each vehicle can appear only once.",
+                ["VehicleIds"]);
         }
 
         if (ProductTypeRules.MaxMeetingPoints(type) is { } maxMeetingPoints

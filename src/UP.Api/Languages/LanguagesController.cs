@@ -110,6 +110,14 @@ public sealed class LanguagesController(ILanguageService languageService) : Cont
                     + string.Join(", ", result.MeetingPointNamesWithoutTranslation));
         }
 
+        if (result.VehicleNamesWithoutTranslation.Count > 0)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: $"Vehicles without a {result.DefaultLanguage.Code} name: "
+                    + string.Join(", ", result.VehicleNamesWithoutTranslation));
+        }
+
         return Ok(result.DefaultLanguage.ToResponse());
     }
 

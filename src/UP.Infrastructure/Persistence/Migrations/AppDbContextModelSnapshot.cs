@@ -625,6 +625,24 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.ToTable("ProductPrices", (string)null);
                 });
 
+            modelBuilder.Entity("UP.Domain.Products.ProductVehicle", b =>
+                {
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("VehicleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.HasKey("ProductId", "VehicleId");
+
+                    b.HasIndex("VehicleId");
+
+                    b.ToTable("ProductVehicles", (string)null);
+                });
+
             modelBuilder.Entity("UP.Domain.Settings.UserSettings", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -638,6 +656,39 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.HasKey("UserId");
 
                     b.ToTable("UserSettings", (string)null);
+                });
+
+            modelBuilder.Entity("UP.Domain.Vehicles.Vehicle", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Dictionary<string, string>>("Description")
+                        .IsRequired()
+                        .HasColumnType("hstore");
+
+                    b.Property<int>("LargeSuitcases")
+                        .HasColumnType("integer");
+
+                    b.Property<Dictionary<string, string>>("Name")
+                        .IsRequired()
+                        .HasColumnType("hstore");
+
+                    b.Property<int>("PassengerCapacity")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SmallSuitcases")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Vehicles", (string)null);
                 });
 
             modelBuilder.Entity("UP.Infrastructure.Auth.RefreshToken", b =>
@@ -896,6 +947,23 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.Navigation("Currency");
                 });
 
+            modelBuilder.Entity("UP.Domain.Products.ProductVehicle", b =>
+                {
+                    b.HasOne("UP.Domain.Products.Product", null)
+                        .WithMany("Vehicles")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("UP.Domain.Vehicles.Vehicle", "Vehicle")
+                        .WithMany()
+                        .HasForeignKey("VehicleId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Vehicle");
+                });
+
             modelBuilder.Entity("UP.Domain.Settings.UserSettings", b =>
                 {
                     b.HasOne("UP.Infrastructure.Identity.ApplicationUser", null)
@@ -931,6 +999,8 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.Navigation("PlanSteps");
 
                     b.Navigation("Prices");
+
+                    b.Navigation("Vehicles");
                 });
 #pragma warning restore 612, 618
         }

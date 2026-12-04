@@ -18,6 +18,7 @@ public sealed class ProductsController(IProductService productService) : Control
     private const string TranslationsKey = "Translations";
     private const string TypeKey = "Type";
     private const string MeetingPointIdsKey = "MeetingPointIds";
+    private const string VehicleIdsKey = "VehicleIds";
 
     [HttpPost]
     [Authorize]
@@ -50,6 +51,11 @@ public sealed class ProductsController(IProductService productService) : Control
         if (result.MissingMeetingPointIds.Count > 0)
         {
             return MeetingPointsProblem(result.MissingMeetingPointIds);
+        }
+
+        if (result.MissingVehicleIds.Count > 0)
+        {
+            return VehiclesProblem(result.MissingVehicleIds);
         }
 
         IReadOnlyList<ProductDetails> created = await productService.GetByIdsAsync(
@@ -154,6 +160,11 @@ public sealed class ProductsController(IProductService productService) : Control
             return MeetingPointsProblem(result.MissingMeetingPointIds);
         }
 
+        if (result.MissingVehicleIds.Count > 0)
+        {
+            return VehiclesProblem(result.MissingVehicleIds);
+        }
+
         IReadOnlyList<ProductDetails> updated = await productService.GetByIdsAsync(
             [.. result.Updated.Select(product => product.Id)],
             publishedOnly: false,
@@ -220,6 +231,12 @@ public sealed class ProductsController(IProductService productService) : Control
     private ActionResult MeetingPointsProblem(IReadOnlyList<Guid> missingMeetingPointIds)
     {
         ModelState.AddModelError(MeetingPointIdsKey, $"Meeting points not found: {string.Join(", ", missingMeetingPointIds)}");
+        return ValidationProblem(ModelState);
+    }
+
+    private ActionResult VehiclesProblem(IReadOnlyList<Guid> missingVehicleIds)
+    {
+        ModelState.AddModelError(VehicleIdsKey, $"Vehicles not found: {string.Join(", ", missingVehicleIds)}");
         return ValidationProblem(ModelState);
     }
 

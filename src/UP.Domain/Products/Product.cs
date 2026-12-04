@@ -35,6 +35,8 @@ public abstract class Product(ProductType type) : ISortable
 
     public List<ProductMeetingPoint> MeetingPoints { get; set; } = [];
 
+    public List<ProductVehicle> Vehicles { get; set; } = [];
+
     public List<ProductPlanStep> PlanSteps { get; set; } = [];
 
     public virtual IEnumerable<Dictionary<string, string>> RequiredTexts() => [Name, SeoDescription, From, To];

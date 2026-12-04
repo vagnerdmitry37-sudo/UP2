@@ -19,9 +19,10 @@ public sealed record UpdateProductRequest(
     [Required, LocalizedText(200)] Dictionary<string, string> From,
     [Required, LocalizedText(200)] Dictionary<string, string> To,
     [Required, MinLength(1)] IReadOnlyList<ProductPriceRequest> Prices,
-    [Required] IReadOnlyList<Guid> MeetingPointIds)
+    [Required] IReadOnlyList<Guid> MeetingPointIds,
+    [Required] IReadOnlyList<Guid> VehicleIds)
     : IValidatableObject
 {
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext) =>
-        ProductTypeFieldsValidation.Validate(Type, MeetingPointIds);
+        ProductTypeFieldsValidation.Validate(Type, MeetingPointIds, VehicleIds);
 }

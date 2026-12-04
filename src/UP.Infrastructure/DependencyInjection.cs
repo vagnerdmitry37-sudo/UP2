@@ -22,6 +22,7 @@ using UP.Application.Orders;
 using UP.Application.ProductPlanSteps;
 using UP.Application.Products;
 using UP.Application.Settings;
+using UP.Application.Vehicles;
 using UP.Infrastructure.Auth;
 using UP.Infrastructure.Currencies;
 using UP.Infrastructure.Customers;
@@ -36,6 +37,7 @@ using UP.Infrastructure.Persistence;
 using UP.Infrastructure.ProductPlanSteps;
 using UP.Infrastructure.Products;
 using UP.Infrastructure.Settings;
+using UP.Infrastructure.Vehicles;
 
 namespace UP.Infrastructure;
 
@@ -102,6 +104,7 @@ public static class DependencyInjection
         services.AddScoped<IProductPlanStepService, ProductPlanStepService>();
         services.AddScoped<IHistoryRecordService, HistoryRecordService>();
         services.AddScoped<IMeetingPointService, MeetingPointService>();
+        services.AddScoped<IVehicleService, VehicleService>();
         services.AddScoped<HistoryInterceptor>();
 
         return services;

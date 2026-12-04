@@ -5,11 +5,13 @@ using Microsoft.EntityFrameworkCore;
 using UP.Application.Images;
 using UP.Application.MeetingPoints;
 using UP.Application.Products;
+using UP.Application.Vehicles;
 using UP.Domain.Currencies;
 using UP.Domain.Images;
 using UP.Domain.Languages;
 using UP.Domain.MeetingPoints;
 using UP.Domain.Products;
+using UP.Domain.Vehicles;
 using UP.Infrastructure.Ordering;
 using UP.Infrastructure.Persistence;
 using UP.Infrastructure.Translations;
@@ -34,21 +36,28 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
 
         if (pricesError is not null)
         {
-            return new CreateProductsResult([], pricesError, null, []);
+            return new CreateProductsResult([], pricesError, null, [], []);
         }
 
         ProductTranslationsError? translationsError = await CheckTranslationsAsync(products, cancellationToken);
 
         if (translationsError is not null)
         {
-            return new CreateProductsResult([], null, translationsError, []);
+            return new CreateProductsResult([], null, translationsError, [], []);
         }
 
         List<Guid> missingMeetingPointIds = await FindMissingMeetingPointIdsAsync(products, cancellationToken);
 
         if (missingMeetingPointIds.Count > 0)
         {
-            return new CreateProductsResult([], null, null, missingMeetingPointIds);
+            return new CreateProductsResult([], null, null, missingMeetingPointIds, []);
+        }
+
+        List<Guid> missingVehicleIds = await FindMissingVehicleIdsAsync(products, cancellationToken);
+
+        if (missingVehicleIds.Count > 0)
+        {
+            return new CreateProductsResult([], null, null, [], missingVehicleIds);
         }
 
         int sortOrder = await SortOrdering.NextSortOrderAsync(dbContext.Products, cancellationToken);
@@ -66,12 +75,17 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             {
                 link.ProductId = product.Id;
             }
+
+            foreach (ProductVehicle link in product.Vehicles)
+            {
+                link.ProductId = product.Id;
+            }
         }
 
         dbContext.Products.AddRange(products);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new CreateProductsResult(products, null, null, []);
+        return new CreateProductsResult(products, null, null, [], []);
     }
 
     public async Task<ProductsPage> GetAllAsync(ProductsQuery query, CancellationToken cancellationToken)
@@ -124,6 +138,8 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             .ThenInclude(price => price.Currency)
             .Include(product => product.MeetingPoints)
             .ThenInclude(link => link.MeetingPoint)
+            .Include(product => product.Vehicles)
+            .ThenInclude(link => link.Vehicle)
             .Include(product => product.PlanSteps)
             .Where(product => ids.Contains(product.Id))
             .Where(product => !publishedOnly || product.Status == ProductStatus.Published)
@@ -142,6 +158,12 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             ? await imageService.GetAllAsync(ImageEntityType.MeetingPoint, meetingPointIds, cancellationToken)
             : [];
 
+        List<Guid> vehicleIds =
+            [.. products.SelectMany(product => product.Vehicles).Select(link => link.VehicleId).Distinct()];
+        IReadOnlyList<PublicImage> vehicleImages = vehicleIds.Count > 0
+            ? await imageService.GetAllAsync(ImageEntityType.Vehicle, vehicleIds, cancellationToken)
+            : [];
+
         return
         [
             .. ids
@@ -150,7 +172,8 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
                 .Select(product => new ProductDetails(
                     product,
                     [.. images.Where(image => image.EntityId == product.Id)],
-                    ToMeetingPointDetails(product, meetingPointImages))),
+                    ToMeetingPointDetails(product, meetingPointImages),
+                    ToVehicleDetails(product, vehicleImages))),
         ];
     }
 
@@ -163,13 +186,14 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             .Include(product => product.Prices)
             .ThenInclude(price => price.Currency)
             .Include(product => product.MeetingPoints)
+            .Include(product => product.Vehicles)
             .Where(product => ids.Contains(product.Id))
             .ToListAsync(cancellationToken);
         List<Guid> missingIds = [.. ids.Except(existingProducts.Select(product => product.Id))];
 
         if (missingIds.Count > 0)
         {
-            return new UpdateProductsResult([], missingIds, [], null, null, []);
+            return new UpdateProductsResult([], missingIds, [], null, null, [], []);
         }
 
         List<Guid> typeChangedIds =
@@ -181,7 +205,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
 
         if (typeChangedIds.Count > 0)
         {
-            return new UpdateProductsResult([], [], typeChangedIds, null, null, []);
+            return new UpdateProductsResult([], [], typeChangedIds, null, null, [], []);
         }
 
         (Dictionary<Guid, Currency> currencies, ProductPricesError? pricesError) =
@@ -189,21 +213,28 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
 
         if (pricesError is not null)
         {
-            return new UpdateProductsResult([], [], [], pricesError, null, []);
+            return new UpdateProductsResult([], [], [], pricesError, null, [], []);
         }
 
         ProductTranslationsError? translationsError = await CheckTranslationsAsync(products, cancellationToken);
 
         if (translationsError is not null)
         {
-            return new UpdateProductsResult([], [], [], null, translationsError, []);
+            return new UpdateProductsResult([], [], [], null, translationsError, [], []);
         }
 
         List<Guid> missingMeetingPointIds = await FindMissingMeetingPointIdsAsync(products, cancellationToken);
 
         if (missingMeetingPointIds.Count > 0)
         {
-            return new UpdateProductsResult([], [], [], null, null, missingMeetingPointIds);
+            return new UpdateProductsResult([], [], [], null, null, missingMeetingPointIds, []);
+        }
+
+        List<Guid> missingVehicleIds = await FindMissingVehicleIdsAsync(products, cancellationToken);
+
+        if (missingVehicleIds.Count > 0)
+        {
+            return new UpdateProductsResult([], [], [], null, null, [], missingVehicleIds);
         }
 
         foreach (Product existingProduct in existingProducts)
@@ -213,6 +244,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             dbContext.Entry(existingProduct).CurrentValues.SetValues(product);
             ReplacePrices(existingProduct, product.Prices, currencies);
             ReplaceMeetingPoints(existingProduct, product.MeetingPoints);
+            ReplaceVehicles(existingProduct, product.Vehicles);
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
@@ -223,6 +255,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             [],
             null,
             null,
+            [],
             []);
     }
 
@@ -378,6 +411,56 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             {
                 ProductId = existingProduct.Id,
                 MeetingPointId = link.MeetingPointId,
+                SortOrder = link.SortOrder,
+            });
+        }
+    }
+
+    private async Task<List<Guid>> FindMissingVehicleIdsAsync(
+        IReadOnlyList<Product> products,
+        CancellationToken cancellationToken)
+    {
+        List<Guid> vehicleIds =
+            [.. products.SelectMany(product => product.Vehicles).Select(link => link.VehicleId).Distinct()];
+        List<Guid> existingIds = await dbContext.Vehicles
+            .Where(vehicle => vehicleIds.Contains(vehicle.Id))
+            .Select(vehicle => vehicle.Id)
+            .ToListAsync(cancellationToken);
+
+        return [.. vehicleIds.Except(existingIds)];
+    }
+
+    private static List<VehicleDetails> ToVehicleDetails(
+        Product product,
+        IReadOnlyList<PublicImage> vehicleImages) =>
+    [
+        .. product.Vehicles
+            .OrderBy(link => link.SortOrder)
+            .Select(link => link.Vehicle)
+            .OfType<Vehicle>()
+            .Select(vehicle => new VehicleDetails(
+                vehicle,
+                [.. vehicleImages.Where(image => image.EntityId == vehicle.Id)])),
+    ];
+
+    private static void ReplaceVehicles(Product existingProduct, List<ProductVehicle> links)
+    {
+        existingProduct.Vehicles.RemoveAll(existing =>
+            !links.Exists(link => link.VehicleId == existing.VehicleId));
+
+        foreach (ProductVehicle link in links)
+        {
+            ProductVehicle? existing = existingProduct.Vehicles.Find(each => each.VehicleId == link.VehicleId);
+            if (existing is not null)
+            {
+                existing.SortOrder = link.SortOrder;
+                continue;
+            }
+
+            existingProduct.Vehicles.Add(new ProductVehicle
+            {
+                ProductId = existingProduct.Id,
+                VehicleId = link.VehicleId,
                 SortOrder = link.SortOrder,
             });
         }

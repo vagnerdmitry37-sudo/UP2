@@ -31,6 +31,7 @@ internal static class ProductsApi
             ["amount"] = 25.50m,
         }),
         ["meetingPointIds"] = new JsonArray(),
+        ["vehicleIds"] = new JsonArray(),
     };
 
     public static Task<HttpResponseMessage> CreateProductsAsync(

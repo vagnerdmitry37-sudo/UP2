@@ -71,6 +71,11 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasForeignKey(link => link.ProductId)
             .OnDelete(DeleteBehavior.Cascade);
 
+        builder.HasMany(product => product.Vehicles)
+            .WithOne()
+            .HasForeignKey(link => link.ProductId)
+            .OnDelete(DeleteBehavior.Cascade);
+
         builder.HasMany(product => product.PlanSteps)
             .WithOne()
             .HasForeignKey(step => step.ProductId)

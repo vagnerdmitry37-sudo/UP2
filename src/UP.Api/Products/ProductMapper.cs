@@ -2,8 +2,10 @@ using Riok.Mapperly.Abstractions;
 
 using UP.Api.MeetingPoints;
 using UP.Api.ProductPlanSteps;
+using UP.Api.Vehicles;
 using UP.Application.MeetingPoints;
 using UP.Application.Products;
+using UP.Application.Vehicles;
 using UP.Domain.Products;
 using UP.Domain.Translations;
 
@@ -27,6 +29,7 @@ internal static partial class ProductMapper
         product.To = request.To;
         product.Prices = [.. request.Prices.Select(price => price.ToPrice())];
         product.MeetingPoints = ToMeetingPointLinks(request.MeetingPointIds);
+        product.Vehicles = ToVehicleLinks(request.VehicleIds);
         return product;
     }
 
@@ -46,6 +49,7 @@ internal static partial class ProductMapper
         product.To = request.To;
         product.Prices = [.. request.Prices.Select(price => price.ToPrice())];
         product.MeetingPoints = ToMeetingPointLinks(request.MeetingPointIds);
+        product.Vehicles = ToVehicleLinks(request.VehicleIds);
         return product;
     }
 
@@ -54,6 +58,10 @@ internal static partial class ProductMapper
         nameof(ProductDetails.MeetingPoints),
         nameof(ProductDetailsResponse.MeetingPoints),
         Use = nameof(ToMeetingPointResponses))]
+    [MapProperty(
+        nameof(ProductDetails.Vehicles),
+        nameof(ProductDetailsResponse.Vehicles),
+        Use = nameof(ToVehicleResponses))]
     [MapProperty(
         new[] { nameof(ProductDetails.Product), nameof(Product.PlanSteps) },
         nameof(ProductDetailsResponse.PlanSteps),
@@ -100,6 +108,18 @@ internal static partial class ProductMapper
             SortOrder = index,
         }),
     ];
+
+    private static List<ProductVehicle> ToVehicleLinks(IReadOnlyList<Guid> vehicleIds) =>
+    [
+        .. vehicleIds.Select((vehicleId, index) => new ProductVehicle
+        {
+            VehicleId = vehicleId,
+            SortOrder = index,
+        }),
+    ];
+
+    private static IReadOnlyList<VehicleDetailsResponse> ToVehicleResponses(
+        IReadOnlyList<VehicleDetails> vehicles) => vehicles.ToResponses();
 
     private static IReadOnlyList<MeetingPointDetailsResponse> ToMeetingPointResponses(
         IReadOnlyList<MeetingPointDetails> meetingPoints) => meetingPoints.ToResponses();

@@ -11,6 +11,7 @@ using UP.Domain.MeetingPoints;
 using UP.Domain.Orders;
 using UP.Domain.Products;
 using UP.Domain.Settings;
+using UP.Domain.Vehicles;
 using UP.Infrastructure.Auth;
 using UP.Infrastructure.Identity;
 using UP.Infrastructure.Products;
@@ -40,6 +41,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<Image> Images => Set<Image>();
 
     public DbSet<MeetingPoint> MeetingPoints => Set<MeetingPoint>();
+
+    public DbSet<Vehicle> Vehicles => Set<Vehicle>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
