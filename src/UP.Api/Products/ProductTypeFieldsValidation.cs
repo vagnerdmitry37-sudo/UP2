@@ -8,22 +8,22 @@ internal static class ProductTypeFieldsValidation
 {
     public static IEnumerable<ValidationResult> Validate(
         ProductType type,
-        IReadOnlyList<DayOfWeek> availableDays,
+        IReadOnlyList<ProductDepartureRequest> departures,
         IReadOnlyList<Guid> meetingPointIds,
         IReadOnlyList<Guid> vehicleIds)
     {
-        if (availableDays.Any(day => !Enum.IsDefined(day)))
+        if (departures.Any(departure => !Enum.IsDefined(departure.Day)))
         {
             yield return new ValidationResult(
-                "Each available day must be a day of the week.",
-                ["AvailableDays"]);
+                "Each departure day must be a day of the week.",
+                ["Departures"]);
         }
 
-        if (availableDays.Distinct().Count() != availableDays.Count)
+        if (departures.DistinctBy(departure => departure.Day).Count() != departures.Count)
         {
             yield return new ValidationResult(
-                "Each available day can appear only once.",
-                ["AvailableDays"]);
+                "Each day can have only one departure.",
+                ["Departures"]);
         }
 
         if (meetingPointIds.Distinct().Count() != meetingPointIds.Count)

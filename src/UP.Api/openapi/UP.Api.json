@@ -7535,7 +7535,7 @@
           "type",
           "status",
           "durationMinutes",
-          "availableDays",
+          "departures",
           "name",
           "seoDescription",
           "shortDescription",
@@ -7563,10 +7563,10 @@
             ],
             "format": "int32"
           },
-          "availableDays": {
+          "departures": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DayOfWeek"
+              "$ref": "#/components/schemas/ProductDepartureRequest"
             }
           },
           "name": {
@@ -8308,13 +8308,51 @@
           }
         }
       },
+      "ProductDepartureRequest": {
+        "required": [
+          "day",
+          "startTime"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "$ref": "#/components/schemas/DayOfWeek"
+          },
+          "startTime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "time"
+          }
+        }
+      },
+      "ProductDepartureResponse": {
+        "required": [
+          "day",
+          "startTime"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "$ref": "#/components/schemas/DayOfWeek"
+          },
+          "startTime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "time"
+          }
+        }
+      },
       "ProductDetailsResponse": {
         "required": [
           "id",
           "type",
           "status",
           "durationMinutes",
-          "availableDays",
+          "departures",
           "name",
           "seoDescription",
           "shortDescription",
@@ -8348,10 +8386,10 @@
             ],
             "format": "int32"
           },
-          "availableDays": {
+          "departures": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DayOfWeek"
+              "$ref": "#/components/schemas/ProductDepartureResponse"
             }
           },
           "name": {
@@ -9028,7 +9066,7 @@
           "type",
           "status",
           "durationMinutes",
-          "availableDays",
+          "departures",
           "name",
           "seoDescription",
           "shortDescription",
@@ -9060,10 +9098,10 @@
             ],
             "format": "int32"
           },
-          "availableDays": {
+          "departures": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DayOfWeek"
+              "$ref": "#/components/schemas/ProductDepartureRequest"
             }
           },
           "name": {
