@@ -13,15 +13,15 @@ public sealed class MvpScheduleController(IMvpScheduleService mvpScheduleService
 {
     [HttpGet]
     [ProducesResponseType<MvpScheduleResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<ActionResult<MvpScheduleResponse>> Get(Guid productId, CancellationToken cancellationToken)
     {
         MvpSchedule? schedule = await mvpScheduleService.GetAsync(productId, cancellationToken);
 
         if (schedule is null)
         {
-            return Problem(statusCode: StatusCodes.Status404NotFound, detail: $"Product {productId} has no schedule.");
+            return NoContent();
         }
 
         return Ok(schedule.ToResponse());
