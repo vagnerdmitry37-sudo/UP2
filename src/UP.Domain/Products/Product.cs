@@ -1,4 +1,5 @@
 using UP.Domain.Currencies;
+using UP.Domain.MvpSchedules;
 using UP.Domain.Ordering;
 
 namespace UP.Domain.Products;
@@ -40,6 +41,8 @@ public abstract class Product(ProductType type) : ISortable
     public List<ProductVehicle> Vehicles { get; set; } = [];
 
     public List<ProductPlanStep> PlanSteps { get; set; } = [];
+
+    public MvpSchedule? MvpSchedule { get; set; }
 
     public virtual IEnumerable<Dictionary<string, string>> RequiredTexts() => [Name, SeoDescription, From, To];
 

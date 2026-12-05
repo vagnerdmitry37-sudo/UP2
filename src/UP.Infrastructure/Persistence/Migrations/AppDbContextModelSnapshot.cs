@@ -378,6 +378,40 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.ToTable("MeetingPoints", (string)null);
                 });
 
+            modelBuilder.Entity("UP.Domain.MvpSchedules.MvpSchedule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Availability")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateOnly?>("AvailableFrom")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("AvailableTo")
+                        .HasColumnType("date");
+
+                    b.PrimitiveCollection<List<TimeOnly>>("DailyStartTimes")
+                        .IsRequired()
+                        .HasColumnType("time without time zone[]");
+
+                    b.Property<int?>("DurationMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId")
+                        .IsUnique();
+
+                    b.ToTable("MvpSchedules", (string)null);
+                });
+
             modelBuilder.Entity("UP.Domain.Orders.Order", b =>
                 {
                     b.Property<Guid>("Id")
@@ -885,6 +919,91 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("UP.Domain.MvpSchedules.MvpSchedule", b =>
+                {
+                    b.HasOne("UP.Domain.Products.Product", null)
+                        .WithOne("MvpSchedule")
+                        .HasForeignKey("UP.Domain.MvpSchedules.MvpSchedule", "ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("UP.Domain.MvpSchedules.MvpScheduleDateDeparture", "DateDepartures", b1 =>
+                        {
+                            b1.Property<Guid>("MvpScheduleId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<DateOnly>("Date");
+
+                            b1.Property<TimeOnly?>("StartTime");
+
+                            b1.HasKey("MvpScheduleId", "__synthesizedOrdinal");
+
+                            b1.ToTable("MvpSchedules");
+
+                            b1
+                                .ToJson("DateDepartures")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("MvpScheduleId");
+                        });
+
+                    b.OwnsMany("UP.Domain.MvpSchedules.MvpScheduleExclusion", "Exclusions", b1 =>
+                        {
+                            b1.Property<Guid>("MvpScheduleId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<DateOnly>("Date");
+
+                            b1.Property<TimeOnly?>("StartTime");
+
+                            b1.HasKey("MvpScheduleId", "__synthesizedOrdinal");
+
+                            b1.ToTable("MvpSchedules");
+
+                            b1
+                                .ToJson("Exclusions")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("MvpScheduleId");
+                        });
+
+                    b.OwnsMany("UP.Domain.MvpSchedules.MvpScheduleWeekdayDeparture", "WeekdayDepartures", b1 =>
+                        {
+                            b1.Property<Guid>("MvpScheduleId");
+
+                            b1.Property<int>("__synthesizedOrdinal")
+                                .ValueGeneratedOnAdd();
+
+                            b1.Property<string>("Day")
+                                .IsRequired();
+
+                            b1.Property<TimeOnly?>("StartTime");
+
+                            b1.HasKey("MvpScheduleId", "__synthesizedOrdinal");
+
+                            b1.ToTable("MvpSchedules");
+
+                            b1
+                                .ToJson("WeekdayDepartures")
+                                .HasColumnType("jsonb");
+
+                            b1.WithOwner()
+                                .HasForeignKey("MvpScheduleId");
+                        });
+
+                    b.Navigation("DateDepartures");
+
+                    b.Navigation("Exclusions");
+
+                    b.Navigation("WeekdayDepartures");
+                });
+
             modelBuilder.Entity("UP.Domain.Orders.Order", b =>
                 {
                     b.HasOne("UP.Domain.Customers.Customer", "Customer")
@@ -1030,6 +1149,8 @@ namespace UP.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("UP.Domain.Products.Product", b =>
                 {
                     b.Navigation("MeetingPoints");
+
+                    b.Navigation("MvpSchedule");
 
                     b.Navigation("PlanSteps");
 
