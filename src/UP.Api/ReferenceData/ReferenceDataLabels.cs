@@ -1,3 +1,4 @@
+using UP.Domain.MvpSchedules;
 using UP.Domain.Orders;
 using UP.Domain.Products;
 using UP.Domain.Settings;
@@ -58,5 +59,13 @@ internal static class ReferenceDataLabels
         DayOfWeek.Saturday => "Saturday",
         DayOfWeek.Sunday => "Sunday",
         _ => throw new ArgumentOutOfRangeException(nameof(day), day, null),
+    };
+
+    public static string Label(this MvpScheduleAvailability availability) => availability switch
+    {
+        MvpScheduleAvailability.EveryDay => "Every day",
+        MvpScheduleAvailability.Weekdays => "Selected weekdays",
+        MvpScheduleAvailability.Dates => "Specific dates",
+        _ => throw new ArgumentOutOfRangeException(nameof(availability), availability, null),
     };
 }
