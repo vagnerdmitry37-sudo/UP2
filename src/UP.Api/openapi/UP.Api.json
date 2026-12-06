@@ -7975,7 +7975,8 @@
       "DayOfWeekOption": {
         "required": [
           "value",
-          "label"
+          "label",
+          "index"
         ],
         "type": "object",
         "properties": {
@@ -7984,6 +7985,10 @@
           },
           "label": {
             "type": "string"
+          },
+          "index": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
