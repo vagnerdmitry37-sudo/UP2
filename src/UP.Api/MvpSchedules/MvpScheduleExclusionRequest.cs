@@ -1,3 +1,3 @@
 namespace UP.Api.MvpSchedules;
 
-public sealed record MvpScheduleExclusionRequest(DateOnly Date, TimeOnly? StartTime);
+public sealed record MvpScheduleExclusionRequest(DateOnly Date, TimeOnly? DepartureTime);

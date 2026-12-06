@@ -32,10 +32,10 @@ internal sealed class MvpScheduleService(AppDbContext dbContext) : IMvpScheduleS
         }
 
         existingSchedule.Availability = schedule.Availability;
-        existingSchedule.AvailableFrom = schedule.AvailableFrom;
-        existingSchedule.AvailableTo = schedule.AvailableTo;
+        existingSchedule.ActiveFrom = schedule.ActiveFrom;
+        existingSchedule.ActiveTo = schedule.ActiveTo;
         existingSchedule.DurationMinutes = schedule.DurationMinutes;
-        existingSchedule.DailyStartTimes = schedule.DailyStartTimes;
+        existingSchedule.DailyDepartureTimes = schedule.DailyDepartureTimes;
         existingSchedule.WeekdayDepartures = schedule.WeekdayDepartures;
         existingSchedule.DateDepartures = schedule.DateDepartures;
         existingSchedule.Exclusions = schedule.Exclusions;

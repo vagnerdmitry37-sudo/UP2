@@ -4,4 +4,4 @@ namespace UP.Api.MvpSchedules;
 
 public sealed record MvpScheduleWeekdayDepartureRequest(
     [EnumDataType(typeof(DayOfWeek))] DayOfWeek Day,
-    TimeOnly? StartTime);
+    TimeOnly? DepartureTime);

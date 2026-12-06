@@ -383,18 +383,18 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<DateOnly?>("ActiveFrom")
+                        .HasColumnType("date");
+
+                    b.Property<DateOnly?>("ActiveTo")
+                        .HasColumnType("date");
+
                     b.Property<string>("Availability")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
-                    b.Property<DateOnly?>("AvailableFrom")
-                        .HasColumnType("date");
-
-                    b.Property<DateOnly?>("AvailableTo")
-                        .HasColumnType("date");
-
-                    b.PrimitiveCollection<List<TimeOnly>>("DailyStartTimes")
+                    b.PrimitiveCollection<List<TimeOnly>>("DailyDepartureTimes")
                         .IsRequired()
                         .HasColumnType("time without time zone[]");
 
@@ -936,7 +936,7 @@ namespace UP.Infrastructure.Persistence.Migrations
 
                             b1.Property<DateOnly>("Date");
 
-                            b1.Property<TimeOnly?>("StartTime");
+                            b1.Property<TimeOnly?>("DepartureTime");
 
                             b1.HasKey("MvpScheduleId", "__synthesizedOrdinal");
 
@@ -959,7 +959,7 @@ namespace UP.Infrastructure.Persistence.Migrations
 
                             b1.Property<DateOnly>("Date");
 
-                            b1.Property<TimeOnly?>("StartTime");
+                            b1.Property<TimeOnly?>("DepartureTime");
 
                             b1.HasKey("MvpScheduleId", "__synthesizedOrdinal");
 
@@ -983,7 +983,7 @@ namespace UP.Infrastructure.Persistence.Migrations
                             b1.Property<string>("Day")
                                 .IsRequired();
 
-                            b1.Property<TimeOnly?>("StartTime");
+                            b1.Property<TimeOnly?>("DepartureTime");
 
                             b1.HasKey("MvpScheduleId", "__synthesizedOrdinal");
 

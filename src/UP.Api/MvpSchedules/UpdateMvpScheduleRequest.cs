@@ -6,10 +6,10 @@ namespace UP.Api.MvpSchedules;
 
 public sealed record UpdateMvpScheduleRequest(
     [EnumDataType(typeof(MvpScheduleAvailability))] MvpScheduleAvailability Availability,
-    DateOnly? AvailableFrom,
-    DateOnly? AvailableTo,
+    DateOnly? ActiveFrom,
+    DateOnly? ActiveTo,
     [Range(1, 10080)] int? DurationMinutes,
-    [Required, MaxLength(UpdateMvpScheduleRequest.MaxItems)] IReadOnlyList<TimeOnly> DailyStartTimes,
+    [Required, MaxLength(UpdateMvpScheduleRequest.MaxItems)] IReadOnlyList<TimeOnly> DailyDepartureTimes,
     [Required, MaxLength(UpdateMvpScheduleRequest.MaxItems)] IReadOnlyList<MvpScheduleWeekdayDepartureRequest> WeekdayDepartures,
     [Required, MaxLength(UpdateMvpScheduleRequest.MaxItems)] IReadOnlyList<MvpScheduleDateDepartureRequest> DateDepartures,
     [Required, MaxLength(UpdateMvpScheduleRequest.MaxItems)] IReadOnlyList<MvpScheduleExclusionRequest> Exclusions)
@@ -19,16 +19,16 @@ public sealed record UpdateMvpScheduleRequest(
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
-        if (AvailableFrom > AvailableTo)
+        if (ActiveFrom > ActiveTo)
         {
-            yield return new ValidationResult("The season must end on or after its start.", [nameof(AvailableTo)]);
+            yield return new ValidationResult("The active period must end on or after its start.", [nameof(ActiveTo)]);
         }
 
-        if (Availability != MvpScheduleAvailability.EveryDay && DailyStartTimes.Count > 0)
+        if (Availability != MvpScheduleAvailability.EveryDay && DailyDepartureTimes.Count > 0)
         {
             yield return new ValidationResult(
-                "Daily start times are used only when the product runs every day.",
-                [nameof(DailyStartTimes)]);
+                "Daily departure times are used only when the product runs every day.",
+                [nameof(DailyDepartureTimes)]);
         }
 
         if (Availability != MvpScheduleAvailability.Weekdays && WeekdayDepartures.Count > 0)
@@ -45,11 +45,11 @@ public sealed record UpdateMvpScheduleRequest(
                 [nameof(DateDepartures)]);
         }
 
-        if (Availability == MvpScheduleAvailability.Dates && (AvailableFrom is not null || AvailableTo is not null))
+        if (Availability == MvpScheduleAvailability.Dates && (ActiveFrom is not null || ActiveTo is not null))
         {
             yield return new ValidationResult(
-                "A season is not used when the product runs on specific dates.",
-                [nameof(AvailableFrom), nameof(AvailableTo)]);
+                "An active period is not used when the product runs on specific dates.",
+                [nameof(ActiveFrom), nameof(ActiveTo)]);
         }
 
         if (Availability == MvpScheduleAvailability.Weekdays && WeekdayDepartures.Count == 0)
@@ -62,9 +62,9 @@ public sealed record UpdateMvpScheduleRequest(
             yield return new ValidationResult("Add at least one date departure.", [nameof(DateDepartures)]);
         }
 
-        if (DailyStartTimes.Distinct().Count() != DailyStartTimes.Count)
+        if (DailyDepartureTimes.Distinct().Count() != DailyDepartureTimes.Count)
         {
-            yield return new ValidationResult("Each daily start time can appear only once.", [nameof(DailyStartTimes)]);
+            yield return new ValidationResult("Each daily departure time can appear only once.", [nameof(DailyDepartureTimes)]);
         }
 
         if (WeekdayDepartures.Distinct().Count() != WeekdayDepartures.Count)

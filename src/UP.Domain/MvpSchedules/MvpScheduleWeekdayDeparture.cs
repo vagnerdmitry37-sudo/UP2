@@ -4,5 +4,5 @@ public sealed class MvpScheduleWeekdayDeparture
 {
     public DayOfWeek Day { get; set; }
 
-    public TimeOnly? StartTime { get; set; }
+    public TimeOnly? DepartureTime { get; set; }
 }

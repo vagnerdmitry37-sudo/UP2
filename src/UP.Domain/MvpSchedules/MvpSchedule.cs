@@ -8,13 +8,13 @@ public sealed class MvpSchedule
 
     public MvpScheduleAvailability Availability { get; set; }
 
-    public DateOnly? AvailableFrom { get; set; }
+    public DateOnly? ActiveFrom { get; set; }
 
-    public DateOnly? AvailableTo { get; set; }
+    public DateOnly? ActiveTo { get; set; }
 
     public int? DurationMinutes { get; set; }
 
-    public List<TimeOnly> DailyStartTimes { get; set; } = [];
+    public List<TimeOnly> DailyDepartureTimes { get; set; } = [];
 
     public List<MvpScheduleWeekdayDeparture> WeekdayDepartures { get; set; } = [];
 

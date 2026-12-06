@@ -4,10 +4,10 @@ namespace UP.Api.MvpSchedules;
 
 public sealed record MvpScheduleResponse(
     MvpScheduleAvailability Availability,
-    DateOnly? AvailableFrom,
-    DateOnly? AvailableTo,
+    DateOnly? ActiveFrom,
+    DateOnly? ActiveTo,
     int? DurationMinutes,
-    IReadOnlyList<TimeOnly> DailyStartTimes,
+    IReadOnlyList<TimeOnly> DailyDepartureTimes,
     IReadOnlyList<MvpScheduleWeekdayDepartureResponse> WeekdayDepartures,
     IReadOnlyList<MvpScheduleDateDepartureResponse> DateDepartures,
     IReadOnlyList<MvpScheduleExclusionResponse> Exclusions);
