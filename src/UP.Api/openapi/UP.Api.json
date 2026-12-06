@@ -8333,12 +8333,17 @@
       },
       "MvpScheduleExclusionRequest": {
         "required": [
-          "date",
+          "from",
+          "to",
           "departureTime"
         ],
         "type": "object",
         "properties": {
-          "date": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
             "type": "string",
             "format": "date"
           },
@@ -8353,12 +8358,17 @@
       },
       "MvpScheduleExclusionResponse": {
         "required": [
-          "date",
+          "from",
+          "to",
           "departureTime"
         ],
         "type": "object",
         "properties": {
-          "date": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
             "type": "string",
             "format": "date"
           },

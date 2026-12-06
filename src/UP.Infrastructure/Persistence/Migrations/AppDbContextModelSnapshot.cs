@@ -957,9 +957,11 @@ namespace UP.Infrastructure.Persistence.Migrations
                             b1.Property<int>("__synthesizedOrdinal")
                                 .ValueGeneratedOnAdd();
 
-                            b1.Property<DateOnly>("Date");
-
                             b1.Property<TimeOnly?>("DepartureTime");
+
+                            b1.Property<DateOnly>("From");
+
+                            b1.Property<DateOnly>("To");
 
                             b1.HasKey("MvpScheduleId", "__synthesizedOrdinal");
 

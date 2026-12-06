@@ -77,6 +77,11 @@ public sealed record UpdateMvpScheduleRequest(
             yield return new ValidationResult("Each date departure can appear only once.", [nameof(DateDepartures)]);
         }
 
+        if (Exclusions.Any(exclusion => exclusion.From > exclusion.To))
+        {
+            yield return new ValidationResult("Each exclusion must end on or after its start.", [nameof(Exclusions)]);
+        }
+
         if (Exclusions.Distinct().Count() != Exclusions.Count)
         {
             yield return new ValidationResult("Each exclusion can appear only once.", [nameof(Exclusions)]);
