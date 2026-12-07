@@ -950,14 +950,15 @@ namespace UP.Infrastructure.Persistence.Migrations
                                 .HasForeignKey("MvpScheduleId");
                         });
 
-                    b.OwnsMany("UP.Domain.MvpSchedules.MvpScheduleExclusion", "Exclusions", b1 =>
+                    b.OwnsMany("UP.Domain.MvpSchedules.MvpScheduleOverride", "Overrides", b1 =>
                         {
                             b1.Property<Guid>("MvpScheduleId");
 
                             b1.Property<int>("__synthesizedOrdinal")
                                 .ValueGeneratedOnAdd();
 
-                            b1.Property<TimeOnly?>("DepartureTime");
+                            b1.PrimitiveCollection<string>("DepartureTimes")
+                                .IsRequired();
 
                             b1.Property<DateOnly>("From");
 
@@ -968,7 +969,7 @@ namespace UP.Infrastructure.Persistence.Migrations
                             b1.ToTable("MvpSchedules");
 
                             b1
-                                .ToJson("Exclusions")
+                                .ToJson("Overrides")
                                 .HasColumnType("jsonb");
 
                             b1.WithOwner()
@@ -1001,7 +1002,7 @@ namespace UP.Infrastructure.Persistence.Migrations
 
                     b.Navigation("DateDepartures");
 
-                    b.Navigation("Exclusions");
+                    b.Navigation("Overrides");
 
                     b.Navigation("WeekdayDepartures");
                 });

@@ -8336,11 +8336,11 @@
           }
         }
       },
-      "MvpScheduleExclusionRequest": {
+      "MvpScheduleOverrideRequest": {
         "required": [
           "from",
           "to",
-          "departureTime"
+          "departureTimes"
         ],
         "type": "object",
         "properties": {
@@ -8352,20 +8352,20 @@
             "type": "string",
             "format": "date"
           },
-          "departureTime": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "time"
+          "departureTimes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "time"
+            }
           }
         }
       },
-      "MvpScheduleExclusionResponse": {
+      "MvpScheduleOverrideResponse": {
         "required": [
           "from",
           "to",
-          "departureTime"
+          "departureTimes"
         ],
         "type": "object",
         "properties": {
@@ -8377,12 +8377,12 @@
             "type": "string",
             "format": "date"
           },
-          "departureTime": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "time"
+          "departureTimes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "time"
+            }
           }
         }
       },
@@ -8395,7 +8395,7 @@
           "dailyDepartureTimes",
           "weekdayDepartures",
           "dateDepartures",
-          "exclusions"
+          "overrides"
         ],
         "type": "object",
         "properties": {
@@ -8442,10 +8442,10 @@
               "$ref": "#/components/schemas/MvpScheduleDateDepartureResponse"
             }
           },
-          "exclusions": {
+          "overrides": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MvpScheduleExclusionResponse"
+              "$ref": "#/components/schemas/MvpScheduleOverrideResponse"
             }
           }
         }
@@ -9378,7 +9378,7 @@
           "dailyDepartureTimes",
           "weekdayDepartures",
           "dateDepartures",
-          "exclusions"
+          "overrides"
         ],
         "type": "object",
         "properties": {
@@ -9425,10 +9425,10 @@
               "$ref": "#/components/schemas/MvpScheduleDateDepartureRequest"
             }
           },
-          "exclusions": {
+          "overrides": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MvpScheduleExclusionRequest"
+              "$ref": "#/components/schemas/MvpScheduleOverrideRequest"
             }
           }
         }

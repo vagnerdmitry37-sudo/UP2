@@ -38,7 +38,7 @@ internal sealed class MvpScheduleService(AppDbContext dbContext) : IMvpScheduleS
         existingSchedule.DailyDepartureTimes = schedule.DailyDepartureTimes;
         existingSchedule.WeekdayDepartures = schedule.WeekdayDepartures;
         existingSchedule.DateDepartures = schedule.DateDepartures;
-        existingSchedule.Exclusions = schedule.Exclusions;
+        existingSchedule.Overrides = schedule.Overrides;
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return existingSchedule;

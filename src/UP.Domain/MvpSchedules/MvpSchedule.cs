@@ -20,5 +20,5 @@ public sealed class MvpSchedule
 
     public List<MvpScheduleDateDeparture> DateDepartures { get; set; } = [];
 
-    public List<MvpScheduleExclusion> Exclusions { get; set; } = [];
+    public List<MvpScheduleOverride> Overrides { get; set; } = [];
 }

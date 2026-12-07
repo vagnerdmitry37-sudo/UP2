@@ -10,4 +10,4 @@ public sealed record MvpScheduleResponse(
     IReadOnlyList<TimeOnly> DailyDepartureTimes,
     IReadOnlyList<MvpScheduleWeekdayDepartureResponse> WeekdayDepartures,
     IReadOnlyList<MvpScheduleDateDepartureResponse> DateDepartures,
-    IReadOnlyList<MvpScheduleExclusionResponse> Exclusions);
+    IReadOnlyList<MvpScheduleOverrideResponse> Overrides);

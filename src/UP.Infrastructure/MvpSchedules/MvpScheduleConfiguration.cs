@@ -28,7 +28,7 @@ internal sealed class MvpScheduleConfiguration : IEntityTypeConfiguration<MvpSch
             departure.Property(item => item.Day).HasConversion<string>();
         });
         builder.OwnsMany(schedule => schedule.DateDepartures, departure => departure.ToJson());
-        builder.OwnsMany(schedule => schedule.Exclusions, exclusion => exclusion.ToJson());
+        builder.OwnsMany(schedule => schedule.Overrides, scheduleOverride => scheduleOverride.ToJson());
 
         builder.HasOne<Product>()
             .WithOne(product => product.MvpSchedule)

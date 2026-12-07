@@ -12,7 +12,7 @@ public sealed record UpdateMvpScheduleRequest(
     [Required, MaxLength(UpdateMvpScheduleRequest.MaxItems)] IReadOnlyList<TimeOnly> DailyDepartureTimes,
     [Required, MaxLength(UpdateMvpScheduleRequest.MaxItems)] IReadOnlyList<MvpScheduleWeekdayDepartureRequest> WeekdayDepartures,
     [Required, MaxLength(UpdateMvpScheduleRequest.MaxItems)] IReadOnlyList<MvpScheduleDateDepartureRequest> DateDepartures,
-    [Required, MaxLength(UpdateMvpScheduleRequest.MaxItems)] IReadOnlyList<MvpScheduleExclusionRequest> Exclusions)
+    [Required, MaxLength(UpdateMvpScheduleRequest.MaxItems)] IReadOnlyList<MvpScheduleOverrideRequest> Overrides)
     : IValidatableObject
 {
     public const int MaxItems = 500;
@@ -77,14 +77,25 @@ public sealed record UpdateMvpScheduleRequest(
             yield return new ValidationResult("Each date departure can appear only once.", [nameof(DateDepartures)]);
         }
 
-        if (Exclusions.Any(exclusion => exclusion.From > exclusion.To))
+        if (Overrides.Any(scheduleOverride => scheduleOverride.From > scheduleOverride.To))
         {
-            yield return new ValidationResult("Each exclusion must end on or after its start.", [nameof(Exclusions)]);
+            yield return new ValidationResult("Each override must end on or after its start.", [nameof(Overrides)]);
         }
 
-        if (Exclusions.Distinct().Count() != Exclusions.Count)
+        if (Overrides.Any(scheduleOverride => scheduleOverride.DepartureTimes.Distinct().Count() != scheduleOverride.DepartureTimes.Count))
         {
-            yield return new ValidationResult("Each exclusion can appear only once.", [nameof(Exclusions)]);
+            yield return new ValidationResult("Each departure time can appear only once in an override.", [nameof(Overrides)]);
         }
+
+        if (HaveOverlappingOverrides())
+        {
+            yield return new ValidationResult("Overrides must not cover the same date.", [nameof(Overrides)]);
+        }
+    }
+
+    private bool HaveOverlappingOverrides()
+    {
+        List<MvpScheduleOverrideRequest> byStart = [.. Overrides.OrderBy(scheduleOverride => scheduleOverride.From)];
+        return byStart.Zip(byStart.Skip(1)).Any(pair => pair.Second.From <= pair.First.To);
     }
 }
