@@ -16,9 +16,6 @@ internal static class ProductsApi
     {
         ["type"] = "GroupExcursion",
         ["status"] = "Published",
-        ["departures"] = new JsonArray(
-            new JsonObject { ["day"] = "Monday", ["startTime"] = "11:00" },
-            new JsonObject { ["day"] = "Saturday", ["startTime"] = "08:00" }),
         ["name"] = new JsonObject { [IntegrationTest.DefaultLanguageCode] = "Old Town Walk" },
         ["seoDescription"] = new JsonObject { [IntegrationTest.DefaultLanguageCode] = "Three hours through the historic centre" },
         ["shortDescription"] = new JsonObject(),

@@ -10,8 +10,6 @@ public sealed record ProductDetailsResponse(
     Guid Id,
     ProductType Type,
     ProductStatus Status,
-    int? DurationMinutes,
-    IReadOnlyList<ProductDepartureResponse> Departures,
     Dictionary<string, string> Name,
     Dictionary<string, string> SeoDescription,
     Dictionary<string, string> ShortDescription,

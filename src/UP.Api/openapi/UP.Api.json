@@ -7715,8 +7715,6 @@
         "required": [
           "type",
           "status",
-          "durationMinutes",
-          "departures",
           "name",
           "seoDescription",
           "shortDescription",
@@ -7736,19 +7734,6 @@
           },
           "status": {
             "$ref": "#/components/schemas/ProductStatus"
-          },
-          "durationMinutes": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "departures": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProductDepartureRequest"
-            }
           },
           "name": {
             "type": "object",
@@ -8708,51 +8693,11 @@
           }
         }
       },
-      "ProductDepartureRequest": {
-        "required": [
-          "day",
-          "startTime"
-        ],
-        "type": "object",
-        "properties": {
-          "day": {
-            "$ref": "#/components/schemas/DayOfWeek"
-          },
-          "startTime": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "time"
-          }
-        }
-      },
-      "ProductDepartureResponse": {
-        "required": [
-          "day",
-          "startTime"
-        ],
-        "type": "object",
-        "properties": {
-          "day": {
-            "$ref": "#/components/schemas/DayOfWeek"
-          },
-          "startTime": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "time"
-          }
-        }
-      },
       "ProductDetailsResponse": {
         "required": [
           "id",
           "type",
           "status",
-          "durationMinutes",
-          "departures",
           "name",
           "seoDescription",
           "shortDescription",
@@ -8778,19 +8723,6 @@
           },
           "status": {
             "$ref": "#/components/schemas/ProductStatus"
-          },
-          "durationMinutes": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "departures": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProductDepartureResponse"
-            }
           },
           "name": {
             "type": "object",
@@ -9536,8 +9468,6 @@
           "id",
           "type",
           "status",
-          "durationMinutes",
-          "departures",
           "name",
           "seoDescription",
           "shortDescription",
@@ -9561,19 +9491,6 @@
           },
           "status": {
             "$ref": "#/components/schemas/ProductStatus"
-          },
-          "durationMinutes": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "departures": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProductDepartureRequest"
-            }
           },
           "name": {
             "type": "object",

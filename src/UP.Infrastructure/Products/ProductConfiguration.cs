@@ -37,12 +37,6 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasDefaultValueSql(ExistingProductsStatusSql)
             .IsRequired();
 
-        builder.OwnsMany(product => product.Departures, departure =>
-        {
-            departure.ToJson();
-            departure.Property(item => item.Day).HasConversion<string>();
-        });
-
         builder.Property(product => product.Name).HasColumnType(TextColumnType).IsRequired();
         builder.Property(product => product.SeoDescription).HasColumnType(TextColumnType).IsRequired();
         builder.Property(product => product.ShortDescription).HasColumnType(TextColumnType).IsRequired();

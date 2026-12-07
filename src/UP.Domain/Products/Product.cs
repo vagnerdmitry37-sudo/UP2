@@ -14,10 +14,6 @@ public abstract class Product(ProductType type) : ISortable
 
     public ProductStatus Status { get; set; }
 
-    public int? DurationMinutes { get; set; }
-
-    public List<ProductDeparture> Departures { get; set; } = [];
-
     public Dictionary<string, string> Name { get; set; } = [];
 
     public Dictionary<string, string> SeoDescription { get; set; } = [];

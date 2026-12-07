@@ -18,8 +18,6 @@ internal static partial class ProductMapper
     {
         Product product = NewProduct(request.Type);
         product.Status = request.Status;
-        product.DurationMinutes = request.DurationMinutes;
-        product.Departures = ToDepartures(request.Departures);
         product.Name = request.Name;
         product.SeoDescription = request.SeoDescription;
         product.ShortDescription = request.ShortDescription;
@@ -39,8 +37,6 @@ internal static partial class ProductMapper
         Product product = NewProduct(request.Type);
         product.Id = request.Id;
         product.Status = request.Status;
-        product.DurationMinutes = request.DurationMinutes;
-        product.Departures = ToDepartures(request.Departures);
         product.Name = request.Name;
         product.SeoDescription = request.SeoDescription;
         product.ShortDescription = request.ShortDescription;
@@ -102,13 +98,6 @@ internal static partial class ProductMapper
         ProductType.IndividualTransfer => new IndividualTransfer(),
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
     };
-
-    private static List<ProductDeparture> ToDepartures(IReadOnlyList<ProductDepartureRequest> departures) =>
-    [
-        .. WeekDays.MondayFirst
-            .SelectMany(day => departures.Where(departure => departure.Day == day))
-            .Select(departure => new ProductDeparture { Day = departure.Day, StartTime = departure.StartTime }),
-    ];
 
     private static List<ProductMeetingPoint> ToMeetingPointLinks(IReadOnlyList<Guid> meetingPointIds) =>
     [
