@@ -789,6 +789,187 @@
         }
       }
     },
+    "/api/products/{productId}/schedule": {
+      "get": {
+        "tags": [
+          "Schedule"
+        ],
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleResponse"
+                }
+              }
+            }
+          },
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Schedule"
+        ],
+        "parameters": [
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateScheduleRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateScheduleRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateScheduleRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/reference-data": {
       "get": {
         "tags": [
@@ -3540,187 +3721,6 @@
         "responses": {
           "204": {
             "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/products/{productId}/mvp-schedule": {
-      "get": {
-        "tags": [
-          "MvpSchedule"
-        ],
-        "parameters": [
-          {
-            "name": "productId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/MvpScheduleResponse"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MvpScheduleResponse"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MvpScheduleResponse"
-                }
-              }
-            }
-          },
-          "204": {
-            "description": "No Content"
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetails"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "MvpSchedule"
-        ],
-        "parameters": [
-          {
-            "name": "productId",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateMvpScheduleRequest"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateMvpScheduleRequest"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateMvpScheduleRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "text/plain": {
-                "schema": {
-                  "$ref": "#/components/schemas/MvpScheduleResponse"
-                }
-              },
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MvpScheduleResponse"
-                }
-              },
-              "text/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MvpScheduleResponse"
-                }
-              }
-            }
           },
           "400": {
             "description": "Bad Request",
@@ -8259,220 +8259,6 @@
           }
         }
       },
-      "MvpScheduleAvailability": {
-        "enum": [
-          "EveryDay",
-          "Weekdays",
-          "Dates"
-        ]
-      },
-      "MvpScheduleAvailabilityOption": {
-        "required": [
-          "value",
-          "label"
-        ],
-        "type": "object",
-        "properties": {
-          "value": {
-            "$ref": "#/components/schemas/MvpScheduleAvailability"
-          },
-          "label": {
-            "type": "string"
-          }
-        }
-      },
-      "MvpScheduleDateDepartureRequest": {
-        "required": [
-          "date",
-          "departureTime"
-        ],
-        "type": "object",
-        "properties": {
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-          "departureTime": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "time"
-          }
-        }
-      },
-      "MvpScheduleDateDepartureResponse": {
-        "required": [
-          "date",
-          "departureTime"
-        ],
-        "type": "object",
-        "properties": {
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-          "departureTime": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "time"
-          }
-        }
-      },
-      "MvpScheduleOverrideRequest": {
-        "required": [
-          "from",
-          "to",
-          "departureTimes"
-        ],
-        "type": "object",
-        "properties": {
-          "from": {
-            "type": "string",
-            "format": "date"
-          },
-          "to": {
-            "type": "string",
-            "format": "date"
-          },
-          "departureTimes": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "time"
-            }
-          }
-        }
-      },
-      "MvpScheduleOverrideResponse": {
-        "required": [
-          "from",
-          "to",
-          "departureTimes"
-        ],
-        "type": "object",
-        "properties": {
-          "from": {
-            "type": "string",
-            "format": "date"
-          },
-          "to": {
-            "type": "string",
-            "format": "date"
-          },
-          "departureTimes": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "time"
-            }
-          }
-        }
-      },
-      "MvpScheduleResponse": {
-        "required": [
-          "availability",
-          "activeFrom",
-          "activeTo",
-          "durationMinutes",
-          "dailyDepartureTimes",
-          "weekdayDepartures",
-          "dateDepartures",
-          "overrides"
-        ],
-        "type": "object",
-        "properties": {
-          "availability": {
-            "$ref": "#/components/schemas/MvpScheduleAvailability"
-          },
-          "activeFrom": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "activeTo": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "durationMinutes": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "dailyDepartureTimes": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "time"
-            }
-          },
-          "weekdayDepartures": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MvpScheduleWeekdayDepartureResponse"
-            }
-          },
-          "dateDepartures": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MvpScheduleDateDepartureResponse"
-            }
-          },
-          "overrides": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MvpScheduleOverrideResponse"
-            }
-          }
-        }
-      },
-      "MvpScheduleWeekdayDepartureRequest": {
-        "required": [
-          "day",
-          "departureTime"
-        ],
-        "type": "object",
-        "properties": {
-          "day": {
-            "$ref": "#/components/schemas/DayOfWeek"
-          },
-          "departureTime": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "time"
-          }
-        }
-      },
-      "MvpScheduleWeekdayDepartureResponse": {
-        "required": [
-          "day",
-          "departureTime"
-        ],
-        "type": "object",
-        "properties": {
-          "day": {
-            "$ref": "#/components/schemas/DayOfWeek"
-          },
-          "departureTime": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "time"
-          }
-        }
-      },
       "OrderItemResponse": {
         "required": [
           "id",
@@ -9065,7 +8851,7 @@
           "orderStatuses",
           "themes",
           "daysOfWeek",
-          "mvpScheduleAvailabilities"
+          "scheduleAvailabilities"
         ],
         "type": "object",
         "properties": {
@@ -9105,10 +8891,10 @@
               "$ref": "#/components/schemas/DayOfWeekOption"
             }
           },
-          "mvpScheduleAvailabilities": {
+          "scheduleAvailabilities": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/MvpScheduleAvailabilityOption"
+              "$ref": "#/components/schemas/ScheduleAvailabilityOption"
             }
           }
         }
@@ -9125,6 +8911,220 @@
           },
           "password": {
             "type": "string"
+          }
+        }
+      },
+      "ScheduleAvailability": {
+        "enum": [
+          "EveryDay",
+          "Weekdays",
+          "Dates"
+        ]
+      },
+      "ScheduleAvailabilityOption": {
+        "required": [
+          "value",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/ScheduleAvailability"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
+      "ScheduleDateDepartureRequest": {
+        "required": [
+          "date",
+          "departureTime"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "departureTime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "time"
+          }
+        }
+      },
+      "ScheduleDateDepartureResponse": {
+        "required": [
+          "date",
+          "departureTime"
+        ],
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "departureTime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "time"
+          }
+        }
+      },
+      "ScheduleOverrideRequest": {
+        "required": [
+          "from",
+          "to",
+          "departureTimes"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "departureTimes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "time"
+            }
+          }
+        }
+      },
+      "ScheduleOverrideResponse": {
+        "required": [
+          "from",
+          "to",
+          "departureTimes"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "departureTimes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "time"
+            }
+          }
+        }
+      },
+      "ScheduleResponse": {
+        "required": [
+          "availability",
+          "activeFrom",
+          "activeTo",
+          "durationMinutes",
+          "dailyDepartureTimes",
+          "weekdayDepartures",
+          "dateDepartures",
+          "overrides"
+        ],
+        "type": "object",
+        "properties": {
+          "availability": {
+            "$ref": "#/components/schemas/ScheduleAvailability"
+          },
+          "activeFrom": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "activeTo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "durationMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "dailyDepartureTimes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "time"
+            }
+          },
+          "weekdayDepartures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleWeekdayDepartureResponse"
+            }
+          },
+          "dateDepartures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleDateDepartureResponse"
+            }
+          },
+          "overrides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleOverrideResponse"
+            }
+          }
+        }
+      },
+      "ScheduleWeekdayDepartureRequest": {
+        "required": [
+          "day",
+          "departureTime"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "$ref": "#/components/schemas/DayOfWeek"
+          },
+          "departureTime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "time"
+          }
+        }
+      },
+      "ScheduleWeekdayDepartureResponse": {
+        "required": [
+          "day",
+          "departureTime"
+        ],
+        "type": "object",
+        "properties": {
+          "day": {
+            "$ref": "#/components/schemas/DayOfWeek"
+          },
+          "departureTime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "time"
           }
         }
       },
@@ -9298,70 +9298,6 @@
           },
           "mapUrl": {
             "type": "string"
-          }
-        }
-      },
-      "UpdateMvpScheduleRequest": {
-        "required": [
-          "availability",
-          "activeFrom",
-          "activeTo",
-          "durationMinutes",
-          "dailyDepartureTimes",
-          "weekdayDepartures",
-          "dateDepartures",
-          "overrides"
-        ],
-        "type": "object",
-        "properties": {
-          "availability": {
-            "$ref": "#/components/schemas/MvpScheduleAvailability"
-          },
-          "activeFrom": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "activeTo": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "date"
-          },
-          "durationMinutes": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
-          },
-          "dailyDepartureTimes": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "format": "time"
-            }
-          },
-          "weekdayDepartures": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MvpScheduleWeekdayDepartureRequest"
-            }
-          },
-          "dateDepartures": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MvpScheduleDateDepartureRequest"
-            }
-          },
-          "overrides": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/MvpScheduleOverrideRequest"
-            }
           }
         }
       },
@@ -9558,6 +9494,70 @@
             "items": {
               "type": "string",
               "format": "uuid"
+            }
+          }
+        }
+      },
+      "UpdateScheduleRequest": {
+        "required": [
+          "availability",
+          "activeFrom",
+          "activeTo",
+          "durationMinutes",
+          "dailyDepartureTimes",
+          "weekdayDepartures",
+          "dateDepartures",
+          "overrides"
+        ],
+        "type": "object",
+        "properties": {
+          "availability": {
+            "$ref": "#/components/schemas/ScheduleAvailability"
+          },
+          "activeFrom": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "activeTo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "durationMinutes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "dailyDepartureTimes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "time"
+            }
+          },
+          "weekdayDepartures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleWeekdayDepartureRequest"
+            }
+          },
+          "dateDepartures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleDateDepartureRequest"
+            }
+          },
+          "overrides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleOverrideRequest"
             }
           }
         }
@@ -9785,6 +9785,9 @@
       "name": "UserSettings"
     },
     {
+      "name": "Schedule"
+    },
+    {
       "name": "ReferenceData"
     },
     {
@@ -9798,9 +9801,6 @@
     },
     {
       "name": "OrderItems"
-    },
-    {
-      "name": "MvpSchedule"
     },
     {
       "name": "MeetingPoints"

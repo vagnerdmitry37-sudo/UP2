@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 
-using UP.Domain.MvpSchedules;
 using UP.Domain.Orders;
 using UP.Domain.Products;
+using UP.Domain.Schedules;
 using UP.Domain.Settings;
 
 namespace UP.Api.ReferenceData;
@@ -24,7 +24,7 @@ public sealed class ReferenceDataController : ControllerBase
         [.. Enum.GetValues<OrderStatus>().Select(status => new OrderStatusOption(status, status.Label()))],
         [.. Enum.GetValues<Theme>().Select(theme => new ThemeOption(theme, theme.Label()))],
         [.. WeekDays.MondayFirst.Select(day => new DayOfWeekOption(day, day.Label(), (int)day))],
-        [.. Enum.GetValues<MvpScheduleAvailability>().Select(availability => new MvpScheduleAvailabilityOption(
+        [.. Enum.GetValues<ScheduleAvailability>().Select(availability => new ScheduleAvailabilityOption(
             availability,
             availability.Label()))]));
 }

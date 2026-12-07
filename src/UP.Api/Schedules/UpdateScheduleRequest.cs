@@ -1,18 +1,18 @@
 using System.ComponentModel.DataAnnotations;
 
-using UP.Domain.MvpSchedules;
+using UP.Domain.Schedules;
 
-namespace UP.Api.MvpSchedules;
+namespace UP.Api.Schedules;
 
-public sealed record UpdateMvpScheduleRequest(
-    [EnumDataType(typeof(MvpScheduleAvailability))] MvpScheduleAvailability Availability,
+public sealed record UpdateScheduleRequest(
+    [EnumDataType(typeof(ScheduleAvailability))] ScheduleAvailability Availability,
     DateOnly? ActiveFrom,
     DateOnly? ActiveTo,
     [Range(1, 10080)] int? DurationMinutes,
-    [Required, MaxLength(UpdateMvpScheduleRequest.MaxItems)] IReadOnlyList<TimeOnly> DailyDepartureTimes,
-    [Required, MaxLength(UpdateMvpScheduleRequest.MaxItems)] IReadOnlyList<MvpScheduleWeekdayDepartureRequest> WeekdayDepartures,
-    [Required, MaxLength(UpdateMvpScheduleRequest.MaxItems)] IReadOnlyList<MvpScheduleDateDepartureRequest> DateDepartures,
-    [Required, MaxLength(UpdateMvpScheduleRequest.MaxItems)] IReadOnlyList<MvpScheduleOverrideRequest> Overrides)
+    [Required, MaxLength(UpdateScheduleRequest.MaxItems)] IReadOnlyList<TimeOnly> DailyDepartureTimes,
+    [Required, MaxLength(UpdateScheduleRequest.MaxItems)] IReadOnlyList<ScheduleWeekdayDepartureRequest> WeekdayDepartures,
+    [Required, MaxLength(UpdateScheduleRequest.MaxItems)] IReadOnlyList<ScheduleDateDepartureRequest> DateDepartures,
+    [Required, MaxLength(UpdateScheduleRequest.MaxItems)] IReadOnlyList<ScheduleOverrideRequest> Overrides)
     : IValidatableObject
 {
     public const int MaxItems = 500;
@@ -24,40 +24,40 @@ public sealed record UpdateMvpScheduleRequest(
             yield return new ValidationResult("The active period must end on or after its start.", [nameof(ActiveTo)]);
         }
 
-        if (Availability != MvpScheduleAvailability.EveryDay && DailyDepartureTimes.Count > 0)
+        if (Availability != ScheduleAvailability.EveryDay && DailyDepartureTimes.Count > 0)
         {
             yield return new ValidationResult(
                 "Daily departure times are used only when the product runs every day.",
                 [nameof(DailyDepartureTimes)]);
         }
 
-        if (Availability != MvpScheduleAvailability.Weekdays && WeekdayDepartures.Count > 0)
+        if (Availability != ScheduleAvailability.Weekdays && WeekdayDepartures.Count > 0)
         {
             yield return new ValidationResult(
                 "Weekday departures are used only when the product runs on selected weekdays.",
                 [nameof(WeekdayDepartures)]);
         }
 
-        if (Availability != MvpScheduleAvailability.Dates && DateDepartures.Count > 0)
+        if (Availability != ScheduleAvailability.Dates && DateDepartures.Count > 0)
         {
             yield return new ValidationResult(
                 "Date departures are used only when the product runs on specific dates.",
                 [nameof(DateDepartures)]);
         }
 
-        if (Availability == MvpScheduleAvailability.Dates && (ActiveFrom is not null || ActiveTo is not null))
+        if (Availability == ScheduleAvailability.Dates && (ActiveFrom is not null || ActiveTo is not null))
         {
             yield return new ValidationResult(
                 "An active period is not used when the product runs on specific dates.",
                 [nameof(ActiveFrom), nameof(ActiveTo)]);
         }
 
-        if (Availability == MvpScheduleAvailability.Weekdays && WeekdayDepartures.Count == 0)
+        if (Availability == ScheduleAvailability.Weekdays && WeekdayDepartures.Count == 0)
         {
             yield return new ValidationResult("Add at least one weekday departure.", [nameof(WeekdayDepartures)]);
         }
 
-        if (Availability == MvpScheduleAvailability.Dates && DateDepartures.Count == 0)
+        if (Availability == ScheduleAvailability.Dates && DateDepartures.Count == 0)
         {
             yield return new ValidationResult("Add at least one date departure.", [nameof(DateDepartures)]);
         }
@@ -95,7 +95,7 @@ public sealed record UpdateMvpScheduleRequest(
 
     private bool HaveOverlappingOverrides()
     {
-        List<MvpScheduleOverrideRequest> byStart = [.. Overrides.OrderBy(scheduleOverride => scheduleOverride.From)];
+        List<ScheduleOverrideRequest> byStart = [.. Overrides.OrderBy(scheduleOverride => scheduleOverride.From)];
         return byStart.Zip(byStart.Skip(1)).Any(pair => pair.Second.From <= pair.First.To);
     }
 }

@@ -1,6 +1,6 @@
-namespace UP.Domain.MvpSchedules;
+namespace UP.Domain.Schedules;
 
-public sealed class MvpScheduleWeekdayDeparture
+public sealed class ScheduleWeekdayDeparture
 {
     public DayOfWeek Day { get; set; }
 

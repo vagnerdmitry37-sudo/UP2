@@ -1,18 +1,18 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-using UP.Domain.MvpSchedules;
 using UP.Domain.Products;
+using UP.Domain.Schedules;
 
-namespace UP.Infrastructure.MvpSchedules;
+namespace UP.Infrastructure.Schedules;
 
-internal sealed class MvpScheduleConfiguration : IEntityTypeConfiguration<MvpSchedule>
+internal sealed class ScheduleConfiguration : IEntityTypeConfiguration<Schedule>
 {
     private const int AvailabilityMaxLength = 50;
 
-    public void Configure(EntityTypeBuilder<MvpSchedule> builder)
+    public void Configure(EntityTypeBuilder<Schedule> builder)
     {
-        builder.ToTable("MvpSchedules");
+        builder.ToTable("Schedules");
 
         builder.HasKey(schedule => schedule.Id);
         builder.Property(schedule => schedule.Id).ValueGeneratedNever();
@@ -31,8 +31,8 @@ internal sealed class MvpScheduleConfiguration : IEntityTypeConfiguration<MvpSch
         builder.OwnsMany(schedule => schedule.Overrides, scheduleOverride => scheduleOverride.ToJson());
 
         builder.HasOne<Product>()
-            .WithOne(product => product.MvpSchedule)
-            .HasForeignKey<MvpSchedule>(schedule => schedule.ProductId)
+            .WithOne(product => product.Schedule)
+            .HasForeignKey<Schedule>(schedule => schedule.ProductId)
             .OnDelete(DeleteBehavior.Cascade);
     }
 }

@@ -1,6 +1,6 @@
-using UP.Domain.MvpSchedules;
 using UP.Domain.Orders;
 using UP.Domain.Products;
+using UP.Domain.Schedules;
 using UP.Domain.Settings;
 
 namespace UP.Api.ReferenceData;
@@ -61,11 +61,11 @@ internal static class ReferenceDataLabels
         _ => throw new ArgumentOutOfRangeException(nameof(day), day, null),
     };
 
-    public static string Label(this MvpScheduleAvailability availability) => availability switch
+    public static string Label(this ScheduleAvailability availability) => availability switch
     {
-        MvpScheduleAvailability.EveryDay => "Every day",
-        MvpScheduleAvailability.Weekdays => "Selected weekdays",
-        MvpScheduleAvailability.Dates => "Specific dates",
+        ScheduleAvailability.EveryDay => "Every day",
+        ScheduleAvailability.Weekdays => "Selected weekdays",
+        ScheduleAvailability.Dates => "Specific dates",
         _ => throw new ArgumentOutOfRangeException(nameof(availability), availability, null),
     };
 }

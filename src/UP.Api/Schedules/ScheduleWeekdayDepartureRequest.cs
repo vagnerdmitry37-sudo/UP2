@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace UP.Api.MvpSchedules;
+namespace UP.Api.Schedules;
 
-public sealed record MvpScheduleWeekdayDepartureRequest(
+public sealed record ScheduleWeekdayDepartureRequest(
     [EnumDataType(typeof(DayOfWeek))] DayOfWeek Day,
     TimeOnly? DepartureTime);

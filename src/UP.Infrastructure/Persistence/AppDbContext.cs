@@ -8,9 +8,9 @@ using UP.Domain.HistoryRecords;
 using UP.Domain.Images;
 using UP.Domain.Languages;
 using UP.Domain.MeetingPoints;
-using UP.Domain.MvpSchedules;
 using UP.Domain.Orders;
 using UP.Domain.Products;
+using UP.Domain.Schedules;
 using UP.Domain.Settings;
 using UP.Domain.Vehicles;
 using UP.Infrastructure.Auth;
@@ -45,7 +45,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<Vehicle> Vehicles => Set<Vehicle>();
 
-    public DbSet<MvpSchedule> MvpSchedules => Set<MvpSchedule>();
+    public DbSet<Schedule> Schedules => Set<Schedule>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

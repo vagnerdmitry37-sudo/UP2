@@ -7,4 +7,4 @@ public sealed record ReferenceDataResponse(
     IReadOnlyList<OrderStatusOption> OrderStatuses,
     IReadOnlyList<ThemeOption> Themes,
     IReadOnlyList<DayOfWeekOption> DaysOfWeek,
-    IReadOnlyList<MvpScheduleAvailabilityOption> MvpScheduleAvailabilities);
+    IReadOnlyList<ScheduleAvailabilityOption> ScheduleAvailabilities);

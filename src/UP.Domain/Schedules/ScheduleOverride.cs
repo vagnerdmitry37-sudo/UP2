@@ -1,6 +1,6 @@
-namespace UP.Domain.MvpSchedules;
+namespace UP.Domain.Schedules;
 
-public sealed class MvpScheduleOverride
+public sealed class ScheduleOverride
 {
     public DateOnly From { get; set; }
 

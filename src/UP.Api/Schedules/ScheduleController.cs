@@ -1,23 +1,23 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-using UP.Application.MvpSchedules;
-using UP.Domain.MvpSchedules;
+using UP.Application.Schedules;
+using UP.Domain.Schedules;
 
-namespace UP.Api.MvpSchedules;
+namespace UP.Api.Schedules;
 
 [ApiController]
-[Route(MvpScheduleRoutes.Base)]
+[Route(ScheduleRoutes.Base)]
 [Authorize]
-public sealed class MvpScheduleController(IMvpScheduleService mvpScheduleService) : ControllerBase
+public sealed class ScheduleController(IScheduleService scheduleService) : ControllerBase
 {
     [HttpGet]
-    [ProducesResponseType<MvpScheduleResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ScheduleResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<MvpScheduleResponse>> Get(Guid productId, CancellationToken cancellationToken)
+    public async Task<ActionResult<ScheduleResponse>> Get(Guid productId, CancellationToken cancellationToken)
     {
-        MvpSchedule? schedule = await mvpScheduleService.GetAsync(productId, cancellationToken);
+        Schedule? schedule = await scheduleService.GetAsync(productId, cancellationToken);
 
         if (schedule is null)
         {
@@ -28,19 +28,19 @@ public sealed class MvpScheduleController(IMvpScheduleService mvpScheduleService
     }
 
     [HttpPut]
-    [ProducesResponseType<MvpScheduleResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ScheduleResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<MvpScheduleResponse>> Update(
+    public async Task<ActionResult<ScheduleResponse>> Update(
         Guid productId,
-        UpdateMvpScheduleRequest request,
+        UpdateScheduleRequest request,
         CancellationToken cancellationToken)
     {
-        MvpSchedule schedule = request.ToMvpSchedule();
+        Schedule schedule = request.ToSchedule();
         schedule.ProductId = productId;
 
-        MvpSchedule? savedSchedule = await mvpScheduleService.CreateOrUpdateAsync(schedule, cancellationToken);
+        Schedule? savedSchedule = await scheduleService.CreateOrUpdateAsync(schedule, cancellationToken);
 
         if (savedSchedule is null)
         {

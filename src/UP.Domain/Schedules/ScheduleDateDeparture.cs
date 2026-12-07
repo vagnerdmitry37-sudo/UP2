@@ -1,6 +1,6 @@
-namespace UP.Domain.MvpSchedules;
+namespace UP.Domain.Schedules;
 
-public sealed class MvpScheduleDateDeparture
+public sealed class ScheduleDateDeparture
 {
     public DateOnly Date { get; set; }
 

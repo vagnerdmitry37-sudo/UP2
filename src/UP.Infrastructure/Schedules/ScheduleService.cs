@@ -1,32 +1,32 @@
 using Microsoft.EntityFrameworkCore;
 
-using UP.Application.MvpSchedules;
-using UP.Domain.MvpSchedules;
+using UP.Application.Schedules;
+using UP.Domain.Schedules;
 using UP.Infrastructure.Persistence;
 
-namespace UP.Infrastructure.MvpSchedules;
+namespace UP.Infrastructure.Schedules;
 
-internal sealed class MvpScheduleService(AppDbContext dbContext) : IMvpScheduleService
+internal sealed class ScheduleService(AppDbContext dbContext) : IScheduleService
 {
-    public async Task<MvpSchedule?> GetAsync(Guid productId, CancellationToken cancellationToken) =>
-        await dbContext.MvpSchedules
+    public async Task<Schedule?> GetAsync(Guid productId, CancellationToken cancellationToken) =>
+        await dbContext.Schedules
             .AsNoTracking()
             .SingleOrDefaultAsync(schedule => schedule.ProductId == productId, cancellationToken);
 
-    public async Task<MvpSchedule?> CreateOrUpdateAsync(MvpSchedule schedule, CancellationToken cancellationToken)
+    public async Task<Schedule?> CreateOrUpdateAsync(Schedule schedule, CancellationToken cancellationToken)
     {
         if (!await dbContext.Products.AnyAsync(product => product.Id == schedule.ProductId, cancellationToken))
         {
             return null;
         }
 
-        MvpSchedule? existingSchedule = await dbContext.MvpSchedules
+        Schedule? existingSchedule = await dbContext.Schedules
             .SingleOrDefaultAsync(existing => existing.ProductId == schedule.ProductId, cancellationToken);
 
         if (existingSchedule is null)
         {
             schedule.Id = Guid.CreateVersion7();
-            dbContext.MvpSchedules.Add(schedule);
+            dbContext.Schedules.Add(schedule);
             await dbContext.SaveChangesAsync(cancellationToken);
             return schedule;
         }
