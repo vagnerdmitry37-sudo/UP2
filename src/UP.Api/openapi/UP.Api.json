@@ -8424,24 +8424,8 @@
       "PricingType": {
         "enum": [
           "PerPerson",
-          "PerGroup",
-          "PerVehicle"
+          "PerGroup"
         ]
-      },
-      "PricingTypeOption": {
-        "required": [
-          "value",
-          "label"
-        ],
-        "type": "object",
-        "properties": {
-          "value": {
-            "$ref": "#/components/schemas/PricingType"
-          },
-          "label": {
-            "type": "string"
-          }
-        }
       },
       "ProblemDetails": {
         "type": "object",
@@ -8483,6 +8467,7 @@
         "required": [
           "id",
           "type",
+          "pricingType",
           "status",
           "name",
           "seoDescription",
@@ -8506,6 +8491,9 @@
           },
           "type": {
             "$ref": "#/components/schemas/ProductType"
+          },
+          "pricingType": {
+            "$ref": "#/components/schemas/PricingType"
           },
           "status": {
             "$ref": "#/components/schemas/ProductStatus"
@@ -8717,6 +8705,7 @@
         "required": [
           "id",
           "type",
+          "pricingType",
           "status",
           "name",
           "seoDescription",
@@ -8732,6 +8721,9 @@
           },
           "type": {
             "$ref": "#/components/schemas/ProductType"
+          },
+          "pricingType": {
+            "$ref": "#/components/schemas/PricingType"
           },
           "status": {
             "$ref": "#/components/schemas/ProductStatus"
@@ -8819,9 +8811,7 @@
       "ProductTypeOption": {
         "required": [
           "value",
-          "label",
-          "pricingType",
-          "maxMeetingPoints"
+          "label"
         ],
         "type": "object",
         "properties": {
@@ -8830,16 +8820,6 @@
           },
           "label": {
             "type": "string"
-          },
-          "pricingType": {
-            "$ref": "#/components/schemas/PricingType"
-          },
-          "maxMeetingPoints": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
           }
         }
       },
@@ -8847,7 +8827,6 @@
         "required": [
           "productTypes",
           "productStatuses",
-          "pricingTypes",
           "orderStatuses",
           "themes",
           "daysOfWeek",
@@ -8865,12 +8844,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ProductStatusOption"
-            }
-          },
-          "pricingTypes": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PricingTypeOption"
             }
           },
           "orderStatuses": {

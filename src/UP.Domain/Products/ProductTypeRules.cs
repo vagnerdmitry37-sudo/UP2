@@ -5,8 +5,7 @@ public static class ProductTypeRules
     public static PricingType PricingType(ProductType type) => type switch
     {
         ProductType.GroupExcursion or ProductType.GroupTransfer => Products.PricingType.PerPerson,
-        ProductType.IndividualExcursion => Products.PricingType.PerGroup,
-        ProductType.IndividualTransfer => Products.PricingType.PerVehicle,
+        ProductType.IndividualExcursion or ProductType.IndividualTransfer => Products.PricingType.PerGroup,
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
     };
 

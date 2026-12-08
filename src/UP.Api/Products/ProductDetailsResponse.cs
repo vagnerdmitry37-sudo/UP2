@@ -9,6 +9,7 @@ namespace UP.Api.Products;
 public sealed record ProductDetailsResponse(
     Guid Id,
     ProductType Type,
+    PricingType PricingType,
     ProductStatus Status,
     Dictionary<string, string> Name,
     Dictionary<string, string> SeoDescription,

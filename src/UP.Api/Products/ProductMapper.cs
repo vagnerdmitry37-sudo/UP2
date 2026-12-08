@@ -16,38 +16,44 @@ internal static partial class ProductMapper
 {
     public static Product ToProduct(this CreateProductRequest request)
     {
-        Product product = NewProduct(request.Type);
-        product.Status = request.Status;
-        product.Name = request.Name;
-        product.SeoDescription = request.SeoDescription;
-        product.ShortDescription = request.ShortDescription;
-        product.Description = ProductRichTextHtml.Sanitize(request.Description);
-        product.Included = ProductRichTextHtml.Sanitize(request.Included);
-        product.NotIncluded = ProductRichTextHtml.Sanitize(request.NotIncluded);
-        product.From = request.From;
-        product.To = request.To;
-        product.Prices = [.. request.Prices.Select(price => price.ToPrice())];
-        product.MeetingPoints = ToMeetingPointLinks(request.MeetingPointIds);
-        product.Vehicles = ToVehicleLinks(request.VehicleIds);
+        Product product = new()
+        {
+            Type = request.Type,
+            Status = request.Status,
+            Name = request.Name,
+            SeoDescription = request.SeoDescription,
+            ShortDescription = request.ShortDescription,
+            Description = ProductRichTextHtml.Sanitize(request.Description),
+            Included = ProductRichTextHtml.Sanitize(request.Included),
+            NotIncluded = ProductRichTextHtml.Sanitize(request.NotIncluded),
+            From = request.From,
+            To = request.To,
+            Prices = [.. request.Prices.Select(price => price.ToPrice())],
+            MeetingPoints = ToMeetingPointLinks(request.MeetingPointIds),
+            Vehicles = ToVehicleLinks(request.VehicleIds)
+        };
         return product;
     }
 
     public static Product ToProduct(this UpdateProductRequest request)
     {
-        Product product = NewProduct(request.Type);
-        product.Id = request.Id;
-        product.Status = request.Status;
-        product.Name = request.Name;
-        product.SeoDescription = request.SeoDescription;
-        product.ShortDescription = request.ShortDescription;
-        product.Description = ProductRichTextHtml.Sanitize(request.Description);
-        product.Included = ProductRichTextHtml.Sanitize(request.Included);
-        product.NotIncluded = ProductRichTextHtml.Sanitize(request.NotIncluded);
-        product.From = request.From;
-        product.To = request.To;
-        product.Prices = [.. request.Prices.Select(price => price.ToPrice())];
-        product.MeetingPoints = ToMeetingPointLinks(request.MeetingPointIds);
-        product.Vehicles = ToVehicleLinks(request.VehicleIds);
+        Product product = new()
+        {
+            Type = request.Type,
+            Id = request.Id,
+            Status = request.Status,
+            Name = request.Name,
+            SeoDescription = request.SeoDescription,
+            ShortDescription = request.ShortDescription,
+            Description = ProductRichTextHtml.Sanitize(request.Description),
+            Included = ProductRichTextHtml.Sanitize(request.Included),
+            NotIncluded = ProductRichTextHtml.Sanitize(request.NotIncluded),
+            From = request.From,
+            To = request.To,
+            Prices = [.. request.Prices.Select(price => price.ToPrice())],
+            MeetingPoints = ToMeetingPointLinks(request.MeetingPointIds),
+            Vehicles = ToVehicleLinks(request.VehicleIds)
+        };
         return product;
     }
 
@@ -83,21 +89,13 @@ internal static partial class ProductMapper
     private static ProductResponse ToResponse(Product product, string languageCode, string? thumbnailUrl) => new(
         product.Id,
         product.Type,
+        product.PricingType,
         product.Status,
         TranslatedTexts.InLanguage(product.Name, languageCode),
         TranslatedTexts.InLanguage(product.SeoDescription, languageCode),
         TranslatedTexts.InLanguage(product.ShortDescription, languageCode),
         ToPriceResponses(product.Prices),
         thumbnailUrl);
-
-    private static Product NewProduct(ProductType type) => type switch
-    {
-        ProductType.GroupExcursion => new GroupExcursion(),
-        ProductType.IndividualExcursion => new IndividualExcursion(),
-        ProductType.GroupTransfer => new GroupTransfer(),
-        ProductType.IndividualTransfer => new IndividualTransfer(),
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
-    };
 
     private static List<ProductMeetingPoint> ToMeetingPointLinks(IReadOnlyList<Guid> meetingPointIds) =>
     [

@@ -16,10 +16,6 @@ public sealed class ReferenceDataLabelsTests
         Enum.GetValues<ProductStatus>().ShouldAllBe(value => !string.IsNullOrWhiteSpace(value.Label()));
 
     [Fact]
-    public void Every_pricing_type_has_a_label() =>
-        Enum.GetValues<PricingType>().ShouldAllBe(value => !string.IsNullOrWhiteSpace(value.Label()));
-
-    [Fact]
     public void Every_order_status_has_a_label() =>
         Enum.GetValues<OrderStatus>().ShouldAllBe(value => !string.IsNullOrWhiteSpace(value.Label()));
 

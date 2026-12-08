@@ -8,7 +8,7 @@ public sealed class ProductTypeRulesTests
     [InlineData(ProductType.GroupExcursion, PricingType.PerPerson)]
     [InlineData(ProductType.GroupTransfer, PricingType.PerPerson)]
     [InlineData(ProductType.IndividualExcursion, PricingType.PerGroup)]
-    [InlineData(ProductType.IndividualTransfer, PricingType.PerVehicle)]
+    [InlineData(ProductType.IndividualTransfer, PricingType.PerGroup)]
     public void Product_type_decides_how_it_is_priced(ProductType type, PricingType expected) =>
         ProductTypeRules.PricingType(type).ShouldBe(expected);
 

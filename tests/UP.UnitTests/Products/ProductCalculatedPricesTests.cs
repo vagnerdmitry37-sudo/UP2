@@ -11,7 +11,7 @@ public sealed class ProductCalculatedPricesTests
     [Fact]
     public void Missing_currency_price_is_calculated_from_base_price_and_rounded_to_cents()
     {
-        var product = new GroupExcursion { Prices = [new() { CurrencyId = Euro.Id, Amount = 10.05m }] };
+        var product = new Product { Prices = [new() { CurrencyId = Euro.Id, Amount = 10.05m }] };
 
         product.AddCalculatedPrices([Euro, Koruna]);
 
@@ -23,7 +23,7 @@ public sealed class ProductCalculatedPricesTests
     [Fact]
     public void Entered_price_is_kept_instead_of_calculated()
     {
-        var product = new GroupExcursion
+        var product = new Product
         {
             Prices =
             [

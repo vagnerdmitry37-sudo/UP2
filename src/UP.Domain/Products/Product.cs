@@ -4,13 +4,15 @@ using UP.Domain.Schedules;
 
 namespace UP.Domain.Products;
 
-public abstract class Product(ProductType type) : ISortable
+public sealed class Product : ISortable
 {
     public Guid Id { get; set; }
 
     public int SortOrder { get; set; }
 
-    public ProductType Type { get; set; } = type;
+    public ProductType Type { get; set; }
+
+    public PricingType PricingType => ProductTypeRules.PricingType(Type);
 
     public ProductStatus Status { get; set; }
 
@@ -40,9 +42,9 @@ public abstract class Product(ProductType type) : ISortable
 
     public Schedule? Schedule { get; set; }
 
-    public virtual IEnumerable<Dictionary<string, string>> RequiredTexts() => [Name, SeoDescription, From, To];
+    public IEnumerable<Dictionary<string, string>> RequiredTexts() => [Name, SeoDescription, From, To];
 
-    public virtual IEnumerable<Dictionary<string, string>> OptionalTexts() => [ShortDescription, Description, Included, NotIncluded];
+    public IEnumerable<Dictionary<string, string>> OptionalTexts() => [ShortDescription, Description, Included, NotIncluded];
 
     public IEnumerable<Dictionary<string, string>> Texts() => [.. RequiredTexts(), .. OptionalTexts()];
 

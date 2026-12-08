@@ -548,10 +548,6 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.HasIndex("Type");
 
                     b.ToTable("Products", (string)null);
-
-                    b.HasDiscriminator<string>("Type");
-
-                    b.UseTphMappingStrategy();
                 });
 
             modelBuilder.Entity("UP.Domain.Products.ProductMeetingPoint", b =>
@@ -835,34 +831,6 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("UserNameIndex");
 
                     b.ToTable("AspNetUsers", (string)null);
-                });
-
-            modelBuilder.Entity("UP.Domain.Products.GroupExcursion", b =>
-                {
-                    b.HasBaseType("UP.Domain.Products.Product");
-
-                    b.HasDiscriminator().HasValue("GroupExcursion");
-                });
-
-            modelBuilder.Entity("UP.Domain.Products.GroupTransfer", b =>
-                {
-                    b.HasBaseType("UP.Domain.Products.Product");
-
-                    b.HasDiscriminator().HasValue("GroupTransfer");
-                });
-
-            modelBuilder.Entity("UP.Domain.Products.IndividualExcursion", b =>
-                {
-                    b.HasBaseType("UP.Domain.Products.Product");
-
-                    b.HasDiscriminator().HasValue("IndividualExcursion");
-                });
-
-            modelBuilder.Entity("UP.Domain.Products.IndividualTransfer", b =>
-                {
-                    b.HasBaseType("UP.Domain.Products.Product");
-
-                    b.HasDiscriminator().HasValue("IndividualTransfer");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>

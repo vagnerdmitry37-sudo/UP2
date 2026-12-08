@@ -25,12 +25,6 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
             .HasMaxLength(TypeMaxLength)
             .IsRequired();
 
-        builder.HasDiscriminator(product => product.Type)
-            .HasValue<GroupExcursion>(ProductType.GroupExcursion)
-            .HasValue<IndividualExcursion>(ProductType.IndividualExcursion)
-            .HasValue<IndividualTransfer>(ProductType.IndividualTransfer)
-            .HasValue<GroupTransfer>(ProductType.GroupTransfer);
-
         builder.Property(product => product.Status)
             .HasConversion<string>()
             .HasMaxLength(StatusMaxLength)
