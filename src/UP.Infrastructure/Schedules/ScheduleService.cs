@@ -37,7 +37,6 @@ internal sealed class ScheduleService(AppDbContext dbContext) : IScheduleService
         existingSchedule.DurationMinutes = schedule.DurationMinutes;
         existingSchedule.DailyDepartureTimes = schedule.DailyDepartureTimes;
         existingSchedule.WeekdayDepartures = schedule.WeekdayDepartures;
-        existingSchedule.DateDepartures = schedule.DateDepartures;
         existingSchedule.Overrides = schedule.Overrides;
         await dbContext.SaveChangesAsync(cancellationToken);
 

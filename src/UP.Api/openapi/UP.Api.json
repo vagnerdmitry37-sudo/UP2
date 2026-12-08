@@ -8936,46 +8936,6 @@
           }
         }
       },
-      "ScheduleDateDepartureRequest": {
-        "required": [
-          "date",
-          "departureTime"
-        ],
-        "type": "object",
-        "properties": {
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-          "departureTime": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "time"
-          }
-        }
-      },
-      "ScheduleDateDepartureResponse": {
-        "required": [
-          "date",
-          "departureTime"
-        ],
-        "type": "object",
-        "properties": {
-          "date": {
-            "type": "string",
-            "format": "date"
-          },
-          "departureTime": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "time"
-          }
-        }
-      },
       "ScheduleOverrideRequest": {
         "required": [
           "from",
@@ -9034,7 +8994,6 @@
           "durationMinutes",
           "dailyDepartureTimes",
           "weekdayDepartures",
-          "dateDepartures",
           "overrides"
         ],
         "type": "object",
@@ -9074,12 +9033,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ScheduleWeekdayDepartureResponse"
-            }
-          },
-          "dateDepartures": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ScheduleDateDepartureResponse"
             }
           },
           "overrides": {
@@ -9506,7 +9459,6 @@
           "durationMinutes",
           "dailyDepartureTimes",
           "weekdayDepartures",
-          "dateDepartures",
           "overrides"
         ],
         "type": "object",
@@ -9546,12 +9498,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ScheduleWeekdayDepartureRequest"
-            }
-          },
-          "dateDepartures": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ScheduleDateDepartureRequest"
             }
           },
           "overrides": {

@@ -9,5 +9,4 @@ public sealed record ScheduleResponse(
     int? DurationMinutes,
     IReadOnlyList<TimeOnly> DailyDepartureTimes,
     IReadOnlyList<ScheduleWeekdayDepartureResponse> WeekdayDepartures,
-    IReadOnlyList<ScheduleDateDepartureResponse> DateDepartures,
     IReadOnlyList<ScheduleOverrideResponse> Overrides);

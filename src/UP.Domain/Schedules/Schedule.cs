@@ -18,7 +18,5 @@ public sealed class Schedule
 
     public List<ScheduleWeekdayDeparture> WeekdayDepartures { get; set; } = [];
 
-    public List<ScheduleDateDeparture> DateDepartures { get; set; } = [];
-
     public List<ScheduleOverride> Overrides { get; set; } = [];
 }

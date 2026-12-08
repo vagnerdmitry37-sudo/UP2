@@ -1009,29 +1009,6 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.OwnsMany("UP.Domain.Schedules.ScheduleDateDeparture", "DateDepartures", b1 =>
-                        {
-                            b1.Property<Guid>("ScheduleId");
-
-                            b1.Property<int>("__synthesizedOrdinal")
-                                .ValueGeneratedOnAdd();
-
-                            b1.Property<DateOnly>("Date");
-
-                            b1.Property<TimeOnly?>("DepartureTime");
-
-                            b1.HasKey("ScheduleId", "__synthesizedOrdinal");
-
-                            b1.ToTable("Schedules");
-
-                            b1
-                                .ToJson("DateDepartures")
-                                .HasColumnType("jsonb");
-
-                            b1.WithOwner()
-                                .HasForeignKey("ScheduleId");
-                        });
-
                     b.OwnsMany("UP.Domain.Schedules.ScheduleOverride", "Overrides", b1 =>
                         {
                             b1.Property<Guid>("ScheduleId");
@@ -1081,8 +1058,6 @@ namespace UP.Infrastructure.Persistence.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("ScheduleId");
                         });
-
-                    b.Navigation("DateDepartures");
 
                     b.Navigation("Overrides");
 

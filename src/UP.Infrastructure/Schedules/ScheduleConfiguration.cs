@@ -27,7 +27,6 @@ internal sealed class ScheduleConfiguration : IEntityTypeConfiguration<Schedule>
             departure.ToJson();
             departure.Property(item => item.Day).HasConversion<string>();
         });
-        builder.OwnsMany(schedule => schedule.DateDepartures, departure => departure.ToJson());
         builder.OwnsMany(schedule => schedule.Overrides, scheduleOverride => scheduleOverride.ToJson());
 
         builder.HasOne<Product>()

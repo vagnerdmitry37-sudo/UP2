@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
 
 using UP.Domain.Schedules;
 
@@ -11,7 +12,6 @@ public sealed record UpdateScheduleRequest(
     [Range(1, 10080)] int? DurationMinutes,
     [Required, MaxLength(UpdateScheduleRequest.MaxItems)] IReadOnlyList<TimeOnly> DailyDepartureTimes,
     [Required, MaxLength(UpdateScheduleRequest.MaxItems)] IReadOnlyList<ScheduleWeekdayDepartureRequest> WeekdayDepartures,
-    [Required, MaxLength(UpdateScheduleRequest.MaxItems)] IReadOnlyList<ScheduleDateDepartureRequest> DateDepartures,
     [Required, MaxLength(UpdateScheduleRequest.MaxItems)] IReadOnlyList<ScheduleOverrideRequest> Overrides)
     : IValidatableObject
 {
@@ -38,13 +38,6 @@ public sealed record UpdateScheduleRequest(
                 [nameof(WeekdayDepartures)]);
         }
 
-        if (Availability != ScheduleAvailability.Dates && DateDepartures.Count > 0)
-        {
-            yield return new ValidationResult(
-                "Date departures are used only when the product runs on specific dates.",
-                [nameof(DateDepartures)]);
-        }
-
         if (Availability == ScheduleAvailability.Dates && (ActiveFrom is not null || ActiveTo is not null))
         {
             yield return new ValidationResult(
@@ -57,9 +50,10 @@ public sealed record UpdateScheduleRequest(
             yield return new ValidationResult("Add at least one weekday departure.", [nameof(WeekdayDepartures)]);
         }
 
-        if (Availability == ScheduleAvailability.Dates && DateDepartures.Count == 0)
+        if (Availability == ScheduleAvailability.Dates
+            && !Overrides.Any(scheduleOverride => scheduleOverride.DepartureTimes.Count > 0))
         {
-            yield return new ValidationResult("Add at least one date departure.", [nameof(DateDepartures)]);
+            yield return new ValidationResult("Add at least one departure date with departure times.", [nameof(Overrides)]);
         }
 
         if (DailyDepartureTimes.Distinct().Count() != DailyDepartureTimes.Count)
@@ -72,11 +66,6 @@ public sealed record UpdateScheduleRequest(
             yield return new ValidationResult("Each weekday departure can appear only once.", [nameof(WeekdayDepartures)]);
         }
 
-        if (DateDepartures.Distinct().Count() != DateDepartures.Count)
-        {
-            yield return new ValidationResult("Each date departure can appear only once.", [nameof(DateDepartures)]);
-        }
-
         if (Overrides.Any(scheduleOverride => scheduleOverride.From > scheduleOverride.To))
         {
             yield return new ValidationResult("Each override must end on or after its start.", [nameof(Overrides)]);
@@ -87,15 +76,24 @@ public sealed record UpdateScheduleRequest(
             yield return new ValidationResult("Each departure time can appear only once in an override.", [nameof(Overrides)]);
         }
 
-        if (HaveOverlappingOverrides())
+        if (FirstOverlappingOverrides() is var (first, second))
         {
-            yield return new ValidationResult("Overrides must not cover the same date.", [nameof(Overrides)]);
+            yield return new ValidationResult(
+                $"Overrides {FormatRange(first)} and {FormatRange(second)} cover the same date.",
+                [nameof(Overrides)]);
         }
     }
 
-    private bool HaveOverlappingOverrides()
+    private (ScheduleOverrideRequest First, ScheduleOverrideRequest Second)? FirstOverlappingOverrides()
     {
         List<ScheduleOverrideRequest> byStart = [.. Overrides.OrderBy(scheduleOverride => scheduleOverride.From)];
-        return byStart.Zip(byStart.Skip(1)).Any(pair => pair.Second.From <= pair.First.To);
+        return byStart.Zip(byStart.Skip(1))
+            .Where(pair => pair.Second.From <= pair.First.To)
+            .Select(pair => ((ScheduleOverrideRequest First, ScheduleOverrideRequest Second)?)pair)
+            .FirstOrDefault();
     }
+
+    private static string FormatRange(ScheduleOverrideRequest scheduleOverride) =>
+        $"{scheduleOverride.From.ToString("d MMM", CultureInfo.InvariantCulture)} – "
+        + scheduleOverride.To.ToString("d MMM yyyy", CultureInfo.InvariantCulture);
 }
