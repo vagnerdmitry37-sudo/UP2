@@ -1,16 +1,16 @@
 using Microsoft.EntityFrameworkCore;
 
-using UP.Application.ProductPlanSteps;
+using UP.Application.PlanSteps;
 using UP.Domain.Languages;
 using UP.Domain.Products;
 using UP.Infrastructure.Ordering;
 using UP.Infrastructure.Persistence;
 
-namespace UP.Infrastructure.ProductPlanSteps;
+namespace UP.Infrastructure.PlanSteps;
 
-internal sealed class ProductPlanStepService(AppDbContext dbContext) : IProductPlanStepService
+internal sealed class PlanStepService(AppDbContext dbContext) : IPlanStepService
 {
-    public async Task<ProductPlanStepsPage?> GetAllAsync(
+    public async Task<PlanStepsPage?> GetAllAsync(
         Guid productId,
         int first,
         int rows,
@@ -21,29 +21,29 @@ internal sealed class ProductPlanStepService(AppDbContext dbContext) : IProductP
             return null;
         }
 
-        IQueryable<ProductPlanStep> productSteps = dbContext.Set<ProductPlanStep>()
+        IQueryable<PlanStep> productSteps = dbContext.Set<PlanStep>()
             .AsNoTracking()
             .Where(step => step.ProductId == productId);
         int totalRecords = await productSteps.CountAsync(cancellationToken);
-        List<ProductPlanStep> steps = await productSteps
+        List<PlanStep> steps = await productSteps
             .OrderBy(step => step.SortOrder)
             .ThenBy(step => step.Id)
             .Skip(first)
             .Take(rows)
             .ToListAsync(cancellationToken);
 
-        return new ProductPlanStepsPage(steps, totalRecords);
+        return new PlanStepsPage(steps, totalRecords);
     }
 
     public Task<bool> MoveAsync(Guid productId, Guid id, Guid targetId, CancellationToken cancellationToken) =>
         SortOrdering.MoveAsync(
             dbContext,
-            dbContext.Set<ProductPlanStep>().Where(step => step.ProductId == productId),
+            dbContext.Set<PlanStep>().Where(step => step.ProductId == productId),
             id,
             targetId,
             cancellationToken);
 
-    public async Task<IReadOnlyList<ProductPlanStep>?> GetByIdsAsync(
+    public async Task<IReadOnlyList<PlanStep>?> GetByIdsAsync(
         Guid productId,
         IReadOnlyList<Guid> ids,
         CancellationToken cancellationToken)
@@ -53,17 +53,17 @@ internal sealed class ProductPlanStepService(AppDbContext dbContext) : IProductP
             return null;
         }
 
-        List<ProductPlanStep> steps = await dbContext.Set<ProductPlanStep>()
+        List<PlanStep> steps = await dbContext.Set<PlanStep>()
             .AsNoTracking()
             .Where(step => step.ProductId == productId && ids.Contains(step.Id))
             .ToListAsync(cancellationToken);
 
-        return [.. ids.Select(id => steps.Find(step => step.Id == id)).OfType<ProductPlanStep>()];
+        return [.. ids.Select(id => steps.Find(step => step.Id == id)).OfType<PlanStep>()];
     }
 
-    public async Task<ProductPlanStepsResult> CreateAsync(
+    public async Task<PlanStepsResult> CreateAsync(
         Guid productId,
-        IReadOnlyList<ProductPlanStep> steps,
+        IReadOnlyList<PlanStep> steps,
         CancellationToken cancellationToken)
     {
         Product? product = await LoadProductAsync(productId, cancellationToken);
@@ -75,11 +75,11 @@ internal sealed class ProductPlanStepService(AppDbContext dbContext) : IProductP
         string? translationsError = await CheckTranslationsAsync(steps, cancellationToken);
         if (translationsError is not null)
         {
-            return new ProductPlanStepsResult([], ProductPlanStepError.Translations, translationsError);
+            return new PlanStepsResult([], PlanStepError.Translations, translationsError);
         }
 
         int sortOrder = product.PlanSteps.Select(step => step.SortOrder).DefaultIfEmpty(-1).Max() + 1;
-        foreach (ProductPlanStep step in steps)
+        foreach (PlanStep step in steps)
         {
             step.Id = Guid.CreateVersion7();
             step.SortOrder = sortOrder++;
@@ -89,12 +89,12 @@ internal sealed class ProductPlanStepService(AppDbContext dbContext) : IProductP
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new ProductPlanStepsResult(steps);
+        return new PlanStepsResult(steps);
     }
 
-    public async Task<ProductPlanStepsResult> UpdateAsync(
+    public async Task<PlanStepsResult> UpdateAsync(
         Guid productId,
-        IReadOnlyList<ProductPlanStep> steps,
+        IReadOnlyList<PlanStep> steps,
         CancellationToken cancellationToken)
     {
         Product? product = await LoadProductAsync(productId, cancellationToken);
@@ -114,16 +114,16 @@ internal sealed class ProductPlanStepService(AppDbContext dbContext) : IProductP
         string? translationsError = await CheckTranslationsAsync(steps, cancellationToken);
         if (translationsError is not null)
         {
-            return new ProductPlanStepsResult([], ProductPlanStepError.Translations, translationsError);
+            return new PlanStepsResult([], PlanStepError.Translations, translationsError);
         }
 
-        List<ProductPlanStep> existingSteps =
+        List<PlanStep> existingSteps =
             [.. steps.Select(step => product.PlanSteps.First(productStep => productStep.Id == step.Id))];
 
         for (int index = 0; index < steps.Count; index++)
         {
-            ProductPlanStep step = steps[index];
-            ProductPlanStep existingStep = existingSteps[index];
+            PlanStep step = steps[index];
+            PlanStep existingStep = existingSteps[index];
             existingStep.Icon = step.Icon;
             existingStep.StartTime = step.StartTime;
             existingStep.EndTime = step.EndTime;
@@ -133,10 +133,10 @@ internal sealed class ProductPlanStepService(AppDbContext dbContext) : IProductP
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new ProductPlanStepsResult(existingSteps);
+        return new PlanStepsResult(existingSteps);
     }
 
-    public async Task<ProductPlanStepsResult> DeleteAsync(
+    public async Task<PlanStepsResult> DeleteAsync(
         Guid productId,
         IReadOnlyList<Guid> ids,
         CancellationToken cancellationToken)
@@ -157,7 +157,7 @@ internal sealed class ProductPlanStepService(AppDbContext dbContext) : IProductP
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new ProductPlanStepsResult([]);
+        return new PlanStepsResult([]);
     }
 
     private Task<Product?> LoadProductAsync(Guid productId, CancellationToken cancellationToken) =>
@@ -166,7 +166,7 @@ internal sealed class ProductPlanStepService(AppDbContext dbContext) : IProductP
             .SingleOrDefaultAsync(product => product.Id == productId, cancellationToken);
 
     private async Task<string?> CheckTranslationsAsync(
-        IReadOnlyList<ProductPlanStep> steps,
+        IReadOnlyList<PlanStep> steps,
         CancellationToken cancellationToken)
     {
         List<Language> languages = await dbContext.Languages.AsNoTracking().ToListAsync(cancellationToken);
@@ -208,16 +208,16 @@ internal sealed class ProductPlanStepService(AppDbContext dbContext) : IProductP
             : null;
     }
 
-    private static bool HasRequiredTexts(ProductPlanStep step, Language language)
+    private static bool HasRequiredTexts(PlanStep step, Language language)
     {
         bool used = language.IsDefault || step.Texts().Any(text => text.ContainsKey(language.Code));
 
         return !used || step.RequiredTexts().All(text => text.ContainsKey(language.Code));
     }
 
-    private static ProductPlanStepsResult ProductNotFound(Guid productId) =>
-        new([], ProductPlanStepError.ProductNotFound, $"Product {productId} not found.");
+    private static PlanStepsResult ProductNotFound(Guid productId) =>
+        new([], PlanStepError.ProductNotFound, $"Product {productId} not found.");
 
-    private static ProductPlanStepsResult StepsNotFound(List<Guid> missingIds) =>
-        new([], ProductPlanStepError.StepNotFound, $"Plan steps not found: {string.Join(", ", missingIds)}");
+    private static PlanStepsResult StepsNotFound(List<Guid> missingIds) =>
+        new([], PlanStepError.StepNotFound, $"Plan steps not found: {string.Join(", ", missingIds)}");
 }

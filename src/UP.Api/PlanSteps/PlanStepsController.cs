@@ -4,37 +4,37 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 using UP.Api.Ordering;
-using UP.Application.ProductPlanSteps;
+using UP.Application.PlanSteps;
 using UP.Domain.Products;
 
-namespace UP.Api.ProductPlanSteps;
+namespace UP.Api.PlanSteps;
 
 [ApiController]
-[Route(ProductPlanStepRoutes.Base)]
-public sealed class ProductPlanStepsController(IProductPlanStepService productPlanStepService) : ControllerBase
+[Route(PlanStepRoutes.Base)]
+public sealed class PlanStepsController(IPlanStepService planStepService) : ControllerBase
 {
-    private const int MaxProductPlanStepsPerRequest = 100;
+    private const int MaxPlanStepsPerRequest = 100;
 
     [HttpPost]
     [Authorize]
-    [ProducesResponseType<IReadOnlyList<ProductPlanStepResponse>>(StatusCodes.Status201Created)]
+    [ProducesResponseType<IReadOnlyList<PlanStepResponse>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<IReadOnlyList<ProductPlanStepResponse>>> Create(
+    public async Task<ActionResult<IReadOnlyList<PlanStepResponse>>> Create(
         Guid productId,
-        [MinLength(1), MaxLength(MaxProductPlanStepsPerRequest)] IReadOnlyList<CreateProductPlanStepRequest> requests,
+        [MinLength(1), MaxLength(MaxPlanStepsPerRequest)] IReadOnlyList<CreatePlanStepRequest> requests,
         CancellationToken cancellationToken)
     {
-        ProductPlanStepsResult result = await productPlanStepService.CreateAsync(
+        PlanStepsResult result = await planStepService.CreateAsync(
             productId,
-            [.. requests.Select(request => request.ToProductPlanStep())],
+            [.. requests.Select(request => request.ToPlanStep())],
             cancellationToken);
 
         return result switch
         {
             { Error: null } => StatusCode(StatusCodes.Status201Created, result.Items.ToResponses()),
-            { Error: ProductPlanStepError.ProductNotFound } => Problem(
+            { Error: PlanStepError.ProductNotFound } => Problem(
                 statusCode: StatusCodes.Status404NotFound,
                 detail: result.ErrorDetail),
             _ => Problem(statusCode: StatusCodes.Status400BadRequest, detail: result.ErrorDetail),
@@ -43,16 +43,16 @@ public sealed class ProductPlanStepsController(IProductPlanStepService productPl
 
     [HttpGet]
     [Authorize]
-    [ProducesResponseType<ProductPlanStepsPageResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<PlanStepsPageResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<ProductPlanStepsPageResponse>> GetAll(
+    public async Task<ActionResult<PlanStepsPageResponse>> GetAll(
         Guid productId,
-        [FromQuery] GetProductPlanStepsRequest request,
+        [FromQuery] GetPlanStepsRequest request,
         CancellationToken cancellationToken)
     {
-        ProductPlanStepsPage? page = await productPlanStepService.GetAllAsync(
+        PlanStepsPage? page = await planStepService.GetAllAsync(
             productId,
             request.First,
             request.Rows,
@@ -66,19 +66,19 @@ public sealed class ProductPlanStepsController(IProductPlanStepService productPl
         return Ok(page.ToResponse());
     }
 
-    [HttpGet(ProductPlanStepRoutes.ByIds)]
+    [HttpGet(PlanStepRoutes.ByIds)]
     [Authorize]
-    [ProducesResponseType<IReadOnlyList<ProductPlanStepResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<IReadOnlyList<PlanStepResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<IReadOnlyList<ProductPlanStepResponse>>> GetByIds(
+    public async Task<ActionResult<IReadOnlyList<PlanStepResponse>>> GetByIds(
         Guid productId,
-        [FromQuery, Required, MinLength(1), MaxLength(MaxProductPlanStepsPerRequest)] Guid[] ids,
+        [FromQuery, Required, MinLength(1), MaxLength(MaxPlanStepsPerRequest)] Guid[] ids,
         CancellationToken cancellationToken)
     {
         Guid[] requestedIds = [.. ids.Distinct()];
-        IReadOnlyList<ProductPlanStep>? steps = await productPlanStepService.GetByIdsAsync(
+        IReadOnlyList<PlanStep>? steps = await planStepService.GetByIdsAsync(
             productId,
             requestedIds,
             cancellationToken);
@@ -101,13 +101,13 @@ public sealed class ProductPlanStepsController(IProductPlanStepService productPl
 
     [HttpPut]
     [Authorize]
-    [ProducesResponseType<IReadOnlyList<ProductPlanStepResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<IReadOnlyList<PlanStepResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<IReadOnlyList<ProductPlanStepResponse>>> Update(
+    public async Task<ActionResult<IReadOnlyList<PlanStepResponse>>> Update(
         Guid productId,
-        [MinLength(1), MaxLength(MaxProductPlanStepsPerRequest)] IReadOnlyList<UpdateProductPlanStepRequest> requests,
+        [MinLength(1), MaxLength(MaxPlanStepsPerRequest)] IReadOnlyList<UpdatePlanStepRequest> requests,
         CancellationToken cancellationToken)
     {
         if (requests.DistinctBy(request => request.Id).Count() != requests.Count)
@@ -116,15 +116,15 @@ public sealed class ProductPlanStepsController(IProductPlanStepService productPl
             return ValidationProblem(ModelState);
         }
 
-        ProductPlanStepsResult result = await productPlanStepService.UpdateAsync(
+        PlanStepsResult result = await planStepService.UpdateAsync(
             productId,
-            [.. requests.Select(request => request.ToProductPlanStep())],
+            [.. requests.Select(request => request.ToPlanStep())],
             cancellationToken);
 
         return result switch
         {
             { Error: null } => Ok(result.Items.ToResponses()),
-            { Error: ProductPlanStepError.ProductNotFound or ProductPlanStepError.StepNotFound } => Problem(
+            { Error: PlanStepError.ProductNotFound or PlanStepError.StepNotFound } => Problem(
                 statusCode: StatusCodes.Status404NotFound,
                 detail: result.ErrorDetail),
             _ => Problem(statusCode: StatusCodes.Status400BadRequest, detail: result.ErrorDetail),
@@ -139,10 +139,10 @@ public sealed class ProductPlanStepsController(IProductPlanStepService productPl
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete(
         Guid productId,
-        [FromQuery, Required, MinLength(1), MaxLength(MaxProductPlanStepsPerRequest)] Guid[] ids,
+        [FromQuery, Required, MinLength(1), MaxLength(MaxPlanStepsPerRequest)] Guid[] ids,
         CancellationToken cancellationToken)
     {
-        ProductPlanStepsResult result = await productPlanStepService.DeleteAsync(
+        PlanStepsResult result = await planStepService.DeleteAsync(
             productId,
             [.. ids.Distinct()],
             cancellationToken);
@@ -155,7 +155,7 @@ public sealed class ProductPlanStepsController(IProductPlanStepService productPl
         return NoContent();
     }
 
-    [HttpPut(ProductPlanStepRoutes.Order)]
+    [HttpPut(PlanStepRoutes.Order)]
     [Authorize]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
@@ -166,7 +166,7 @@ public sealed class ProductPlanStepsController(IProductPlanStepService productPl
         MoveRequest request,
         CancellationToken cancellationToken)
     {
-        if (!await productPlanStepService.MoveAsync(productId, request.Id, request.TargetId, cancellationToken))
+        if (!await planStepService.MoveAsync(productId, request.Id, request.TargetId, cancellationToken))
         {
             return Problem(
                 statusCode: StatusCodes.Status404NotFound,

@@ -1,6 +1,6 @@
-namespace UP.Api.ProductPlanSteps;
+namespace UP.Api.PlanSteps;
 
-public sealed record ProductPlanStepResponse(
+public sealed record PlanStepResponse(
     Guid Id,
     int SortOrder,
     string Icon,

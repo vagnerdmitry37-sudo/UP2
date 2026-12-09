@@ -2,10 +2,9 @@ using System.ComponentModel.DataAnnotations;
 
 using UP.Api.Translations;
 
-namespace UP.Api.ProductPlanSteps;
+namespace UP.Api.PlanSteps;
 
-public sealed record UpdateProductPlanStepRequest(
-    Guid Id,
+public sealed record CreatePlanStepRequest(
     [Required, MaxLength(50), RegularExpression("^[a-z0-9-]+$")] string Icon,
     TimeOnly? StartTime,
     TimeOnly? EndTime,

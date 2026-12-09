@@ -2,7 +2,7 @@ using UP.Domain.Ordering;
 
 namespace UP.Domain.Products;
 
-public sealed class ProductPlanStep : ISortable
+public sealed class PlanStep : ISortable
 {
     public Guid Id { get; set; }
 

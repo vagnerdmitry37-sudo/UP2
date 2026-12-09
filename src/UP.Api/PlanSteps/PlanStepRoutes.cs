@@ -1,6 +1,6 @@
-namespace UP.Api.ProductPlanSteps;
+namespace UP.Api.PlanSteps;
 
-internal static class ProductPlanStepRoutes
+internal static class PlanStepRoutes
 {
     public const string Base = "api/products/{productId:guid}/plan-steps";
 

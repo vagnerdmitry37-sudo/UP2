@@ -3,16 +3,16 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 using UP.Domain.Products;
 
-namespace UP.Infrastructure.ProductPlanSteps;
+namespace UP.Infrastructure.PlanSteps;
 
-internal sealed class ProductPlanStepConfiguration : IEntityTypeConfiguration<ProductPlanStep>
+internal sealed class PlanStepConfiguration : IEntityTypeConfiguration<PlanStep>
 {
     private const int IconMaxLength = 50;
     private const string TextColumnType = "hstore";
 
-    public void Configure(EntityTypeBuilder<ProductPlanStep> builder)
+    public void Configure(EntityTypeBuilder<PlanStep> builder)
     {
-        builder.ToTable("ProductPlanSteps");
+        builder.ToTable("PlanSteps");
 
         builder.HasKey(step => step.Id);
         builder.Property(step => step.Id).ValueGeneratedNever();

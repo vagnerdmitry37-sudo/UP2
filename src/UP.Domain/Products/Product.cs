@@ -38,7 +38,7 @@ public sealed class Product : ISortable
 
     public List<ProductVehicle> Vehicles { get; set; } = [];
 
-    public List<ProductPlanStep> PlanSteps { get; set; } = [];
+    public List<PlanStep> PlanSteps { get; set; } = [];
 
     public Schedule? Schedule { get; set; }
 

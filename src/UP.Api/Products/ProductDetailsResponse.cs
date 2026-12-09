@@ -1,6 +1,6 @@
 using UP.Api.Images;
 using UP.Api.MeetingPoints;
-using UP.Api.ProductPlanSteps;
+using UP.Api.PlanSteps;
 using UP.Api.Vehicles;
 using UP.Domain.Products;
 
@@ -23,4 +23,4 @@ public sealed record ProductDetailsResponse(
     IReadOnlyList<ImageResponse> Images,
     IReadOnlyList<MeetingPointDetailsResponse> MeetingPoints,
     IReadOnlyList<VehicleDetailsResponse> Vehicles,
-    IReadOnlyList<ProductPlanStepResponse> PlanSteps);
+    IReadOnlyList<PlanStepResponse> PlanSteps);

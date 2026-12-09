@@ -1625,7 +1625,7 @@
     "/api/products/{productId}/plan-steps": {
       "post": {
         "tags": [
-          "ProductPlanSteps"
+          "PlanSteps"
         ],
         "parameters": [
           {
@@ -1646,7 +1646,7 @@
                 "minItems": 1,
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/CreateProductPlanStepRequest"
+                  "$ref": "#/components/schemas/CreatePlanStepRequest"
                 }
               }
             },
@@ -1656,7 +1656,7 @@
                 "minItems": 1,
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/CreateProductPlanStepRequest"
+                  "$ref": "#/components/schemas/CreatePlanStepRequest"
                 }
               }
             },
@@ -1666,7 +1666,7 @@
                 "minItems": 1,
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/CreateProductPlanStepRequest"
+                  "$ref": "#/components/schemas/CreatePlanStepRequest"
                 }
               }
             }
@@ -1681,7 +1681,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ProductPlanStepResponse"
+                    "$ref": "#/components/schemas/PlanStepResponse"
                   }
                 }
               },
@@ -1689,7 +1689,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ProductPlanStepResponse"
+                    "$ref": "#/components/schemas/PlanStepResponse"
                   }
                 }
               },
@@ -1697,7 +1697,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ProductPlanStepResponse"
+                    "$ref": "#/components/schemas/PlanStepResponse"
                   }
                 }
               }
@@ -1767,7 +1767,7 @@
       },
       "get": {
         "tags": [
-          "ProductPlanSteps"
+          "PlanSteps"
         ],
         "parameters": [
           {
@@ -1802,17 +1802,17 @@
             "content": {
               "text/plain": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProductPlanStepsPageResponse"
+                  "$ref": "#/components/schemas/PlanStepsPageResponse"
                 }
               },
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProductPlanStepsPageResponse"
+                  "$ref": "#/components/schemas/PlanStepsPageResponse"
                 }
               },
               "text/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ProductPlanStepsPageResponse"
+                  "$ref": "#/components/schemas/PlanStepsPageResponse"
                 }
               }
             }
@@ -1881,7 +1881,7 @@
       },
       "put": {
         "tags": [
-          "ProductPlanSteps"
+          "PlanSteps"
         ],
         "parameters": [
           {
@@ -1902,7 +1902,7 @@
                 "minItems": 1,
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/UpdateProductPlanStepRequest"
+                  "$ref": "#/components/schemas/UpdatePlanStepRequest"
                 }
               }
             },
@@ -1912,7 +1912,7 @@
                 "minItems": 1,
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/UpdateProductPlanStepRequest"
+                  "$ref": "#/components/schemas/UpdatePlanStepRequest"
                 }
               }
             },
@@ -1922,7 +1922,7 @@
                 "minItems": 1,
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/UpdateProductPlanStepRequest"
+                  "$ref": "#/components/schemas/UpdatePlanStepRequest"
                 }
               }
             }
@@ -1937,7 +1937,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ProductPlanStepResponse"
+                    "$ref": "#/components/schemas/PlanStepResponse"
                   }
                 }
               },
@@ -1945,7 +1945,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ProductPlanStepResponse"
+                    "$ref": "#/components/schemas/PlanStepResponse"
                   }
                 }
               },
@@ -1953,7 +1953,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ProductPlanStepResponse"
+                    "$ref": "#/components/schemas/PlanStepResponse"
                   }
                 }
               }
@@ -2023,7 +2023,7 @@
       },
       "delete": {
         "tags": [
-          "ProductPlanSteps"
+          "PlanSteps"
         ],
         "parameters": [
           {
@@ -2120,7 +2120,7 @@
     "/api/products/{productId}/plan-steps/by-ids": {
       "get": {
         "tags": [
-          "ProductPlanSteps"
+          "PlanSteps"
         ],
         "parameters": [
           {
@@ -2155,7 +2155,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ProductPlanStepResponse"
+                    "$ref": "#/components/schemas/PlanStepResponse"
                   }
                 }
               },
@@ -2163,7 +2163,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ProductPlanStepResponse"
+                    "$ref": "#/components/schemas/PlanStepResponse"
                   }
                 }
               },
@@ -2171,7 +2171,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/ProductPlanStepResponse"
+                    "$ref": "#/components/schemas/PlanStepResponse"
                   }
                 }
               }
@@ -2243,7 +2243,7 @@
     "/api/products/{productId}/plan-steps/order": {
       "put": {
         "tags": [
-          "ProductPlanSteps"
+          "PlanSteps"
         ],
         "parameters": [
           {
@@ -7670,7 +7670,7 @@
           }
         }
       },
-      "CreateProductPlanStepRequest": {
+      "CreatePlanStepRequest": {
         "required": [
           "icon",
           "startTime",
@@ -8421,6 +8421,83 @@
           }
         }
       },
+      "PlanStepResponse": {
+        "required": [
+          "id",
+          "sortOrder",
+          "icon",
+          "startTime",
+          "endTime",
+          "time",
+          "title",
+          "description"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sortOrder": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "startTime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "time"
+          },
+          "endTime": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "time"
+          },
+          "time": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "title": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PlanStepsPageResponse": {
+        "required": [
+          "items",
+          "totalRecords"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanStepResponse"
+            }
+          },
+          "totalRecords": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "PricingType": {
         "enum": [
           "PerPerson",
@@ -8573,85 +8650,8 @@
           "planSteps": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/ProductPlanStepResponse"
+              "$ref": "#/components/schemas/PlanStepResponse"
             }
-          }
-        }
-      },
-      "ProductPlanStepResponse": {
-        "required": [
-          "id",
-          "sortOrder",
-          "icon",
-          "startTime",
-          "endTime",
-          "time",
-          "title",
-          "description"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "sortOrder": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "icon": {
-            "type": "string"
-          },
-          "startTime": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "time"
-          },
-          "endTime": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "time"
-          },
-          "time": {
-            "type": [
-              "null",
-              "string"
-            ]
-          },
-          "title": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            }
-          },
-          "description": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            }
-          }
-        }
-      },
-      "ProductPlanStepsPageResponse": {
-        "required": [
-          "items",
-          "totalRecords"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/ProductPlanStepResponse"
-            }
-          },
-          "totalRecords": {
-            "type": "integer",
-            "format": "int32"
           }
         }
       },
@@ -9279,7 +9279,7 @@
           }
         }
       },
-      "UpdateProductPlanStepRequest": {
+      "UpdatePlanStepRequest": {
         "required": [
           "id",
           "icon",
@@ -9713,7 +9713,7 @@
       "name": "Products"
     },
     {
-      "name": "ProductPlanSteps"
+      "name": "PlanSteps"
     },
     {
       "name": "Orders"

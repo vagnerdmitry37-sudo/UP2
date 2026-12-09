@@ -479,6 +479,43 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.ToTable("OrderItems", (string)null);
                 });
 
+            modelBuilder.Entity("UP.Domain.Products.PlanStep", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Dictionary<string, string>>("Description")
+                        .IsRequired()
+                        .HasColumnType("hstore");
+
+                    b.Property<TimeOnly?>("EndTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<string>("Icon")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<TimeOnly?>("StartTime")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<Dictionary<string, string>>("Title")
+                        .IsRequired()
+                        .HasColumnType("hstore");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("PlanSteps", (string)null);
+                });
+
             modelBuilder.Entity("UP.Domain.Products.Product", b =>
                 {
                     b.Property<Guid>("Id")
@@ -566,43 +603,6 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.HasIndex("MeetingPointId");
 
                     b.ToTable("ProductMeetingPoints", (string)null);
-                });
-
-            modelBuilder.Entity("UP.Domain.Products.ProductPlanStep", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
-                    b.Property<Dictionary<string, string>>("Description")
-                        .IsRequired()
-                        .HasColumnType("hstore");
-
-                    b.Property<TimeOnly?>("EndTime")
-                        .HasColumnType("time without time zone");
-
-                    b.Property<string>("Icon")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<Guid>("ProductId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("SortOrder")
-                        .HasColumnType("integer");
-
-                    b.Property<TimeOnly?>("StartTime")
-                        .HasColumnType("time without time zone");
-
-                    b.Property<Dictionary<string, string>>("Title")
-                        .IsRequired()
-                        .HasColumnType("hstore");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ProductId");
-
-                    b.ToTable("ProductPlanSteps", (string)null);
                 });
 
             modelBuilder.Entity("UP.Domain.Products.ProductPrice", b =>
@@ -909,6 +909,15 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("UP.Domain.Products.PlanStep", b =>
+                {
+                    b.HasOne("UP.Domain.Products.Product", null)
+                        .WithMany("PlanSteps")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("UP.Domain.Products.ProductMeetingPoint", b =>
                 {
                     b.HasOne("UP.Domain.MeetingPoints.MeetingPoint", "MeetingPoint")
@@ -924,15 +933,6 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("MeetingPoint");
-                });
-
-            modelBuilder.Entity("UP.Domain.Products.ProductPlanStep", b =>
-                {
-                    b.HasOne("UP.Domain.Products.Product", null)
-                        .WithMany("PlanSteps")
-                        .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("UP.Domain.Products.ProductPrice", b =>

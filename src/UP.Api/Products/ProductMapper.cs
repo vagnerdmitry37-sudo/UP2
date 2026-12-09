@@ -1,7 +1,7 @@
 using Riok.Mapperly.Abstractions;
 
 using UP.Api.MeetingPoints;
-using UP.Api.ProductPlanSteps;
+using UP.Api.PlanSteps;
 using UP.Api.Vehicles;
 using UP.Application.MeetingPoints;
 using UP.Application.Products;
@@ -121,7 +121,7 @@ internal static partial class ProductMapper
     private static IReadOnlyList<MeetingPointDetailsResponse> ToMeetingPointResponses(
         IReadOnlyList<MeetingPointDetails> meetingPoints) => meetingPoints.ToResponses();
 
-    private static IReadOnlyList<ProductPlanStepResponse> ToPlanStepResponses(List<ProductPlanStep> steps) =>
+    private static IReadOnlyList<PlanStepResponse> ToPlanStepResponses(List<PlanStep> steps) =>
         [.. steps.OrderBy(step => step.SortOrder).ThenBy(step => step.Id).Select(step => step.ToResponse())];
 
     [MapperIgnoreTarget(nameof(ProductPrice.ProductId))]
