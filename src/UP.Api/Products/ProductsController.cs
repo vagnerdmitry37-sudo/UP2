@@ -173,6 +173,33 @@ public sealed class ProductsController(IProductService productService) : Control
         return Ok(updated.ToResponses());
     }
 
+    [HttpPost(ProductRoutes.Copies)]
+    [Authorize]
+    [ProducesResponseType<IReadOnlyList<ProductDetailsResponse>>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IReadOnlyList<ProductDetailsResponse>>> Copy(
+        [FromQuery, Required, MinLength(1), MaxLength(MaxProductsPerRequest)] Guid[] ids,
+        CancellationToken cancellationToken)
+    {
+        CopyProductsResult result = await productService.CopyAsync([.. ids.Distinct()], cancellationToken);
+
+        if (result.MissingIds.Count > 0)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                detail: $"Products not found: {string.Join(", ", result.MissingIds)}");
+        }
+
+        IReadOnlyList<ProductDetails> copies = await productService.GetByIdsAsync(
+            [.. result.Created.Select(product => product.Id)],
+            publishedOnly: false,
+            cancellationToken);
+
+        return StatusCode(StatusCodes.Status201Created, copies.ToResponses());
+    }
+
     [HttpDelete]
     [Authorize]
     [ProducesResponseType(StatusCodes.Status204NoContent)]

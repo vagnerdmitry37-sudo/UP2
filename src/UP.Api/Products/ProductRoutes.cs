@@ -7,4 +7,6 @@ internal static class ProductRoutes
     public const string ByIds = "by-ids";
 
     public const string Order = "order";
+
+    public const string Copies = "copies";
 }

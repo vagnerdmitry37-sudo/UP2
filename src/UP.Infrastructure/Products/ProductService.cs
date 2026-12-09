@@ -21,6 +21,7 @@ namespace UP.Infrastructure.Products;
 internal sealed class ProductService(AppDbContext dbContext, IImageService imageService) : IProductService
 {
     private const string LikeEscape = @"\";
+    private const string CopyNameSuffix = " (copy)";
 
     private static readonly Expression<Func<Product, decimal>> BasePrice = product => product.Prices
         .Where(price => price.Currency!.IsBase)
@@ -262,6 +263,54 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             null,
             [],
             []);
+    }
+
+    public async Task<CopyProductsResult> CopyAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken)
+    {
+        List<Product> sources = await dbContext.Products
+            .AsNoTracking()
+            .Include(product => product.Prices)
+            .Include(product => product.MeetingPoints)
+            .Include(product => product.Vehicles)
+            .Include(product => product.PlanSteps)
+            .Include(product => product.Schedule)
+            .Where(product => ids.Contains(product.Id))
+            .ToListAsync(cancellationToken);
+        List<Guid> missingIds = [.. ids.Except(sources.Select(product => product.Id))];
+
+        if (missingIds.Count > 0)
+        {
+            return new CopyProductsResult([], missingIds);
+        }
+
+        List<Product> copies = [.. ids.Select(id => sources.First(product => product.Id == id))];
+        int sortOrder = await SortOrdering.NextSortOrderAsync(dbContext.Products, cancellationToken);
+        foreach (Product copy in copies)
+        {
+            copy.Id = Guid.CreateVersion7();
+            copy.SortOrder = sortOrder++;
+            copy.Status = ProductStatus.Draft;
+            copy.Name = copy.Name.ToDictionary(text => text.Key, text => text.Value + CopyNameSuffix);
+            copy.Prices.ForEach(price => price.ProductId = copy.Id);
+            copy.MeetingPoints.ForEach(link => link.ProductId = copy.Id);
+            copy.Vehicles.ForEach(link => link.ProductId = copy.Id);
+            copy.PlanSteps.ForEach(step =>
+            {
+                step.Id = Guid.CreateVersion7();
+                step.ProductId = copy.Id;
+            });
+
+            if (copy.Schedule is not null)
+            {
+                copy.Schedule.Id = Guid.CreateVersion7();
+                copy.Schedule.ProductId = copy.Id;
+            }
+        }
+
+        dbContext.Products.AddRange(copies);
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        return new CopyProductsResult(copies, []);
     }
 
     public async Task<DeleteProductsResult> DeleteAsync(
