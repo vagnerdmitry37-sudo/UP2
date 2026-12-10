@@ -15,6 +15,13 @@ public interface IProductService
 
     Task<UpdateProductsResult> UpdateAsync(IReadOnlyList<Product> products, CancellationToken cancellationToken);
 
+    Task<ProductKeyFields?> GetKeyFieldsAsync(Guid id, CancellationToken cancellationToken);
+
+    Task<ProductKeyFields?> UpdateKeyFieldsAsync(
+        Guid id,
+        ProductStatus status,
+        CancellationToken cancellationToken);
+
     Task<CopyProductsResult> CopyAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken);
 
     Task<DeleteProductsResult> DeleteAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken);

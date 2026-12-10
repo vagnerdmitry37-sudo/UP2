@@ -9,4 +9,6 @@ internal static class ProductRoutes
     public const string Order = "order";
 
     public const string Copies = "copies";
+
+    public const string KeyFields = "api/products/{productId:guid}/key-fields";
 }

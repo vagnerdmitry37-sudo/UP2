@@ -15,7 +15,6 @@ internal static class ProductsApi
     public static JsonObject ValidProduct() => new()
     {
         ["type"] = "GroupExcursion",
-        ["status"] = "Published",
         ["name"] = new JsonObject { [IntegrationTest.DefaultLanguageCode] = "Old Town Walk" },
         ["seoDescription"] = new JsonObject { [IntegrationTest.DefaultLanguageCode] = "Three hours through the historic centre" },
         ["shortDescription"] = new JsonObject(),
@@ -55,6 +54,17 @@ internal static class ProductsApi
             $"{ProductsRoute}?{string.Join("&", ids.Select(id => $"ids={id}"))}",
             accessToken,
             products: null);
+
+    public static async Task PublishProductAsync(this HttpClient client, string accessToken, Guid id)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Put, $"{ProductsRoute}/{id}/key-fields")
+        {
+            Content = JsonContent.Create(new JsonObject { ["status"] = "Published" }),
+        };
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        HttpResponseMessage response = await client.SendAsync(request, CancellationToken);
+        response.EnsureSuccessStatusCode();
+    }
 
     public static Task<HttpResponseMessage> GetProductsAsync(this HttpClient client) =>
         client.GetAsync(ProductsRoute, CancellationToken);

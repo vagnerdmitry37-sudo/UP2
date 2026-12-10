@@ -19,7 +19,7 @@ internal static partial class ProductMapper
         Product product = new()
         {
             Type = request.Type,
-            Status = request.Status,
+            Status = ProductStatus.Draft,
             Name = request.Name,
             SeoDescription = request.SeoDescription,
             ShortDescription = request.ShortDescription,
@@ -41,7 +41,6 @@ internal static partial class ProductMapper
         {
             Type = request.Type,
             Id = request.Id,
-            Status = request.Status,
             Name = request.Name,
             SeoDescription = request.SeoDescription,
             ShortDescription = request.ShortDescription,
@@ -73,6 +72,10 @@ internal static partial class ProductMapper
     public static partial ProductDetailsResponse ToResponse(this ProductDetails details);
 
     public static partial IReadOnlyList<ProductDetailsResponse> ToResponses(this IReadOnlyList<ProductDetails> products);
+
+    public static ProductKeyFieldsResponse ToResponse(this ProductKeyFields keyFields) => new(
+        TranslatedTexts.InLanguage(keyFields.Name, keyFields.DefaultLanguageCode),
+        keyFields.Status);
 
     public static ProductsQuery ToQuery(this GetProductsRequest request, bool publishedOnly) => new(
         request.First,

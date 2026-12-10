@@ -107,10 +107,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
                 || EF.Functions.ILike(TranslatedTextFunctions.AllLanguages(product.ShortDescription), pattern, LikeEscape));
         }
 
-        string defaultLanguageCode = await dbContext.Languages
-            .Where(language => language.IsDefault)
-            .Select(language => language.Code)
-            .FirstOrDefaultAsync(cancellationToken) ?? string.Empty;
+        string defaultLanguageCode = await DefaultLanguageCodeAsync(cancellationToken);
 
         int totalRecords = await matching.CountAsync(cancellationToken);
         List<Product> items = await Sort(matching, query.SortField, query.SortOrder, defaultLanguageCode)
@@ -247,6 +244,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
         {
             Product product = products.First(product => product.Id == existingProduct.Id);
             product.SortOrder = existingProduct.SortOrder;
+            product.Status = existingProduct.Status;
             dbContext.Entry(existingProduct).CurrentValues.SetValues(product);
             ReplacePrices(existingProduct, product.Prices, currencies);
             ReplaceMeetingPoints(existingProduct, product.MeetingPoints);
@@ -263,6 +261,38 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             null,
             [],
             []);
+    }
+
+    public async Task<ProductKeyFields?> GetKeyFieldsAsync(Guid id, CancellationToken cancellationToken)
+    {
+        Product? product = await dbContext.Products
+            .AsNoTracking()
+            .SingleOrDefaultAsync(product => product.Id == id, cancellationToken);
+
+        if (product is null)
+        {
+            return null;
+        }
+
+        return new ProductKeyFields(product.Name, product.Status, await DefaultLanguageCodeAsync(cancellationToken));
+    }
+
+    public async Task<ProductKeyFields?> UpdateKeyFieldsAsync(
+        Guid id,
+        ProductStatus status,
+        CancellationToken cancellationToken)
+    {
+        Product? product = await dbContext.Products.FindAsync([id], cancellationToken);
+
+        if (product is null)
+        {
+            return null;
+        }
+
+        product.Status = status;
+        await dbContext.SaveChangesAsync(cancellationToken);
+
+        return new ProductKeyFields(product.Name, product.Status, await DefaultLanguageCodeAsync(cancellationToken));
     }
 
     public async Task<CopyProductsResult> CopyAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken)
@@ -346,6 +376,12 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
 
         return new DeleteProductsResult([], []);
     }
+
+    private async Task<string> DefaultLanguageCodeAsync(CancellationToken cancellationToken) =>
+        await dbContext.Languages
+            .Where(language => language.IsDefault)
+            .Select(language => language.Code)
+            .FirstOrDefaultAsync(cancellationToken) ?? string.Empty;
 
     private async Task AddCalculatedPricesAsync(List<Product> products, CancellationToken cancellationToken)
     {

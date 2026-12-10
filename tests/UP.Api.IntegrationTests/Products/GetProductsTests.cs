@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text.Json.Nodes;
 
 using UP.Api.IntegrationTests.TestHost;
 
@@ -12,9 +11,8 @@ public sealed class GetProductsTests(ApiFactory factory) : IntegrationTest(facto
     {
         string accessToken = await SignInAsync();
         Guid published = await Client.CreateProductAsync(accessToken, ProductsApi.ValidProduct());
-        JsonObject draft = ProductsApi.ValidProduct();
-        draft["status"] = "Draft";
-        await Client.CreateProductAsync(accessToken, draft);
+        await Client.CreateProductAsync(accessToken, ProductsApi.ValidProduct());
+        await Client.PublishProductAsync(accessToken, published);
 
         HttpResponseMessage response = await CreateClientWithoutCookies().GetProductsAsync();
 
