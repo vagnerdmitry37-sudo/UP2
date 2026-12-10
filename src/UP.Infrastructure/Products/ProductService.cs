@@ -21,7 +21,7 @@ namespace UP.Infrastructure.Products;
 internal sealed class ProductService(AppDbContext dbContext, IImageService imageService) : IProductService
 {
     private const string LikeEscape = @"\";
-    private const string CopyNameSuffix = " (copy)";
+    private const string CopyNamePrefix = "(copy) ";
 
     private static readonly Expression<Func<Product, decimal>> BasePrice = product => product.Prices
         .Where(price => price.Currency!.IsBase)
@@ -290,7 +290,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             copy.Id = Guid.CreateVersion7();
             copy.SortOrder = sortOrder++;
             copy.Status = ProductStatus.Draft;
-            copy.Name = copy.Name.ToDictionary(text => text.Key, text => text.Value + CopyNameSuffix);
+            copy.Name = copy.Name.ToDictionary(text => text.Key, text => text.Value.StartsWith(CopyNamePrefix, StringComparison.Ordinal) ? text.Value : CopyNamePrefix + text.Value);
             copy.Prices.ForEach(price => price.ProductId = copy.Id);
             copy.MeetingPoints.ForEach(link => link.ProductId = copy.Id);
             copy.Vehicles.ForEach(link => link.ProductId = copy.Id);
