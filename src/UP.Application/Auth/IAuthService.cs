@@ -2,7 +2,7 @@ namespace UP.Application.Auth;
 
 public interface IAuthService
 {
-    Task<RegistrationResult> RegisterAsync(string email, string password);
+    Task<RegistrationResult> RegisterAsync(string firstName, string lastName, string email, string password);
 
     Task<AuthTokens?> LoginAsync(string email, string password, CancellationToken cancellationToken);
 }

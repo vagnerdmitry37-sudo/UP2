@@ -9178,11 +9178,19 @@
       },
       "RegisterRequest": {
         "required": [
+          "firstName",
+          "lastName",
           "email",
           "password"
         ],
         "type": "object",
         "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
           "email": {
             "type": "string"
           },

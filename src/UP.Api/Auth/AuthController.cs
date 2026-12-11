@@ -16,7 +16,11 @@ public sealed class AuthController(IAuthService authService, IRefreshTokenServic
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> Register(RegisterRequest request)
     {
-        RegistrationResult result = await authService.RegisterAsync(request.Email, request.Password);
+        RegistrationResult result = await authService.RegisterAsync(
+            request.FirstName,
+            request.LastName,
+            request.Email,
+            request.Password);
 
         if (result.Succeeded)
         {

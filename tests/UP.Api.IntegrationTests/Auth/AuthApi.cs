@@ -17,7 +17,7 @@ internal static class AuthApi
     private static CancellationToken CancellationToken => TestContext.Current.CancellationToken;
 
     public static Task<HttpResponseMessage> RegisterAsync(this HttpClient client, string email, string password) =>
-        client.PostAsJsonAsync(RegisterRoute, new { email, password }, CancellationToken);
+        client.PostAsJsonAsync(RegisterRoute, new { firstName = "Jane", lastName = "Doe", email, password }, CancellationToken);
 
     public static Task<HttpResponseMessage> LoginAsync(this HttpClient client, string email, string password) =>
         client.PostAsJsonAsync(LoginRoute, new { email, password }, CancellationToken);

@@ -18,10 +18,18 @@ internal sealed class AuthService(
     private static readonly string DummyPasswordHash =
         new PasswordHasher<ApplicationUser>().HashPassword(new ApplicationUser(), "dummy-password-for-timing");
 
-    public async Task<RegistrationResult> RegisterAsync(string email, string password)
+    public async Task<RegistrationResult> RegisterAsync(string firstName, string lastName, string email, string password)
     {
         DateTimeOffset now = timeProvider.GetUtcNow();
-        var user = new ApplicationUser { Id = Guid.CreateVersion7(now), UserName = email, Email = email, CreatedAt = now };
+        var user = new ApplicationUser
+        {
+            Id = Guid.CreateVersion7(now),
+            FirstName = firstName,
+            LastName = lastName,
+            UserName = email,
+            Email = email,
+            CreatedAt = now,
+        };
 
         IdentityResult result = await userManager.CreateAsync(user, password);
         if (result.Succeeded)
