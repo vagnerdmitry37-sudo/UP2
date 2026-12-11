@@ -10,5 +10,5 @@ internal static class ProductRoutes
 
     public const string Copies = "copies";
 
-    public const string KeyFields = "api/products/{productId:guid}/key-fields";
+    public const string Status = "{id:guid}/status";
 }

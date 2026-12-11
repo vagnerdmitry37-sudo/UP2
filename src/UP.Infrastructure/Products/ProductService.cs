@@ -263,36 +263,19 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             []);
     }
 
-    public async Task<ProductKeyFields?> GetKeyFieldsAsync(Guid id, CancellationToken cancellationToken)
-    {
-        Product? product = await dbContext.Products
-            .AsNoTracking()
-            .SingleOrDefaultAsync(product => product.Id == id, cancellationToken);
-
-        if (product is null)
-        {
-            return null;
-        }
-
-        return new ProductKeyFields(product.Name, product.Status, await DefaultLanguageCodeAsync(cancellationToken));
-    }
-
-    public async Task<ProductKeyFields?> UpdateKeyFieldsAsync(
-        Guid id,
-        ProductStatus status,
-        CancellationToken cancellationToken)
+    public async Task<bool> UpdateStatusAsync(Guid id, ProductStatus status, CancellationToken cancellationToken)
     {
         Product? product = await dbContext.Products.FindAsync([id], cancellationToken);
 
         if (product is null)
         {
-            return null;
+            return false;
         }
 
         product.Status = status;
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new ProductKeyFields(product.Name, product.Status, await DefaultLanguageCodeAsync(cancellationToken));
+        return true;
     }
 
     public async Task<CopyProductsResult> CopyAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken)

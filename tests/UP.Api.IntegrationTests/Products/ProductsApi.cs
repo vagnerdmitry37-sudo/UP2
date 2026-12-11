@@ -57,7 +57,7 @@ internal static class ProductsApi
 
     public static async Task PublishProductAsync(this HttpClient client, string accessToken, Guid id)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Put, $"{ProductsRoute}/{id}/key-fields")
+        using var request = new HttpRequestMessage(HttpMethod.Put, $"{ProductsRoute}/{id}/status")
         {
             Content = JsonContent.Create(new JsonObject { ["status"] = "Published" }),
         };

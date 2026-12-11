@@ -1,7 +1,6 @@
 using Riok.Mapperly.Abstractions;
 
 using UP.Api.MeetingPoints;
-using UP.Api.Products.KeyFields;
 using UP.Api.Products.PlanSteps;
 using UP.Api.Vehicles;
 using UP.Application.MeetingPoints;
@@ -73,10 +72,6 @@ internal static partial class ProductMapper
     public static partial ProductDetailsResponse ToResponse(this ProductDetails details);
 
     public static partial IReadOnlyList<ProductDetailsResponse> ToResponses(this IReadOnlyList<ProductDetails> products);
-
-    public static ProductKeyFieldsResponse ToResponse(this ProductKeyFields keyFields) => new(
-        TranslatedTexts.InLanguage(keyFields.Name, keyFields.DefaultLanguageCode),
-        keyFields.Status);
 
     public static ProductsQuery ToQuery(this GetProductsRequest request, bool publishedOnly) => new(
         request.First,

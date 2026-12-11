@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 using UP.Domain.Products;
 
-namespace UP.Api.Products.KeyFields;
+namespace UP.Api.Products;
 
-public sealed record UpdateProductKeyFieldsRequest(
+public sealed record UpdateProductStatusRequest(
     [EnumDataType(typeof(ProductStatus))] ProductStatus Status);

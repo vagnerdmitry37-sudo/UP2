@@ -173,6 +173,25 @@ public sealed class ProductsController(IProductService productService) : Control
         return Ok(updated.ToResponses());
     }
 
+    [HttpPut(ProductRoutes.Status)]
+    [Authorize]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateStatus(
+        Guid id,
+        UpdateProductStatusRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!await productService.UpdateStatusAsync(id, request.Status, cancellationToken))
+        {
+            return Problem(statusCode: StatusCodes.Status404NotFound, detail: $"Product {id} not found.");
+        }
+
+        return NoContent();
+    }
+
     [HttpPost(ProductRoutes.Copies)]
     [Authorize]
     [ProducesResponseType<IReadOnlyList<ProductDetailsResponse>>(StatusCodes.Status201Created)]
