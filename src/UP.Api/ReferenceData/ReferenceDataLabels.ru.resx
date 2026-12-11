@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ProductType_GroupExcursion" xml:space="preserve">
+    <value>Групповая экскурсия</value>
+  </data>
+  <data name="ProductType_IndividualExcursion" xml:space="preserve">
+    <value>Индивидуальная экскурсия</value>
+  </data>
+  <data name="ProductType_IndividualTransfer" xml:space="preserve">
+    <value>Индивидуальный трансфер</value>
+  </data>
+  <data name="ProductType_GroupTransfer" xml:space="preserve">
+    <value>Групповой трансфер</value>
+  </data>
+  <data name="ProductStatus_Draft" xml:space="preserve">
+    <value>Черновик</value>
+  </data>
+  <data name="ProductStatus_Published" xml:space="preserve">
+    <value>Опубликован</value>
+  </data>
+  <data name="ProductStatus_Archived" xml:space="preserve">
+    <value>В архиве</value>
+  </data>
+  <data name="OrderStatus_Pending" xml:space="preserve">
+    <value>Ожидает</value>
+  </data>
+  <data name="OrderStatus_Confirmed" xml:space="preserve">
+    <value>Подтверждён</value>
+  </data>
+  <data name="OrderStatus_Cancelled" xml:space="preserve">
+    <value>Отменён</value>
+  </data>
+  <data name="OrderStatus_Completed" xml:space="preserve">
+    <value>Завершён</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Светлая</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Тёмная</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Системная</value>
+  </data>
+  <data name="DayOfWeek_Monday" xml:space="preserve">
+    <value>Понедельник</value>
+  </data>
+  <data name="DayOfWeek_Tuesday" xml:space="preserve">
+    <value>Вторник</value>
+  </data>
+  <data name="DayOfWeek_Wednesday" xml:space="preserve">
+    <value>Среда</value>
+  </data>
+  <data name="DayOfWeek_Thursday" xml:space="preserve">
+    <value>Четверг</value>
+  </data>
+  <data name="DayOfWeek_Friday" xml:space="preserve">
+    <value>Пятница</value>
+  </data>
+  <data name="DayOfWeek_Saturday" xml:space="preserve">
+    <value>Суббота</value>
+  </data>
+  <data name="DayOfWeek_Sunday" xml:space="preserve">
+    <value>Воскресенье</value>
+  </data>
+  <data name="ScheduleAvailability_EveryDay" xml:space="preserve">
+    <value>Каждый день</value>
+  </data>
+  <data name="ScheduleAvailability_Weekdays" xml:space="preserve">
+    <value>По дням недели</value>
+  </data>
+  <data name="ScheduleAvailability_Dates" xml:space="preserve">
+    <value>По конкретным датам</value>
+  </data>
+  <data name="UserStatus_Pending" xml:space="preserve">
+    <value>Ожидает</value>
+  </data>
+  <data name="UserStatus_Active" xml:space="preserve">
+    <value>Активен</value>
+  </data>
+  <data name="UserStatus_Inactive" xml:space="preserve">
+    <value>Неактивен</value>
+  </data>
+</root>

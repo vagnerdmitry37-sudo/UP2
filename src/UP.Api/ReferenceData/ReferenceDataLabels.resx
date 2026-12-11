@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ProductType_GroupExcursion" xml:space="preserve">
+    <value>Group excursion</value>
+  </data>
+  <data name="ProductType_IndividualExcursion" xml:space="preserve">
+    <value>Individual excursion</value>
+  </data>
+  <data name="ProductType_IndividualTransfer" xml:space="preserve">
+    <value>Individual transfer</value>
+  </data>
+  <data name="ProductType_GroupTransfer" xml:space="preserve">
+    <value>Group transfer</value>
+  </data>
+  <data name="ProductStatus_Draft" xml:space="preserve">
+    <value>Draft</value>
+  </data>
+  <data name="ProductStatus_Published" xml:space="preserve">
+    <value>Published</value>
+  </data>
+  <data name="ProductStatus_Archived" xml:space="preserve">
+    <value>Archived</value>
+  </data>
+  <data name="OrderStatus_Pending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="OrderStatus_Confirmed" xml:space="preserve">
+    <value>Confirmed</value>
+  </data>
+  <data name="OrderStatus_Cancelled" xml:space="preserve">
+    <value>Cancelled</value>
+  </data>
+  <data name="OrderStatus_Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="DayOfWeek_Monday" xml:space="preserve">
+    <value>Monday</value>
+  </data>
+  <data name="DayOfWeek_Tuesday" xml:space="preserve">
+    <value>Tuesday</value>
+  </data>
+  <data name="DayOfWeek_Wednesday" xml:space="preserve">
+    <value>Wednesday</value>
+  </data>
+  <data name="DayOfWeek_Thursday" xml:space="preserve">
+    <value>Thursday</value>
+  </data>
+  <data name="DayOfWeek_Friday" xml:space="preserve">
+    <value>Friday</value>
+  </data>
+  <data name="DayOfWeek_Saturday" xml:space="preserve">
+    <value>Saturday</value>
+  </data>
+  <data name="DayOfWeek_Sunday" xml:space="preserve">
+    <value>Sunday</value>
+  </data>
+  <data name="ScheduleAvailability_EveryDay" xml:space="preserve">
+    <value>Every day</value>
+  </data>
+  <data name="ScheduleAvailability_Weekdays" xml:space="preserve">
+    <value>Selected weekdays</value>
+  </data>
+  <data name="ScheduleAvailability_Dates" xml:space="preserve">
+    <value>Specific dates</value>
+  </data>
+  <data name="UserStatus_Pending" xml:space="preserve">
+    <value>Pending</value>
+  </data>
+  <data name="UserStatus_Active" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="UserStatus_Inactive" xml:space="preserve">
+    <value>Inactive</value>
+  </data>
+  <data name="InterfaceLanguage_English" xml:space="preserve">
+    <value>English</value>
+  </data>
+  <data name="InterfaceLanguage_Russian" xml:space="preserve">
+    <value>Русский</value>
+  </data>
+  <data name="InterfaceLanguage_Czech" xml:space="preserve">
+    <value>Čeština</value>
+  </data>
+</root>

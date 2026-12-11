@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="ProductType_GroupExcursion" xml:space="preserve">
+    <value>Skupinový výlet</value>
+  </data>
+  <data name="ProductType_IndividualExcursion" xml:space="preserve">
+    <value>Individuální výlet</value>
+  </data>
+  <data name="ProductType_IndividualTransfer" xml:space="preserve">
+    <value>Individuální transfer</value>
+  </data>
+  <data name="ProductType_GroupTransfer" xml:space="preserve">
+    <value>Skupinový transfer</value>
+  </data>
+  <data name="ProductStatus_Draft" xml:space="preserve">
+    <value>Koncept</value>
+  </data>
+  <data name="ProductStatus_Published" xml:space="preserve">
+    <value>Zveřejněno</value>
+  </data>
+  <data name="ProductStatus_Archived" xml:space="preserve">
+    <value>Archivováno</value>
+  </data>
+  <data name="OrderStatus_Pending" xml:space="preserve">
+    <value>Čeká</value>
+  </data>
+  <data name="OrderStatus_Confirmed" xml:space="preserve">
+    <value>Potvrzeno</value>
+  </data>
+  <data name="OrderStatus_Cancelled" xml:space="preserve">
+    <value>Zrušeno</value>
+  </data>
+  <data name="OrderStatus_Completed" xml:space="preserve">
+    <value>Dokončeno</value>
+  </data>
+  <data name="Theme_Light" xml:space="preserve">
+    <value>Světlý</value>
+  </data>
+  <data name="Theme_Dark" xml:space="preserve">
+    <value>Tmavý</value>
+  </data>
+  <data name="Theme_System" xml:space="preserve">
+    <value>Podle systému</value>
+  </data>
+  <data name="DayOfWeek_Monday" xml:space="preserve">
+    <value>Pondělí</value>
+  </data>
+  <data name="DayOfWeek_Tuesday" xml:space="preserve">
+    <value>Úterý</value>
+  </data>
+  <data name="DayOfWeek_Wednesday" xml:space="preserve">
+    <value>Středa</value>
+  </data>
+  <data name="DayOfWeek_Thursday" xml:space="preserve">
+    <value>Čtvrtek</value>
+  </data>
+  <data name="DayOfWeek_Friday" xml:space="preserve">
+    <value>Pátek</value>
+  </data>
+  <data name="DayOfWeek_Saturday" xml:space="preserve">
+    <value>Sobota</value>
+  </data>
+  <data name="DayOfWeek_Sunday" xml:space="preserve">
+    <value>Neděle</value>
+  </data>
+  <data name="ScheduleAvailability_EveryDay" xml:space="preserve">
+    <value>Každý den</value>
+  </data>
+  <data name="ScheduleAvailability_Weekdays" xml:space="preserve">
+    <value>Vybrané dny v týdnu</value>
+  </data>
+  <data name="ScheduleAvailability_Dates" xml:space="preserve">
+    <value>Konkrétní data</value>
+  </data>
+  <data name="UserStatus_Pending" xml:space="preserve">
+    <value>Čeká</value>
+  </data>
+  <data name="UserStatus_Active" xml:space="preserve">
+    <value>Aktivní</value>
+  </data>
+  <data name="UserStatus_Inactive" xml:space="preserve">
+    <value>Neaktivní</value>
+  </data>
+</root>

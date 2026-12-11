@@ -1897,6 +1897,16 @@
         "tags": [
           "ReferenceData"
         ],
+        "parameters": [
+          {
+            "name": "language",
+            "in": "query",
+            "schema": {
+              "default": "English",
+              "$ref": "#/components/schemas/InterfaceLanguage"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
@@ -1914,6 +1924,26 @@
               "text/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ReferenceDataResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
                 }
               }
             }
@@ -9515,6 +9545,28 @@
           }
         }
       },
+      "InterfaceLanguage": {
+        "enum": [
+          "English",
+          "Russian",
+          "Czech"
+        ]
+      },
+      "InterfaceLanguageOption": {
+        "required": [
+          "value",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/InterfaceLanguage"
+          },
+          "label": {
+            "type": "string"
+          }
+        }
+      },
       "JsonElement": { },
       "LoginRequest": {
         "required": [
@@ -10307,7 +10359,8 @@
           "themes",
           "daysOfWeek",
           "scheduleAvailabilities",
-          "userStatuses"
+          "userStatuses",
+          "interfaceLanguages"
         ],
         "type": "object",
         "properties": {
@@ -10351,6 +10404,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/UserStatusOption"
+            }
+          },
+          "interfaceLanguages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InterfaceLanguageOption"
             }
           }
         }
@@ -10988,12 +11047,16 @@
       },
       "UpdateUserSettingsRequest": {
         "required": [
-          "theme"
+          "theme",
+          "interfaceLanguage"
         ],
         "type": "object",
         "properties": {
           "theme": {
             "$ref": "#/components/schemas/Theme"
+          },
+          "interfaceLanguage": {
+            "$ref": "#/components/schemas/InterfaceLanguage"
           }
         }
       },
@@ -11142,12 +11205,16 @@
       },
       "UserSettingsResponse": {
         "required": [
-          "theme"
+          "theme",
+          "interfaceLanguage"
         ],
         "type": "object",
         "properties": {
           "theme": {
             "$ref": "#/components/schemas/Theme"
+          },
+          "interfaceLanguage": {
+            "$ref": "#/components/schemas/InterfaceLanguage"
           }
         }
       },

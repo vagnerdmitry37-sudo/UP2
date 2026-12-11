@@ -30,6 +30,7 @@ internal sealed class UserSettingsService(AppDbContext dbContext) : IUserSetting
         }
 
         existingSettings.Theme = settings.Theme;
+        existingSettings.InterfaceLanguage = settings.InterfaceLanguage;
         await dbContext.SaveChangesAsync(cancellationToken);
 
         return existingSettings;

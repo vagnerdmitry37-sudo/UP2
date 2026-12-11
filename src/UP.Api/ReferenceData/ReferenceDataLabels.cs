@@ -1,72 +1,24 @@
-using UP.Domain.Orders;
-using UP.Domain.Products;
-using UP.Domain.Schedules;
+using System.Globalization;
+using System.Resources;
+
 using UP.Domain.Settings;
-using UP.Domain.Users;
 
 namespace UP.Api.ReferenceData;
 
 internal static class ReferenceDataLabels
 {
-    public static string Label(this ProductType type) => type switch
-    {
-        ProductType.GroupExcursion => "Group excursion",
-        ProductType.IndividualExcursion => "Individual excursion",
-        ProductType.IndividualTransfer => "Individual transfer",
-        ProductType.GroupTransfer => "Group transfer",
-        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
-    };
+    private static readonly ResourceManager Resources = new(typeof(ReferenceDataLabels));
 
-    public static string Label(this ProductStatus status) => status switch
-    {
-        ProductStatus.Draft => "Draft",
-        ProductStatus.Published => "Published",
-        ProductStatus.Archived => "Archived",
-        _ => throw new ArgumentOutOfRangeException(nameof(status), status, null),
-    };
+    public static string Label<TEnum>(this TEnum value, InterfaceLanguage language = InterfaceLanguage.English)
+        where TEnum : struct, Enum =>
+        Resources.GetString($"{typeof(TEnum).Name}_{value}", Culture(language))
+            ?? throw new ArgumentOutOfRangeException(nameof(value), value, null);
 
-    public static string Label(this OrderStatus status) => status switch
+    private static CultureInfo Culture(InterfaceLanguage language) => language switch
     {
-        OrderStatus.Pending => "Pending",
-        OrderStatus.Confirmed => "Confirmed",
-        OrderStatus.Cancelled => "Cancelled",
-        OrderStatus.Completed => "Completed",
-        _ => throw new ArgumentOutOfRangeException(nameof(status), status, null),
-    };
-
-    public static string Label(this Theme theme) => theme switch
-    {
-        Theme.Light => "Light",
-        Theme.Dark => "Dark",
-        Theme.System => "System",
-        _ => throw new ArgumentOutOfRangeException(nameof(theme), theme, null),
-    };
-
-    public static string Label(this DayOfWeek day) => day switch
-    {
-        DayOfWeek.Monday => "Monday",
-        DayOfWeek.Tuesday => "Tuesday",
-        DayOfWeek.Wednesday => "Wednesday",
-        DayOfWeek.Thursday => "Thursday",
-        DayOfWeek.Friday => "Friday",
-        DayOfWeek.Saturday => "Saturday",
-        DayOfWeek.Sunday => "Sunday",
-        _ => throw new ArgumentOutOfRangeException(nameof(day), day, null),
-    };
-
-    public static string Label(this ScheduleAvailability availability) => availability switch
-    {
-        ScheduleAvailability.EveryDay => "Every day",
-        ScheduleAvailability.Weekdays => "Selected weekdays",
-        ScheduleAvailability.Dates => "Specific dates",
-        _ => throw new ArgumentOutOfRangeException(nameof(availability), availability, null),
-    };
-
-    public static string Label(this UserStatus status) => status switch
-    {
-        UserStatus.Pending => "Pending",
-        UserStatus.Active => "Active",
-        UserStatus.Inactive => "Inactive",
-        _ => throw new ArgumentOutOfRangeException(nameof(status), status, null),
+        InterfaceLanguage.English => CultureInfo.InvariantCulture,
+        InterfaceLanguage.Russian => CultureInfo.GetCultureInfo("ru"),
+        InterfaceLanguage.Czech => CultureInfo.GetCultureInfo("cs"),
+        _ => throw new ArgumentOutOfRangeException(nameof(language), language, null),
     };
 }

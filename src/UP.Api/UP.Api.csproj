@@ -1,5 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Web">
-  <PropertyGroup> 
+  <PropertyGroup>
+    <NeutralLanguage>en</NeutralLanguage>
     <UserSecretsId>b6ab60cd-ef3d-46ca-a278-907943c59253</UserSecretsId>
     <OpenApiDocumentsDirectory>$(MSBuildProjectDirectory)/openapi</OpenApiDocumentsDirectory>
   </PropertyGroup>

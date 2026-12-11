@@ -9,6 +9,7 @@ namespace UP.Infrastructure.Settings;
 internal sealed class UserSettingsConfiguration : IEntityTypeConfiguration<UserSettings>
 {
     private const int ThemeMaxLength = 20;
+    private const int InterfaceLanguageMaxLength = 20;
 
     public void Configure(EntityTypeBuilder<UserSettings> builder)
     {
@@ -20,6 +21,11 @@ internal sealed class UserSettingsConfiguration : IEntityTypeConfiguration<UserS
         builder.Property(settings => settings.Theme)
             .HasConversion<string>()
             .HasMaxLength(ThemeMaxLength)
+            .IsRequired();
+
+        builder.Property(settings => settings.InterfaceLanguage)
+            .HasConversion<string>()
+            .HasMaxLength(InterfaceLanguageMaxLength)
             .IsRequired();
 
         builder.HasOne<ApplicationUser>()
