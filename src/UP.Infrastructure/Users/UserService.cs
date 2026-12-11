@@ -3,15 +3,22 @@ using System.Linq.Expressions;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
+using UP.Application.Images;
 using UP.Application.Users;
+using UP.Domain.Images;
 using UP.Infrastructure.Auth;
+using UP.Infrastructure.Email;
 using UP.Infrastructure.Identity;
 
 namespace UP.Infrastructure.Users;
 
 internal sealed class UserService(
     UserManager<ApplicationUser> userManager,
+    EmailSender emailSender,
+    IImageService imageService,
+    IOptions<AdminPanelOptions> adminPanelOptions,
     TimeProvider timeProvider,
     ILogger<UserService> logger) : IUserService
 {
@@ -27,7 +34,7 @@ internal sealed class UserService(
 
     private static readonly Func<ApplicationUser, UserAccount> MapToAccount = ToAccount.Compile();
 
-    public async Task<CreateUserResult> CreateAsync(string firstName, string lastName, string email)
+    public async Task<SaveUserResult> CreateAsync(string firstName, string lastName, string email)
     {
         DateTimeOffset now = timeProvider.GetUtcNow();
         var user = new ApplicationUser
@@ -43,14 +50,53 @@ internal sealed class UserService(
         IdentityResult result = await userManager.CreateAsync(user);
         if (!result.Succeeded)
         {
-            return new CreateUserResult(
-                null,
-                result.Errors.Any(IsDuplicate),
-                [.. result.Errors.Select(error => error.Description)]);
+            return Failure(result);
         }
 
         logger.LogUserCreated(user.Id);
-        return new CreateUserResult(MapToAccount(user), false, []);
+        return new SaveUserResult(MapToAccount(user), false, []);
+    }
+
+    public async Task<SaveUserResult?> UpdateAsync(Guid id, string firstName, string lastName, string email)
+    {
+        ApplicationUser? user = await userManager.FindByIdAsync(id.ToString());
+        if (user is null)
+        {
+            return null;
+        }
+
+        user.FirstName = firstName;
+        user.LastName = lastName;
+        user.UserName = email;
+        user.Email = email;
+
+        IdentityResult result = await userManager.UpdateAsync(user);
+
+        return result.Succeeded ? new SaveUserResult(MapToAccount(user), false, []) : Failure(result);
+    }
+
+    public async Task<IReadOnlyList<Guid>> DeleteAsync(
+        IReadOnlyList<Guid> ids,
+        CancellationToken cancellationToken)
+    {
+        IQueryable<ApplicationUser> users = userManager.Users.Where(user => ids.Contains(user.Id));
+        List<Guid> existingIds = await users.Select(user => user.Id).ToListAsync(cancellationToken);
+        List<Guid> missingIds = [.. ids.Except(existingIds)];
+
+        if (missingIds.Count > 0)
+        {
+            return missingIds;
+        }
+
+        await users.ExecuteDeleteAsync(cancellationToken);
+        await imageService.DeleteAllAsync(ImageEntityType.User, ids, cancellationToken);
+
+        foreach (Guid id in ids)
+        {
+            logger.LogUserDeleted(id);
+        }
+
+        return [];
     }
 
     public Task<UserAccount?> GetAsync(Guid id, CancellationToken cancellationToken) =>
@@ -105,23 +151,46 @@ internal sealed class UserService(
         return new UsersPage(items, totalRecords);
     }
 
-    public async Task<CreateInvitationResult> CreateInvitationAsync(Guid userId)
+    public async Task<SendPasswordEmailResult> SendPasswordEmailAsync(Guid userId, CancellationToken cancellationToken)
     {
         ApplicationUser? user = await userManager.FindByIdAsync(userId.ToString());
-        if (user is null)
+        if (user?.Email is null)
         {
-            return new CreateInvitationResult(false, null);
+            return SendPasswordEmailResult.UserNotFound;
         }
 
-        if (user.PasswordHash is not null)
+        if (!emailSender.IsConfigured)
         {
-            return new CreateInvitationResult(true, null);
+            return SendPasswordEmailResult.EmailNotConfigured;
         }
 
-        string token = await userManager.GeneratePasswordResetTokenAsync(user);
-        logger.LogInvitationCreated(user.Id);
-        return new CreateInvitationResult(true, token);
+        (string subject, string introduction) = user.PasswordHash is null
+            ? ("Your invitation to UP", "You have been invited to UP. Open this link to choose your password:")
+            : ("Change your UP password", "Open this link to choose a new password, or ignore this email to keep your current one:");
+        string text = $"""
+            Hello {user.FirstName ?? "there"},
+
+            {introduction}
+
+            {await CreatePasswordLinkAsync(user)}
+
+            The link works once and expires in 1 day.
+            """;
+        bool isSent = await emailSender.SendAsync(user.Email, subject, text, cancellationToken);
+
+        return isSent ? SendPasswordEmailResult.Sent : SendPasswordEmailResult.NotSent;
     }
+
+    private async Task<string> CreatePasswordLinkAsync(ApplicationUser user)
+    {
+        string token = await userManager.GeneratePasswordResetTokenAsync(user);
+        logger.LogPasswordLinkCreated(user.Id);
+        string baseUrl = adminPanelOptions.Value.BaseUrl.TrimEnd('/');
+        return $"{baseUrl}/set-password?userId={user.Id}&token={Uri.EscapeDataString(token)}";
+    }
+
+    private static SaveUserResult Failure(IdentityResult result) =>
+        new(null, result.Errors.Any(IsDuplicate), [.. result.Errors.Select(error => error.Description)]);
 
     private static bool IsDuplicate(IdentityError error) =>
         error.Code is nameof(IdentityErrorDescriber.DuplicateEmail) or nameof(IdentityErrorDescriber.DuplicateUserName);

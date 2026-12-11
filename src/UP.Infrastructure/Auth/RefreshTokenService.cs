@@ -107,6 +107,9 @@ internal sealed class RefreshTokenService(
         return true;
     }
 
+    public Task RevokeUserTokensAsync(Guid userId, CancellationToken cancellationToken) =>
+        RevokeUserTokensAsync(userId, timeProvider.GetUtcNow(), cancellationToken);
+
     private Task<RefreshToken?> FindByValueAsync(string refreshToken, CancellationToken cancellationToken)
     {
         string tokenHash = RefreshTokenFactory.Hash(refreshToken);

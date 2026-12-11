@@ -29,6 +29,7 @@ using UP.Infrastructure.Auth;
 using UP.Infrastructure.ContentLanguages;
 using UP.Infrastructure.Currencies;
 using UP.Infrastructure.Customers;
+using UP.Infrastructure.Email;
 using UP.Infrastructure.HistoryRecords;
 using UP.Infrastructure.Identity;
 using UP.Infrastructure.Images;
@@ -97,6 +98,7 @@ public static class DependencyInjection
         services.AddJwtAuthentication();
         services.AddAdminSeeding();
         services.AddR2Storage();
+        services.AddPasswordEmails();
 
         services.AddScoped<IImageService, ImageService>();
         services.AddScoped<IProductService, ProductService>();
@@ -104,6 +106,7 @@ public static class DependencyInjection
         services.AddScoped<ICurrencyService, CurrencyService>();
         services.AddScoped<IContentLanguageService, ContentLanguageService>();
         services.AddScoped<IUserService, UserService>();
+        services.AddScoped<IUserPhotoService, UserPhotoService>();
         services.AddScoped<IUserSettingsService, UserSettingsService>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IOrderItemService, OrderItemService>();
@@ -130,6 +133,29 @@ public static class DependencyInjection
             .ValidateOnStart();
 
         services.AddHostedService<AdminSeeder>();
+    }
+
+    private static void AddPasswordEmails(this IServiceCollection services)
+    {
+        services.AddOptions<AdminPanelOptions>()
+            .BindConfiguration(AdminPanelOptions.SectionName)
+            .Validate(options =>
+                Uri.TryCreate(options.BaseUrl, UriKind.Absolute, out _),
+                "Admin panel base URL must be an absolute URL.")
+            .ValidateOnStart();
+
+        services.AddOptions<EmailOptions>()
+            .BindConfiguration(EmailOptions.SectionName)
+            .Validate(options =>
+                !options.IsConfigured || options.FromAddress.Contains('@', StringComparison.Ordinal),
+                "Email from address must be a valid email address.")
+            .Validate(options =>
+                !options.IsConfigured
+                || (!string.IsNullOrWhiteSpace(options.Username) && !string.IsNullOrWhiteSpace(options.Password)),
+                "Email username and password must be configured.")
+            .ValidateOnStart();
+
+        services.AddScoped<EmailSender>();
     }
 
     private static void AddR2Storage(this IServiceCollection services)
@@ -207,6 +233,7 @@ public static class DependencyInjection
                 JwtOptions jwt = jwtOptions.Value;
 
                 bearer.MapInboundClaims = false;
+                bearer.Events = new JwtBearerEvents { OnTokenValidated = UserExistsValidator.ValidateAsync };
                 bearer.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,

@@ -91,6 +91,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseEnvironment("Testing");
         builder.UseSetting("Options:Database:ConnectionString", _postgres.GetConnectionString());
         builder.UseSetting("Options:Jwt:Key", JwtKey);
+        builder.UseSetting("Options:AdminPanel:BaseUrl", "https://admin.example.test");
         builder.UseSetting("Options:R2:Default", $"http://{_s3Mock.Hostname}:{_s3Mock.GetMappedPublicPort(S3MockPort)}");
         builder.UseSetting("Options:R2:AccessKeyID", "test-access-key");
         builder.UseSetting("Options:R2:SecretAccessKey", "test-secret-key");

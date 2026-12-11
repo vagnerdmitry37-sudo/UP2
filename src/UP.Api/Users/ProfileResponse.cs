@@ -1,3 +1,3 @@
 namespace UP.Api.Users;
 
-public sealed record ProfileResponse(string? FirstName, string? LastName, string? Email);
+public sealed record ProfileResponse(string? FirstName, string? LastName, string? Email, string? PhotoUrl);

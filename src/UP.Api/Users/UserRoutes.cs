@@ -4,5 +4,9 @@ internal static class UserRoutes
 {
     public const string Base = "api/users";
 
-    public const string Invitations = "{id:guid}/invitations";
+    public const string ById = "{id:guid}";
+
+    public const string Photo = "{id:guid}/photo";
+
+    public const string PasswordEmails = "{id:guid}/password-emails";
 }

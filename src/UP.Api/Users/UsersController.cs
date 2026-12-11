@@ -1,51 +1,130 @@
+using System.ComponentModel.DataAnnotations;
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
-using UP.Application.Auth;
+using UP.Api.Auth;
 using UP.Application.Users;
 
 namespace UP.Api.Users;
 
 [ApiController]
 [Route(UserRoutes.Base)]
-[Authorize(Roles = Roles.Admin)]
-public sealed class UsersController(IUserService userService) : ControllerBase
+[Authorize]
+public sealed class UsersController(IUserService userService, IUserPhotoService userPhotoService)
+    : ControllerBase
 {
+    private const int MaxUsersPerRequest = 100;
+
     [HttpPost]
-    [ProducesResponseType<UserResponse>(StatusCodes.Status201Created)]
+    [ProducesResponseType<UserDetailsResponse>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<UserResponse>> Create(CreateUserRequest request)
+    public async Task<ActionResult<UserDetailsResponse>> Create(CreateUserRequest request)
     {
-        CreateUserResult result = await userService.CreateAsync(request.FirstName, request.LastName, request.Email);
+        SaveUserResult result = await userService.CreateAsync(request.FirstName, request.LastName, request.Email);
 
-        if (result.IsEmailTaken)
+        return result.User is null
+            ? SaveFailed(result, request.Email)
+            : StatusCode(StatusCodes.Status201Created, result.User.ToDetailsResponse(photoUrl: null));
+    }
+
+    [HttpPut(UserRoutes.ById)]
+    [ProducesResponseType<UserDetailsResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<UserDetailsResponse>> Update(
+        Guid id,
+        UpdateUserRequest request,
+        CancellationToken cancellationToken)
+    {
+        SaveUserResult? result = await userService.UpdateAsync(
+            id,
+            request.FirstName,
+            request.LastName,
+            request.Email);
+
+        if (result is null)
         {
-            return Problem(
-                statusCode: StatusCodes.Status409Conflict,
-                detail: $"Email already used by another user: {request.Email}");
+            return UserNotFound(id);
         }
 
-        if (result.User is null)
-        {
-            foreach (string error in result.Errors)
-            {
-                ModelState.AddModelError(string.Empty, error);
-            }
+        return result.User is null
+            ? SaveFailed(result, request.Email)
+            : Ok(await ToDetailsAsync(result.User, cancellationToken));
+    }
 
+    [HttpPut(UserRoutes.Photo)]
+    [RequestSizeLimit(PhotoUpload.MaxRequestBytes)]
+    [ProducesResponseType<UserDetailsResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<UserDetailsResponse>> UpdatePhoto(
+        Guid id,
+        IFormFile photo,
+        CancellationToken cancellationToken)
+    {
+        UserAccount? user = await userService.GetAsync(id, cancellationToken);
+
+        if (user is null)
+        {
+            return UserNotFound(id);
+        }
+
+        await using Stream content = photo.OpenReadStream();
+        string? photoUrl = await userPhotoService.CreateOrReplaceAsync(id, content, cancellationToken);
+
+        if (photoUrl is null)
+        {
+            ModelState.AddModelError(nameof(photo), PhotoUpload.InvalidPhotoMessage);
             return ValidationProblem(ModelState);
         }
 
-        return StatusCode(StatusCodes.Status201Created, result.User.ToResponse());
+        return Ok(user.ToDetailsResponse(photoUrl));
+    }
+
+    [HttpDelete]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Delete(
+        [FromQuery, Required, MinLength(1), MaxLength(MaxUsersPerRequest)] Guid[] ids,
+        CancellationToken cancellationToken)
+    {
+        if (!User.TryGetUserId(out Guid currentUserId))
+        {
+            return Unauthorized();
+        }
+
+        if (ids.Contains(currentUserId))
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: "You can't delete your own account.");
+        }
+
+        IReadOnlyList<Guid> missingIds = await userService.DeleteAsync([.. ids.Distinct()], cancellationToken);
+
+        if (missingIds.Count > 0)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status404NotFound,
+                detail: $"Users not found: {string.Join(", ", missingIds)}");
+        }
+
+        return NoContent();
     }
 
     [HttpGet]
     [ProducesResponseType<UsersPageResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<ActionResult<UsersPageResponse>> GetAll(
         [FromQuery] GetUsersRequest request,
         CancellationToken cancellationToken)
@@ -59,29 +138,54 @@ public sealed class UsersController(IUserService userService) : ControllerBase
         return Ok(page.ToResponse());
     }
 
-    [HttpPost(UserRoutes.Invitations)]
-    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-    [ProducesResponseType<InvitationResponse>(StatusCodes.Status200OK)]
+    [HttpGet(UserRoutes.ById)]
+    [ProducesResponseType<UserDetailsResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<InvitationResponse>> CreateInvitation(Guid id)
+    public async Task<ActionResult<UserDetailsResponse>> Get(Guid id, CancellationToken cancellationToken)
     {
-        CreateInvitationResult result = await userService.CreateInvitationAsync(id);
+        UserAccount? user = await userService.GetAsync(id, cancellationToken);
 
-        if (!result.UserExists)
+        return user is null ? UserNotFound(id) : Ok(await ToDetailsAsync(user, cancellationToken));
+    }
+
+    [HttpPost(UserRoutes.PasswordEmails)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status502BadGateway)]
+    public async Task<IActionResult> SendPasswordEmail(Guid id, CancellationToken cancellationToken) =>
+        await userService.SendPasswordEmailAsync(id, cancellationToken) switch
         {
-            return Problem(statusCode: StatusCodes.Status404NotFound, detail: $"User not found: {id}");
-        }
+            SendPasswordEmailResult.Sent => NoContent(),
+            SendPasswordEmailResult.UserNotFound => UserNotFound(id),
+            SendPasswordEmailResult.EmailNotConfigured => EmailFailed("Email is not set up on the server."),
+            _ => EmailFailed("The email could not be sent. Please try again."),
+        };
 
-        if (result.Token is null)
+    private async Task<UserDetailsResponse> ToDetailsAsync(UserAccount user, CancellationToken cancellationToken) =>
+        user.ToDetailsResponse(await userPhotoService.GetUrlAsync(user.Id, cancellationToken));
+
+    private ObjectResult EmailFailed(string detail) =>
+        Problem(statusCode: StatusCodes.Status502BadGateway, detail: detail);
+
+    private ObjectResult UserNotFound(Guid id) =>
+        Problem(statusCode: StatusCodes.Status404NotFound, detail: $"User not found: {id}");
+
+    private ActionResult SaveFailed(SaveUserResult result, string email)
+    {
+        if (result.IsEmailTaken)
         {
             return Problem(
                 statusCode: StatusCodes.Status409Conflict,
-                detail: "This user has already accepted an invitation.");
+                detail: $"Email already used by another user: {email}");
         }
 
-        return Ok(new InvitationResponse(result.Token));
+        foreach (string error in result.Errors)
+        {
+            ModelState.AddModelError(string.Empty, error);
+        }
+
+        return ValidationProblem(ModelState);
     }
 }

@@ -10,13 +10,13 @@ namespace UP.Api.Auth;
 public sealed class AuthController(IAuthService authService, IRefreshTokenService refreshTokenService)
     : ControllerBase
 {
-    [HttpPost(AuthRoutes.AcceptInvitation)]
+    [HttpPost(AuthRoutes.SetPassword)]
     [AllowAnonymous]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> AcceptInvitation(AcceptInvitationRequest request)
+    public async Task<IActionResult> SetPassword(SetPasswordRequest request)
     {
-        IReadOnlyList<string> errors = await authService.AcceptInvitationAsync(
+        IReadOnlyList<string> errors = await authService.SetPasswordAsync(
             request.UserId,
             request.Token,
             request.Password);

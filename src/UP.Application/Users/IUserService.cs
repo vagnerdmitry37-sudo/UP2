@@ -2,7 +2,11 @@ namespace UP.Application.Users;
 
 public interface IUserService
 {
-    Task<CreateUserResult> CreateAsync(string firstName, string lastName, string email);
+    Task<SaveUserResult> CreateAsync(string firstName, string lastName, string email);
+
+    Task<SaveUserResult?> UpdateAsync(Guid id, string firstName, string lastName, string email);
+
+    Task<IReadOnlyList<Guid>> DeleteAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken);
 
     Task<UserAccount?> GetAsync(Guid id, CancellationToken cancellationToken);
 
@@ -10,5 +14,5 @@ public interface IUserService
 
     Task<UsersPage> GetAllAsync(int first, int rows, string? globalFilter, CancellationToken cancellationToken);
 
-    Task<CreateInvitationResult> CreateInvitationAsync(Guid userId);
+    Task<SendPasswordEmailResult> SendPasswordEmailAsync(Guid userId, CancellationToken cancellationToken);
 }

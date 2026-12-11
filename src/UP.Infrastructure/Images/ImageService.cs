@@ -234,6 +234,7 @@ internal sealed class ImageService(
                 meetingPoint => meetingPoint.Id == entityId,
                 cancellationToken),
             ImageEntityType.Vehicle => dbContext.Vehicles.AnyAsync(vehicle => vehicle.Id == entityId, cancellationToken),
+            ImageEntityType.User => dbContext.Users.AnyAsync(user => user.Id == entityId, cancellationToken),
             _ => throw new ArgumentOutOfRangeException(nameof(entityType), entityType, "Unknown image entity type."),
         };
 

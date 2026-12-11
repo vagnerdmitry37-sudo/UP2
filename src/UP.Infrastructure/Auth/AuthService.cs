@@ -11,21 +11,22 @@ internal sealed class AuthService(
     AppDbContext dbContext,
     UserManager<ApplicationUser> userManager,
     IAccessTokenGenerator accessTokenGenerator,
+    IRefreshTokenService refreshTokenService,
     RefreshTokenFactory refreshTokenFactory,
     TimeProvider timeProvider,
     ILogger<AuthService> logger) : IAuthService
 {
-    private const string InvalidInvitation = "This invitation link is invalid or has expired.";
+    private const string InvalidLink = "This link is invalid or has expired.";
 
     private static readonly string DummyPasswordHash =
         new PasswordHasher<ApplicationUser>().HashPassword(new ApplicationUser(), "dummy-password-for-timing");
 
-    public async Task<IReadOnlyList<string>> AcceptInvitationAsync(Guid userId, string token, string password)
+    public async Task<IReadOnlyList<string>> SetPasswordAsync(Guid userId, string token, string password)
     {
         ApplicationUser? user = await userManager.FindByIdAsync(userId.ToString());
         if (user is null)
         {
-            return [InvalidInvitation];
+            return [InvalidLink];
         }
 
         IdentityResult result = await userManager.ResetPasswordAsync(user, token, password);
@@ -34,11 +35,12 @@ internal sealed class AuthService(
             return
             [
                 .. result.Errors.Select(error =>
-                    error.Code == nameof(IdentityErrorDescriber.InvalidToken) ? InvalidInvitation : error.Description),
+                    error.Code == nameof(IdentityErrorDescriber.InvalidToken) ? InvalidLink : error.Description),
             ];
         }
 
-        logger.LogInvitationAccepted(user.Id);
+        await refreshTokenService.RevokeUserTokensAsync(user.Id, CancellationToken.None);
+        logger.LogPasswordSet(user.Id);
         return [];
     }
 

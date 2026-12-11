@@ -7,11 +7,14 @@ internal static partial class AuthLog
     [LoggerMessage(EventId = 1000, Level = LogLevel.Information, Message = "Created user {UserId}")]
     public static partial void LogUserCreated(this ILogger logger, Guid userId);
 
-    [LoggerMessage(EventId = 1001, Level = LogLevel.Information, Message = "Created an invitation for user {UserId}")]
-    public static partial void LogInvitationCreated(this ILogger logger, Guid userId);
+    [LoggerMessage(EventId = 1001, Level = LogLevel.Information, Message = "Created a password link for user {UserId}")]
+    public static partial void LogPasswordLinkCreated(this ILogger logger, Guid userId);
 
-    [LoggerMessage(EventId = 1002, Level = LogLevel.Information, Message = "User {UserId} accepted an invitation")]
-    public static partial void LogInvitationAccepted(this ILogger logger, Guid userId);
+    [LoggerMessage(EventId = 1002, Level = LogLevel.Information, Message = "User {UserId} set a password")]
+    public static partial void LogPasswordSet(this ILogger logger, Guid userId);
+
+    [LoggerMessage(EventId = 1003, Level = LogLevel.Information, Message = "Deleted user {UserId}")]
+    public static partial void LogUserDeleted(this ILogger logger, Guid userId);
 
     [LoggerMessage(EventId = 1020, Level = LogLevel.Information, Message = "User {UserId} logged in")]
     public static partial void LogUserLoggedIn(this ILogger logger, Guid userId);

@@ -12,7 +12,9 @@ internal static partial class UserMapper
     [MapperIgnoreSource(nameof(UserAccount.Id))]
     [MapperIgnoreSource(nameof(UserAccount.IsPending))]
     [MapperIgnoreSource(nameof(UserAccount.CreatedAt))]
-    public static partial ProfileResponse ToProfileResponse(this UserAccount user);
+    public static partial ProfileResponse ToProfileResponse(this UserAccount user, string? photoUrl);
+
+    public static partial UserDetailsResponse ToDetailsResponse(this UserAccount user, string? photoUrl);
 
     public static partial UsersPageResponse ToResponse(this UsersPage page);
 }

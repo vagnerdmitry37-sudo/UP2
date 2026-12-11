@@ -6,6 +6,8 @@ public interface IRefreshTokenService
 
     Task RevokeFamilyAsync(string refreshToken, CancellationToken cancellationToken);
 
+    Task RevokeUserTokensAsync(Guid userId, CancellationToken cancellationToken);
+
     Task<bool> RevokeAllAsync(string refreshToken, CancellationToken cancellationToken);
 }
 
