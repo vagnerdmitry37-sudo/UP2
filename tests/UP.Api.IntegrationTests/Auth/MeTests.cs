@@ -17,7 +17,7 @@ public sealed class MeTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Me_returns_signed_in_user()
     {
-        AccessTokenResponse token = await Client.RegisterAndLoginAsync(Email, Password);
+        AccessTokenResponse token = await CreateUserAndLoginAsync(Client, Email, Password);
         Guid userId = await QueryDatabaseAsync(db => db.Users
             .Where(user => user.Email == Email)
             .Select(user => user.Id)
@@ -35,7 +35,7 @@ public sealed class MeTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Me_response_is_never_cached()
     {
-        AccessTokenResponse token = await Client.RegisterAndLoginAsync(Email, Password);
+        AccessTokenResponse token = await CreateUserAndLoginAsync(Client, Email, Password);
 
         HttpResponseMessage response = await Client.GetMeAsync(token.AccessToken);
 
@@ -53,7 +53,7 @@ public sealed class MeTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Me_with_other_authentication_scheme_is_rejected()
     {
-        AccessTokenResponse token = await Client.RegisterAndLoginAsync(Email, Password);
+        AccessTokenResponse token = await CreateUserAndLoginAsync(Client, Email, Password);
 
         HttpResponseMessage response = await Client.GetMeAsync(new AuthenticationHeaderValue("Basic", token.AccessToken));
 
@@ -71,7 +71,7 @@ public sealed class MeTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Me_with_tampered_token_is_rejected()
     {
-        AccessTokenResponse token = await Client.RegisterAndLoginAsync(Email, Password);
+        AccessTokenResponse token = await CreateUserAndLoginAsync(Client, Email, Password);
         string forged = TestJwt.Create(Guid.CreateVersion7(), "mallory@example.com", signingKey: TestJwt.OtherSigningKey);
 
         HttpResponseMessage response = await Client.GetMeAsync(TestJwt.WithPayloadOf(token.AccessToken, forged));
@@ -152,7 +152,7 @@ public sealed class MeTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Me_with_refresh_token_instead_of_access_token_is_rejected()
     {
-        await Client.RegisterAsync(Email, Password);
+        await CreateUserAsync(Email, Password);
         string refreshToken = RefreshCookie.ValueFrom(await Client.LoginAsync(Email, Password));
 
         HttpResponseMessage response = await Client.GetMeAsync(refreshToken);

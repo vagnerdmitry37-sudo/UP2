@@ -34,7 +34,7 @@ public sealed class RefreshTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Refresh_issues_new_access_token_and_new_refresh_token()
     {
-        await Client.RegisterAsync(Email, Password);
+        await CreateUserAsync(Email, Password);
         HttpResponseMessage login = await Client.LoginAsync(Email, Password);
 
         HttpResponseMessage refresh = await Client.RefreshAsync();
@@ -47,7 +47,7 @@ public sealed class RefreshTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Refreshed_refresh_cookie_keeps_security_attributes()
     {
-        await Client.RegisterAndLoginAsync(Email, Password);
+        await CreateUserAndLoginAsync(Client, Email, Password);
 
         HttpResponseMessage refresh = await Client.RefreshAsync();
 
@@ -61,7 +61,7 @@ public sealed class RefreshTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Refreshed_access_token_grants_access_to_current_user()
     {
-        await Client.RegisterAndLoginAsync(Email, Password);
+        await CreateUserAndLoginAsync(Client, Email, Password);
         AccessTokenResponse token = await (await Client.RefreshAsync()).ReadAccessTokenAsync();
 
         HttpResponseMessage me = await Client.GetMeAsync(token.AccessToken);
@@ -72,7 +72,7 @@ public sealed class RefreshTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Session_can_be_refreshed_repeatedly()
     {
-        await Client.RegisterAndLoginAsync(Email, Password);
+        await CreateUserAndLoginAsync(Client, Email, Password);
 
         for (int refresh = 0; refresh < 3; refresh++)
         {
@@ -83,7 +83,7 @@ public sealed class RefreshTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Reused_refresh_token_is_rejected()
     {
-        await Client.RegisterAsync(Email, Password);
+        await CreateUserAsync(Email, Password);
         string oldToken = RefreshCookie.ValueFrom(await Client.LoginAsync(Email, Password));
         await Client.RefreshAsync();
 
@@ -96,7 +96,7 @@ public sealed class RefreshTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Reused_refresh_token_ends_session_for_everyone_holding_it()
     {
-        await Client.RegisterAsync(Email, Password);
+        await CreateUserAsync(Email, Password);
         string stolenToken = RefreshCookie.ValueFrom(await Client.LoginAsync(Email, Password));
         await Client.RefreshAsync();
 
@@ -109,7 +109,7 @@ public sealed class RefreshTests(ApiFactory factory) : IntegrationTest(factory)
     public async Task Reused_refresh_token_keeps_other_sessions_alive()
     {
         HttpClient phone = CreateSessionClient();
-        await Client.RegisterAsync(Email, Password);
+        await CreateUserAsync(Email, Password);
         string stolenToken = RefreshCookie.ValueFrom(await Client.LoginAsync(Email, Password));
         await phone.LoginAsync(Email, Password);
         await Client.RefreshAsync();
@@ -122,7 +122,7 @@ public sealed class RefreshTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Expired_refresh_token_is_rejected()
     {
-        await Client.RegisterAndLoginAsync(Email, Password);
+        await CreateUserAndLoginAsync(Client, Email, Password);
         await ExpireAllRefreshTokensAsync();
 
         HttpResponseMessage response = await Client.RefreshAsync();
@@ -133,7 +133,7 @@ public sealed class RefreshTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Failed_refresh_leaves_refresh_cookie_untouched()
     {
-        await Client.RegisterAndLoginAsync(Email, Password);
+        await CreateUserAndLoginAsync(Client, Email, Password);
         await ExpireAllRefreshTokensAsync();
 
         HttpResponseMessage response = await Client.RefreshAsync();
@@ -144,7 +144,7 @@ public sealed class RefreshTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Parallel_refreshes_with_same_token_let_only_one_succeed()
     {
-        await Client.RegisterAsync(Email, Password);
+        await CreateUserAsync(Email, Password);
         HttpClient first = CreateClientWithoutCookies();
         HttpClient second = CreateClientWithoutCookies();
 

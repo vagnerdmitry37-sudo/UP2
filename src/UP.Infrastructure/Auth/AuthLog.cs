@@ -4,18 +4,20 @@ namespace UP.Infrastructure.Auth;
 
 internal static partial class AuthLog
 {
-    [LoggerMessage(EventId = 1000, Level = LogLevel.Information, Message = "Registered user {UserId}")]
-    public static partial void LogUserRegistered(this ILogger logger, Guid userId);
+    [LoggerMessage(EventId = 1000, Level = LogLevel.Information, Message = "Created user {UserId}")]
+    public static partial void LogUserCreated(this ILogger logger, Guid userId);
 
-    [LoggerMessage(EventId = 1001, Level = LogLevel.Information,
-        Message = "Registration attempted for an email that is already taken")]
-    public static partial void LogDuplicateRegistration(this ILogger logger);
+    [LoggerMessage(EventId = 1001, Level = LogLevel.Information, Message = "Created an invitation for user {UserId}")]
+    public static partial void LogInvitationCreated(this ILogger logger, Guid userId);
+
+    [LoggerMessage(EventId = 1002, Level = LogLevel.Information, Message = "User {UserId} accepted an invitation")]
+    public static partial void LogInvitationAccepted(this ILogger logger, Guid userId);
 
     [LoggerMessage(EventId = 1020, Level = LogLevel.Information, Message = "User {UserId} logged in")]
     public static partial void LogUserLoggedIn(this ILogger logger, Guid userId);
 
-    [LoggerMessage(EventId = 1021, Level = LogLevel.Information, Message = "Login attempted for an unknown email")]
-    public static partial void LogLoginUnknownEmail(this ILogger logger);
+    [LoggerMessage(EventId = 1021, Level = LogLevel.Information, Message = "Login attempted for an email without an active account")]
+    public static partial void LogLoginWithoutAccount(this ILogger logger);
 
     [LoggerMessage(EventId = 1022, Level = LogLevel.Information, Message = "Login failed with an invalid password for user {UserId}")]
     public static partial void LogLoginInvalidPassword(this ILogger logger, Guid userId);

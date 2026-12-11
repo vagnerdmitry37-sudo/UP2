@@ -113,7 +113,9 @@ All settings live under the `Options:` section (`Options:Database`, `Options:Jwt
 - `/me` is `[Authorize]` and reads the ID, email, first and last name from the access-token claims only (no database), so it can be up to 15 min stale after logout or a change of email or name.
 - In `AuthController`, `[AllowAnonymous]` goes on each anonymous action, never on the class: a class-level one overrides `[Authorize]` and would make `/me` public.
 - Admin seeding: `Infrastructure/Identity/AdminSeeder` (hosted service) runs on startup when `Options:Admin:Email` is set. It creates the `Admin` role (`Application/Auth/Roles`) and the admin user if missing and adds the role. It never changes an existing user's password, so a password changed later survives restarts. A bad configured password stops startup. Tests don't set `Options:Admin`, so nothing is seeded there.
-- Current phase (4) is complete: register, login, refresh, logout, logout-all and me are implemented.
+- **Users are invited; there is no public registration.** An admin (`Roles.Admin`) creates a user without a password (`POST api/users`), then gets an invitation token (`POST api/users/{id}/invitations`, 409 once the user has a password). The admin panel builds the link from the user ID and token, and the admin sends it by hand. The user sets a password through the anonymous `POST api/auth/accept-invitation`. A user without a password is pending (`IsPending`); there is no status column.
+- The invitation token is Identity's password reset token (`AddDefaultTokenProviders`): valid for 1 day and single-use, because setting the password changes the security stamp. Nothing is stored in the database. It is signed with the Data Protection keys, so production must persist those keys or links stop working after a redeploy.
+- Current phase (4) is complete: invitations, login, refresh, logout, logout-all and me are implemented.
 
 ## Front end
 

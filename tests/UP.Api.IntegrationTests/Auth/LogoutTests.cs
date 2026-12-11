@@ -14,7 +14,7 @@ public sealed class LogoutTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Logout_ends_session()
     {
-        await Client.RegisterAndLoginAsync(Email, Password);
+        await CreateUserAndLoginAsync(Client, Email, Password);
 
         HttpResponseMessage logout = await Client.LogoutAsync();
 
@@ -25,7 +25,7 @@ public sealed class LogoutTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Logout_deletes_refresh_cookie()
     {
-        await Client.RegisterAndLoginAsync(Email, Password);
+        await CreateUserAndLoginAsync(Client, Email, Password);
 
         HttpResponseMessage logout = await Client.LogoutAsync();
 
@@ -53,7 +53,7 @@ public sealed class LogoutTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Repeated_logout_succeeds()
     {
-        await Client.RegisterAndLoginAsync(Email, Password);
+        await CreateUserAndLoginAsync(Client, Email, Password);
         await Client.LogoutAsync();
 
         HttpResponseMessage secondLogout = await Client.LogoutAsync();
@@ -65,7 +65,7 @@ public sealed class LogoutTests(ApiFactory factory) : IntegrationTest(factory)
     public async Task Logout_keeps_other_sessions_alive()
     {
         HttpClient phone = CreateSessionClient();
-        await Client.RegisterAndLoginAsync(Email, Password);
+        await CreateUserAndLoginAsync(Client, Email, Password);
         await phone.LoginAsync(Email, Password);
 
         await Client.LogoutAsync();
@@ -76,7 +76,7 @@ public sealed class LogoutTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Logout_after_refresh_ends_session()
     {
-        await Client.RegisterAndLoginAsync(Email, Password);
+        await CreateUserAndLoginAsync(Client, Email, Password);
         await Client.RefreshAsync();
 
         await Client.LogoutAsync();
@@ -87,7 +87,7 @@ public sealed class LogoutTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Logout_with_outdated_refresh_token_still_ends_session()
     {
-        await Client.RegisterAsync(Email, Password);
+        await CreateUserAsync(Email, Password);
         string outdatedToken = RefreshCookie.ValueFrom(await Client.LoginAsync(Email, Password));
         await Client.RefreshAsync();
 
@@ -101,7 +101,7 @@ public sealed class LogoutTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Access_token_keeps_working_until_it_expires_after_logout()
     {
-        AccessTokenResponse token = await Client.RegisterAndLoginAsync(Email, Password);
+        AccessTokenResponse token = await CreateUserAndLoginAsync(Client, Email, Password);
 
         await Client.LogoutAsync();
 
@@ -111,7 +111,7 @@ public sealed class LogoutTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Parallel_logout_and_refresh_leave_no_usable_session()
     {
-        await Client.RegisterAsync(Email, Password);
+        await CreateUserAsync(Email, Password);
         HttpClient loggingOut = CreateClientWithoutCookies();
         HttpClient refreshing = CreateClientWithoutCookies();
 

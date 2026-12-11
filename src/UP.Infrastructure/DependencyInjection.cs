@@ -23,6 +23,7 @@ using UP.Application.Products;
 using UP.Application.Products.PlanSteps;
 using UP.Application.Products.Schedules;
 using UP.Application.Settings;
+using UP.Application.Users;
 using UP.Application.Vehicles;
 using UP.Infrastructure.Auth;
 using UP.Infrastructure.ContentLanguages;
@@ -39,6 +40,7 @@ using UP.Infrastructure.Products;
 using UP.Infrastructure.Products.PlanSteps;
 using UP.Infrastructure.Products.Schedules;
 using UP.Infrastructure.Settings;
+using UP.Infrastructure.Users;
 using UP.Infrastructure.Vehicles;
 
 namespace UP.Infrastructure;
@@ -89,7 +91,8 @@ public static class DependencyInjection
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
             })
             .AddRoles<IdentityRole<Guid>>()
-            .AddEntityFrameworkStores<AppDbContext>();
+            .AddEntityFrameworkStores<AppDbContext>()
+            .AddDefaultTokenProviders();
 
         services.AddJwtAuthentication();
         services.AddAdminSeeding();
@@ -100,6 +103,7 @@ public static class DependencyInjection
         services.AddScoped<ICustomerService, CustomerService>();
         services.AddScoped<ICurrencyService, CurrencyService>();
         services.AddScoped<IContentLanguageService, ContentLanguageService>();
+        services.AddScoped<IUserService, UserService>();
         services.AddScoped<IUserSettingsService, UserSettingsService>();
         services.AddScoped<IOrderService, OrderService>();
         services.AddScoped<IOrderItemService, OrderItemService>();

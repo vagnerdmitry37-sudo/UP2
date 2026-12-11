@@ -1,9 +1,12 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.DependencyInjection;
 
+using UP.Api.Auth;
 using UP.Api.IntegrationTests.Auth;
 using UP.Domain.ContentLanguages;
 using UP.Domain.Currencies;
 using UP.Domain.Orders;
+using UP.Infrastructure.Identity;
 using UP.Infrastructure.Persistence;
 
 namespace UP.Api.IntegrationTests.TestHost;
@@ -63,7 +66,33 @@ public abstract class IntegrationTest(ApiFactory factory) : IAsyncLifetime
     protected HttpClient CreateClientWithoutCookies() => Track(Factory.CreateHttpsClient(handleCookies: false));
 
     protected async Task<string> SignInAsync() =>
-        (await Client.RegisterAndLoginAsync("seller@example.com", "correct-horse-battery")).AccessToken;
+        (await CreateUserAndLoginAsync(Client, "seller@example.com", "correct-horse-battery")).AccessToken;
+
+    protected async Task CreateUserAsync(string email, string password)
+    {
+        await using AsyncServiceScope scope = Factory.Services.CreateAsyncScope();
+        UserManager<ApplicationUser> userManager =
+            scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+        IdentityResult result = await userManager.CreateAsync(
+            new ApplicationUser
+            {
+                Id = Guid.CreateVersion7(),
+                FirstName = "Jane",
+                LastName = "Doe",
+                UserName = email,
+                Email = email,
+            },
+            password);
+        result.Succeeded.ShouldBeTrue();
+    }
+
+    protected async Task<AccessTokenResponse> CreateUserAndLoginAsync(HttpClient client, string email, string password)
+    {
+        await CreateUserAsync(email, password);
+        HttpResponseMessage response = await client.LoginAsync(email, password);
+        response.EnsureSuccessStatusCode();
+        return await response.ReadAccessTokenAsync();
+    }
 
     protected Task<int> SeedOrderAsync(Guid productId) => QueryDatabaseAsync(db =>
     {

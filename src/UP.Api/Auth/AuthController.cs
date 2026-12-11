@@ -10,24 +10,23 @@ namespace UP.Api.Auth;
 public sealed class AuthController(IAuthService authService, IRefreshTokenService refreshTokenService)
     : ControllerBase
 {
-    [HttpPost(AuthRoutes.Register)]
+    [HttpPost(AuthRoutes.AcceptInvitation)]
     [AllowAnonymous]
-    [ProducesResponseType(StatusCodes.Status202Accepted)]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> Register(RegisterRequest request)
+    public async Task<IActionResult> AcceptInvitation(AcceptInvitationRequest request)
     {
-        RegistrationResult result = await authService.RegisterAsync(
-            request.FirstName,
-            request.LastName,
-            request.Email,
+        IReadOnlyList<string> errors = await authService.AcceptInvitationAsync(
+            request.UserId,
+            request.Token,
             request.Password);
 
-        if (result.Succeeded)
+        if (errors.Count == 0)
         {
-            return Accepted();
+            return NoContent();
         }
 
-        foreach (string error in result.Errors)
+        foreach (string error in errors)
         {
             ModelState.AddModelError(string.Empty, error);
         }

@@ -15,45 +15,40 @@ internal sealed class AuthService(
     TimeProvider timeProvider,
     ILogger<AuthService> logger) : IAuthService
 {
+    private const string InvalidInvitation = "This invitation link is invalid or has expired.";
+
     private static readonly string DummyPasswordHash =
         new PasswordHasher<ApplicationUser>().HashPassword(new ApplicationUser(), "dummy-password-for-timing");
 
-    public async Task<RegistrationResult> RegisterAsync(string firstName, string lastName, string email, string password)
+    public async Task<IReadOnlyList<string>> AcceptInvitationAsync(Guid userId, string token, string password)
     {
-        DateTimeOffset now = timeProvider.GetUtcNow();
-        var user = new ApplicationUser
+        ApplicationUser? user = await userManager.FindByIdAsync(userId.ToString());
+        if (user is null)
         {
-            Id = Guid.CreateVersion7(now),
-            FirstName = firstName,
-            LastName = lastName,
-            UserName = email,
-            Email = email,
-            CreatedAt = now,
-        };
-
-        IdentityResult result = await userManager.CreateAsync(user, password);
-        if (result.Succeeded)
-        {
-            logger.LogUserRegistered(user.Id);
-            return RegistrationResult.Success;
+            return [InvalidInvitation];
         }
 
-        if (result.Errors.Any(IsDuplicate))
+        IdentityResult result = await userManager.ResetPasswordAsync(user, token, password);
+        if (!result.Succeeded)
         {
-            logger.LogDuplicateRegistration();
-            return RegistrationResult.Success;
+            return
+            [
+                .. result.Errors.Select(error =>
+                    error.Code == nameof(IdentityErrorDescriber.InvalidToken) ? InvalidInvitation : error.Description),
+            ];
         }
 
-        return RegistrationResult.Failure(result.Errors.Select(error => error.Description));
+        logger.LogInvitationAccepted(user.Id);
+        return [];
     }
 
     public async Task<AuthTokens?> LoginAsync(string email, string password, CancellationToken cancellationToken)
     {
         ApplicationUser? user = await userManager.FindByEmailAsync(email);
-        if (user is null)
+        if (user?.PasswordHash is null)
         {
             VerifyDummyPassword(password);
-            logger.LogLoginUnknownEmail();
+            logger.LogLoginWithoutAccount();
             return null;
         }
 
@@ -104,7 +99,4 @@ internal sealed class AuthService(
 
     private void VerifyDummyPassword(string password) =>
         userManager.PasswordHasher.VerifyHashedPassword(new ApplicationUser(), DummyPasswordHash, password);
-
-    private static bool IsDuplicate(IdentityError error) =>
-        error.Code is nameof(IdentityErrorDescriber.DuplicateEmail) or nameof(IdentityErrorDescriber.DuplicateUserName);
 }

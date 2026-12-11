@@ -4,7 +4,7 @@ internal static class AuthRoutes
 {
     public const string Base = "api/auth";
 
-    public const string Register = "register";
+    public const string AcceptInvitation = "accept-invitation";
     public const string Login = "login";
     public const string Refresh = "refresh";
     public const string Logout = "logout";

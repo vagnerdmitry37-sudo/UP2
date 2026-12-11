@@ -20,7 +20,7 @@ public sealed class LoginTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Registered_user_receives_access_token()
     {
-        await Client.RegisterAsync(Email, Password);
+        await CreateUserAsync(Email, Password);
 
         HttpResponseMessage response = await Client.LoginAsync(Email, Password);
 
@@ -33,7 +33,7 @@ public sealed class LoginTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Refresh_cookie_is_hidden_from_scripts_and_cross_site_requests()
     {
-        await Client.RegisterAsync(Email, Password);
+        await CreateUserAsync(Email, Password);
 
         HttpResponseMessage response = await Client.LoginAsync(Email, Password);
 
@@ -48,7 +48,7 @@ public sealed class LoginTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Access_token_grants_access_to_current_user()
     {
-        AccessTokenResponse token = await Client.RegisterAndLoginAsync(Email, Password);
+        AccessTokenResponse token = await CreateUserAndLoginAsync(Client, Email, Password);
 
         HttpResponseMessage me = await Client.GetMeAsync(token.AccessToken);
 
@@ -58,7 +58,7 @@ public sealed class LoginTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Wrong_password_is_rejected_without_session()
     {
-        await Client.RegisterAsync(Email, Password);
+        await CreateUserAsync(Email, Password);
 
         HttpResponseMessage response = await Client.LoginAsync(Email, WrongPassword);
 
@@ -78,7 +78,7 @@ public sealed class LoginTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Unknown_email_and_wrong_password_look_same()
     {
-        await Client.RegisterAsync(Email, Password);
+        await CreateUserAsync(Email, Password);
 
         HttpResponseMessage wrongPassword = await Client.LoginAsync(Email, WrongPassword);
         HttpResponseMessage unknownEmail = await Client.LoginAsync("nobody@example.com", WrongPassword);
@@ -89,7 +89,7 @@ public sealed class LoginTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Email_is_matched_ignoring_letter_case()
     {
-        await Client.RegisterAsync(Email, Password);
+        await CreateUserAsync(Email, Password);
 
         HttpResponseMessage response = await Client.LoginAsync(Email.ToUpperInvariant(), Password);
 
@@ -99,7 +99,7 @@ public sealed class LoginTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Password_is_case_sensitive()
     {
-        await Client.RegisterAsync(Email, Password);
+        await CreateUserAsync(Email, Password);
 
         HttpResponseMessage response = await Client.LoginAsync(Email, Password.ToUpperInvariant());
 
@@ -109,7 +109,7 @@ public sealed class LoginTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Account_locks_after_five_wrong_passwords()
     {
-        await Client.RegisterAsync(Email, Password);
+        await CreateUserAsync(Email, Password);
         await FailLoginAsync(FailedAttemptsBeforeLockout);
 
         HttpResponseMessage response = await Client.LoginAsync(Email, Password);
@@ -120,7 +120,7 @@ public sealed class LoginTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Locked_account_looks_same_as_wrong_password()
     {
-        await Client.RegisterAsync(Email, Password);
+        await CreateUserAsync(Email, Password);
         HttpResponseMessage wrongPassword = await Client.LoginAsync(Email, WrongPassword);
         await FailLoginAsync(FailedAttemptsBeforeLockout - 1);
 
@@ -132,7 +132,7 @@ public sealed class LoginTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Fewer_than_five_wrong_passwords_do_not_lock_account()
     {
-        await Client.RegisterAsync(Email, Password);
+        await CreateUserAsync(Email, Password);
         await FailLoginAsync(FailedAttemptsBeforeLockout - 1);
 
         HttpResponseMessage response = await Client.LoginAsync(Email, Password);
@@ -143,7 +143,7 @@ public sealed class LoginTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Successful_login_resets_failed_attempts()
     {
-        await Client.RegisterAsync(Email, Password);
+        await CreateUserAsync(Email, Password);
         await FailLoginAsync(FailedAttemptsBeforeLockout - 1);
         await Client.LoginAsync(Email, Password);
         await FailLoginAsync(FailedAttemptsBeforeLockout - 1);
@@ -156,7 +156,7 @@ public sealed class LoginTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Lockout_does_not_end_existing_session()
     {
-        await Client.RegisterAndLoginAsync(Email, Password);
+        await CreateUserAndLoginAsync(Client, Email, Password);
         HttpClient attacker = CreateSessionClient();
         for (int attempt = 0; attempt < FailedAttemptsBeforeLockout; attempt++)
         {
@@ -171,7 +171,7 @@ public sealed class LoginTests(ApiFactory factory) : IntegrationTest(factory)
     [Fact]
     public async Task Account_unlocks_when_lockout_expires()
     {
-        await Client.RegisterAsync(Email, Password);
+        await CreateUserAsync(Email, Password);
         await FailLoginAsync(FailedAttemptsBeforeLockout);
         await QueryDatabaseAsync(db => db.Users.ExecuteUpdateAsync(
             setters => setters.SetProperty(user => user.LockoutEnd, DateTimeOffset.UtcNow.AddMinutes(-1)),
@@ -187,7 +187,7 @@ public sealed class LoginTests(ApiFactory factory) : IntegrationTest(factory)
     {
         HttpClient laptop = CreateSessionClient();
         HttpClient phone = CreateSessionClient();
-        await laptop.RegisterAndLoginAsync(Email, Password);
+        await CreateUserAndLoginAsync(laptop, Email, Password);
         await phone.LoginAsync(Email, Password);
 
         await laptop.LogoutAsync();
