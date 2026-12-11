@@ -5,5 +5,5 @@ namespace UP.Api.Products;
 public sealed record PublicProductResponse(
     ProductDetailsResponse Product,
     IReadOnlyList<PlanStepResponse> PlanSteps,
-    string? Duration,
+    int? DurationMinutes,
     IReadOnlyList<ProductDepartureResponse> Departures);

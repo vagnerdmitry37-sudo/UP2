@@ -2409,14 +2409,6 @@
               "type": "string",
               "format": "uuid"
             }
-          },
-          {
-            "name": "language",
-            "in": "query",
-            "schema": {
-              "pattern": "^[a-z]{2}$",
-              "type": "string"
-            }
           }
         ],
         "responses": {
@@ -7654,6 +7646,44 @@
         }
       }
     },
+    "/api/currencies/public": {
+      "get": {
+        "tags": [
+          "Currencies"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicCurrencyResponse"
+                  }
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicCurrencyResponse"
+                  }
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PublicCurrencyResponse"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/currencies/by-ids": {
       "get": {
         "tags": [
@@ -9461,6 +9491,23 @@
           }
         }
       },
+      "DepartureDatesResponse": {
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
       "HistoryOperation": {
         "enum": [
           "Created",
@@ -9896,7 +9943,6 @@
           "sortOrder",
           "icon",
           "durationMinutes",
-          "duration",
           "title",
           "description"
         ],
@@ -9919,12 +9965,6 @@
               "integer"
             ],
             "format": "int32"
-          },
-          "duration": {
-            "type": [
-              "null",
-              "string"
-            ]
           },
           "title": {
             "type": "object",
@@ -10005,20 +10045,31 @@
         "required": [
           "startTime",
           "days",
+          "dates",
           "stepTimes"
         ],
         "type": "object",
         "properties": {
           "startTime": {
-            "type": "string"
+            "type": "string",
+            "format": "time"
           },
           "days": {
-            "type": "string"
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DayOfWeek"
+            }
+          },
+          "dates": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DepartureDatesResponse"
+            }
           },
           "stepTimes": {
             "type": "object",
             "additionalProperties": {
-              "type": "string"
+              "$ref": "#/components/schemas/StepTimeResponse"
             }
           }
         }
@@ -10334,11 +10385,26 @@
           }
         }
       },
+      "PublicCurrencyResponse": {
+        "required": [
+          "code",
+          "isBase"
+        ],
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "isBase": {
+            "type": "boolean"
+          }
+        }
+      },
       "PublicProductResponse": {
         "required": [
           "product",
           "planSteps",
-          "duration",
+          "durationMinutes",
           "departures"
         ],
         "type": "object",
@@ -10352,11 +10418,12 @@
               "$ref": "#/components/schemas/PlanStepResponse"
             }
           },
-          "duration": {
+          "durationMinutes": {
             "type": [
               "null",
-              "string"
-            ]
+              "integer"
+            ],
+            "format": "int32"
           },
           "departures": {
             "type": "array",
@@ -10605,6 +10672,26 @@
           },
           "password": {
             "type": "string"
+          }
+        }
+      },
+      "StepTimeResponse": {
+        "required": [
+          "start",
+          "end"
+        ],
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "time"
+          },
+          "end": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "time"
           }
         }
       },

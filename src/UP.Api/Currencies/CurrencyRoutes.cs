@@ -9,4 +9,6 @@ internal static class CurrencyRoutes
     public const string BaseCurrency = "base-currency";
 
     public const string Order = "order";
+
+    public const string Public = "public";
 }

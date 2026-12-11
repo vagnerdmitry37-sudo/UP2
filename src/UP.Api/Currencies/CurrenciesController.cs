@@ -125,6 +125,16 @@ public sealed class CurrenciesController(ICurrencyService currencyService) : Con
         return Ok(page.ToResponse());
     }
 
+    [AllowAnonymous]
+    [HttpGet(CurrencyRoutes.Public)]
+    [ProducesResponseType<IReadOnlyList<PublicCurrencyResponse>>(StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<PublicCurrencyResponse>>> GetPublic(CancellationToken cancellationToken)
+    {
+        CurrenciesPage page = await currencyService.GetAllAsync(0, MaxCurrenciesPerRequest, null, cancellationToken);
+
+        return Ok(page.Items.ToPublicResponses());
+    }
+
     [HttpGet(CurrencyRoutes.ByIds)]
     [ProducesResponseType<IReadOnlyList<CurrencyResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]

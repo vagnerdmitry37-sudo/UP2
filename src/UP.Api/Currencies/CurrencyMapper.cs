@@ -25,4 +25,14 @@ internal static partial class CurrencyMapper
     public static partial IReadOnlyList<CurrencyResponse> ToResponses(this IReadOnlyList<Currency> currencies);
 
     public static partial CurrenciesPageResponse ToResponse(this CurrenciesPage page);
+
+    [MapperIgnoreSource(nameof(Currency.Id))]
+    [MapperIgnoreSource(nameof(Currency.Name))]
+    [MapperIgnoreSource(nameof(Currency.Symbol))]
+    [MapperIgnoreSource(nameof(Currency.Rate))]
+    [MapperIgnoreSource(nameof(Currency.CreatedAt))]
+    [MapperIgnoreSource(nameof(Currency.SortOrder))]
+    public static partial PublicCurrencyResponse ToPublicResponse(this Currency currency);
+
+    public static partial IReadOnlyList<PublicCurrencyResponse> ToPublicResponses(this IReadOnlyList<Currency> currencies);
 }

@@ -5,6 +5,5 @@ public sealed record PlanStepResponse(
     int SortOrder,
     string Icon,
     int? DurationMinutes,
-    string? Duration,
     Dictionary<string, string> Title,
     Dictionary<string, string> Description);

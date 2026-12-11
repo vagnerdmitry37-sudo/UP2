@@ -83,10 +83,7 @@ public sealed class ProductsController(IProductService productService) : Control
     [HttpGet(ProductRoutes.ById)]
     [ProducesResponseType<PublicProductResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<PublicProductResponse>> GetPublished(
-        Guid id,
-        [FromQuery(Name = "language"), RegularExpression("^[a-z]{2}$")] string? language,
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<PublicProductResponse>> GetPublished(Guid id, CancellationToken cancellationToken)
     {
         PublishedProduct? published = await productService.GetPublishedAsync(id, cancellationToken);
 
@@ -95,7 +92,7 @@ public sealed class ProductsController(IProductService productService) : Control
             return Problem(statusCode: StatusCodes.Status404NotFound, detail: $"Product {id} not found.");
         }
 
-        return Ok(published.ToResponse(language));
+        return Ok(published.ToResponse());
     }
 
     [HttpGet(ProductRoutes.ByIds)]
