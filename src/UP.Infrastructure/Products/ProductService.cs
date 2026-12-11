@@ -143,7 +143,6 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             .ThenInclude(link => link.MeetingPoint)
             .Include(product => product.Vehicles)
             .ThenInclude(link => link.Vehicle)
-            .Include(product => product.PlanSteps)
             .Where(product => ids.Contains(product.Id))
             .Where(product => !publishedOnly || product.Status == ProductStatus.Published)
             .ToListAsync(cancellationToken);
@@ -178,6 +177,26 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
                     ToMeetingPointDetails(product, meetingPointImages),
                     ToVehicleDetails(product, vehicleImages))),
         ];
+    }
+
+    public async Task<PublishedProduct?> GetPublishedAsync(Guid id, CancellationToken cancellationToken)
+    {
+        IReadOnlyList<ProductDetails> products = await GetByIdsAsync([id], publishedOnly: true, cancellationToken);
+
+        if (products.Count == 0)
+        {
+            return null;
+        }
+
+        List<PlanStep> planSteps = await dbContext.Products
+            .AsNoTracking()
+            .Where(product => product.Id == id)
+            .SelectMany(product => product.PlanSteps)
+            .OrderBy(step => step.SortOrder)
+            .ThenBy(step => step.Id)
+            .ToListAsync(cancellationToken);
+
+        return new PublishedProduct(products[0], planSteps);
     }
 
     public async Task<UpdateProductsResult> UpdateAsync(

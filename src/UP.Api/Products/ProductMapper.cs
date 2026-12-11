@@ -65,13 +65,13 @@ internal static partial class ProductMapper
         nameof(ProductDetails.Vehicles),
         nameof(ProductDetailsResponse.Vehicles),
         Use = nameof(ToVehicleResponses))]
-    [MapProperty(
-        new[] { nameof(ProductDetails.Product), nameof(Product.PlanSteps) },
-        nameof(ProductDetailsResponse.PlanSteps),
-        Use = nameof(ToPlanStepResponses))]
     public static partial ProductDetailsResponse ToResponse(this ProductDetails details);
 
     public static partial IReadOnlyList<ProductDetailsResponse> ToResponses(this IReadOnlyList<ProductDetails> products);
+
+    public static PublicProductResponse ToResponse(this PublishedProduct published) => new(
+        published.Details.ToResponse(),
+        published.PlanSteps.ToResponses());
 
     public static ProductsQuery ToQuery(this GetProductsRequest request, bool publishedOnly) => new(
         request.First,
@@ -119,9 +119,6 @@ internal static partial class ProductMapper
 
     private static IReadOnlyList<MeetingPointDetailsResponse> ToMeetingPointResponses(
         IReadOnlyList<MeetingPointDetails> meetingPoints) => meetingPoints.ToResponses();
-
-    private static IReadOnlyList<PlanStepResponse> ToPlanStepResponses(List<PlanStep> steps) =>
-        [.. steps.OrderBy(step => step.SortOrder).ThenBy(step => step.Id).Select(step => step.ToResponse())];
 
     [MapperIgnoreTarget(nameof(ProductPrice.ProductId))]
     [MapperIgnoreTarget(nameof(ProductPrice.Currency))]

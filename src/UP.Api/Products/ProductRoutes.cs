@@ -4,6 +4,8 @@ internal static class ProductRoutes
 {
     public const string Base = "api/products";
 
+    public const string ById = "{id:guid}";
+
     public const string ByIds = "by-ids";
 
     public const string Order = "order";

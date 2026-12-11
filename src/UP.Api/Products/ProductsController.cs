@@ -80,6 +80,21 @@ public sealed class ProductsController(IProductService productService) : Control
         return Ok(page.ToResponse());
     }
 
+    [HttpGet(ProductRoutes.ById)]
+    [ProducesResponseType<PublicProductResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<PublicProductResponse>> GetPublished(Guid id, CancellationToken cancellationToken)
+    {
+        PublishedProduct? published = await productService.GetPublishedAsync(id, cancellationToken);
+
+        if (published is null)
+        {
+            return Problem(statusCode: StatusCodes.Status404NotFound, detail: $"Product {id} not found.");
+        }
+
+        return Ok(published.ToResponse());
+    }
+
     [HttpGet(ProductRoutes.ByIds)]
     [ProducesResponseType<IReadOnlyList<ProductDetailsResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]

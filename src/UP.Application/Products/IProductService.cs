@@ -13,6 +13,8 @@ public interface IProductService
         bool publishedOnly,
         CancellationToken cancellationToken);
 
+    Task<PublishedProduct?> GetPublishedAsync(Guid id, CancellationToken cancellationToken);
+
     Task<UpdateProductsResult> UpdateAsync(IReadOnlyList<Product> products, CancellationToken cancellationToken);
 
     Task<bool> UpdateStatusAsync(Guid id, ProductStatus status, CancellationToken cancellationToken);

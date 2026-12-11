@@ -1255,6 +1255,66 @@
         }
       }
     },
+    "/api/products/{id}": {
+      "get": {
+        "tags": [
+          "Products"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProductResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProductResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicProductResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/products/by-ids": {
       "get": {
         "tags": [
@@ -8770,8 +8830,7 @@
           "prices",
           "images",
           "meetingPoints",
-          "vehicles",
-          "planSteps"
+          "vehicles"
         ],
         "type": "object",
         "properties": {
@@ -8858,12 +8917,6 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/VehicleDetailsResponse"
-            }
-          },
-          "planSteps": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/PlanStepResponse"
             }
           }
         }
@@ -9033,6 +9086,24 @@
           },
           "label": {
             "type": "string"
+          }
+        }
+      },
+      "PublicProductResponse": {
+        "required": [
+          "product",
+          "planSteps"
+        ],
+        "type": "object",
+        "properties": {
+          "product": {
+            "$ref": "#/components/schemas/ProductDetailsResponse"
+          },
+          "planSteps": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PlanStepResponse"
+            }
           }
         }
       },
