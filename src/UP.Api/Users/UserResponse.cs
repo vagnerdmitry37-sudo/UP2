@@ -1,3 +1,5 @@
+using UP.Domain.Users;
+
 namespace UP.Api.Users;
 
 public sealed record UserResponse(
@@ -5,5 +7,5 @@ public sealed record UserResponse(
     string? FirstName,
     string? LastName,
     string? Email,
-    bool IsPending,
+    UserStatus Status,
     DateTimeOffset CreatedAt);

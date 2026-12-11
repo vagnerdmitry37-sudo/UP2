@@ -5,9 +5,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
+using UP.Application.Auth;
 using UP.Application.Images;
 using UP.Application.Users;
 using UP.Domain.Images;
+using UP.Domain.Users;
 using UP.Infrastructure.Auth;
 using UP.Infrastructure.Email;
 using UP.Infrastructure.Identity;
@@ -18,6 +20,7 @@ internal sealed class UserService(
     UserManager<ApplicationUser> userManager,
     EmailSender emailSender,
     IImageService imageService,
+    IRefreshTokenService refreshTokenService,
     IOptions<AdminPanelOptions> adminPanelOptions,
     TimeProvider timeProvider,
     ILogger<UserService> logger) : IUserService
@@ -29,7 +32,7 @@ internal sealed class UserService(
         user.FirstName,
         user.LastName,
         user.Email,
-        user.PasswordHash == null,
+        user.IsDeactivated ? UserStatus.Inactive : user.PasswordHash == null ? UserStatus.Pending : UserStatus.Active,
         user.CreatedAt);
 
     private static readonly Func<ApplicationUser, UserAccount> MapToAccount = ToAccount.Compile();
@@ -73,6 +76,22 @@ internal sealed class UserService(
         IdentityResult result = await userManager.UpdateAsync(user);
 
         return result.Succeeded ? new SaveUserResult(MapToAccount(user), false, []) : Failure(result);
+    }
+
+    public async Task<UserAccount?> UpdateStatusAsync(Guid id, bool isActive, CancellationToken cancellationToken)
+    {
+        await userManager.Users
+            .Where(user => user.Id == id)
+            .ExecuteUpdateAsync(
+                setters => setters.SetProperty(user => user.IsDeactivated, !isActive),
+                cancellationToken);
+
+        if (!isActive)
+        {
+            await refreshTokenService.RevokeUserTokensAsync(id, CancellationToken.None);
+        }
+
+        return await GetAsync(id, cancellationToken);
     }
 
     public async Task<IReadOnlyList<Guid>> DeleteAsync(
@@ -157,6 +176,11 @@ internal sealed class UserService(
         if (user?.Email is null)
         {
             return SendPasswordEmailResult.UserNotFound;
+        }
+
+        if (user.IsDeactivated)
+        {
+            return SendPasswordEmailResult.UserInactive;
         }
 
         if (!emailSender.IsConfigured)

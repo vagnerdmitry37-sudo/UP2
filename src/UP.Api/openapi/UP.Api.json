@@ -1398,6 +1398,146 @@
         }
       }
     },
+    "/api/users/{id}/status": {
+      "put": {
+        "tags": [
+          "Users"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserStatusRequest"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserStatusRequest"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDetailsResponse"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDetailsResponse"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserDetailsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/users/{id}/photo": {
       "put": {
         "tags": [
@@ -1555,6 +1695,26 @@
           },
           "404": {
             "description": "Not Found",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              },
+              "text/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
             "content": {
               "text/plain": {
                 "schema": {
@@ -10146,7 +10306,8 @@
           "orderStatuses",
           "themes",
           "daysOfWeek",
-          "scheduleAvailabilities"
+          "scheduleAvailabilities",
+          "userStatuses"
         ],
         "type": "object",
         "properties": {
@@ -10184,6 +10345,12 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ScheduleAvailabilityOption"
+            }
+          },
+          "userStatuses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserStatusOption"
             }
           }
         }
@@ -10830,6 +10997,17 @@
           }
         }
       },
+      "UpdateUserStatusRequest": {
+        "required": [
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
       "UpdateVehicleRequest": {
         "required": [
           "id",
@@ -10877,7 +11055,7 @@
           "firstName",
           "lastName",
           "email",
-          "isPending",
+          "status",
           "createdAt",
           "photoUrl"
         ],
@@ -10905,8 +11083,8 @@
               "string"
             ]
           },
-          "isPending": {
-            "type": "boolean"
+          "status": {
+            "$ref": "#/components/schemas/UserStatus"
           },
           "createdAt": {
             "type": "string",
@@ -10926,7 +11104,7 @@
           "firstName",
           "lastName",
           "email",
-          "isPending",
+          "status",
           "createdAt"
         ],
         "type": "object",
@@ -10953,8 +11131,8 @@
               "string"
             ]
           },
-          "isPending": {
-            "type": "boolean"
+          "status": {
+            "$ref": "#/components/schemas/UserStatus"
           },
           "createdAt": {
             "type": "string",
@@ -10989,6 +11167,28 @@
           "totalRecords": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "UserStatus": {
+        "enum": [
+          "Pending",
+          "Active",
+          "Inactive"
+        ]
+      },
+      "UserStatusOption": {
+        "required": [
+          "value",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "$ref": "#/components/schemas/UserStatus"
+          },
+          "label": {
+            "type": "string"
           }
         }
       },

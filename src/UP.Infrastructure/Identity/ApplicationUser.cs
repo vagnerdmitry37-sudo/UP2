@@ -8,5 +8,7 @@ public sealed class ApplicationUser : IdentityUser<Guid>
 
     public string? LastName { get; set; }
 
+    public bool IsDeactivated { get; set; }
+
     public DateTimeOffset CreatedAt { get; init; } = DateTimeOffset.UtcNow;
 }

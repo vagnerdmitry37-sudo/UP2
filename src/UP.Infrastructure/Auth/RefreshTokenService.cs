@@ -40,7 +40,7 @@ internal sealed class RefreshTokenService(
         }
 
         ApplicationUser? user = await userManager.FindByIdAsync(current.UserId.ToString());
-        if (user is null)
+        if (user is null || user.IsDeactivated)
         {
             await RevokeFamilyAsync(current.UserId, current.FamilyId, now, cancellationToken);
             return null;

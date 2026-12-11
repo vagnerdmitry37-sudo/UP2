@@ -2,6 +2,7 @@ using UP.Domain.Orders;
 using UP.Domain.Products;
 using UP.Domain.Schedules;
 using UP.Domain.Settings;
+using UP.Domain.Users;
 
 namespace UP.Api.ReferenceData;
 
@@ -59,5 +60,13 @@ internal static class ReferenceDataLabels
         ScheduleAvailability.Weekdays => "Selected weekdays",
         ScheduleAvailability.Dates => "Specific dates",
         _ => throw new ArgumentOutOfRangeException(nameof(availability), availability, null),
+    };
+
+    public static string Label(this UserStatus status) => status switch
+    {
+        UserStatus.Pending => "Pending",
+        UserStatus.Active => "Active",
+        UserStatus.Inactive => "Inactive",
+        _ => throw new ArgumentOutOfRangeException(nameof(status), status, null),
     };
 }

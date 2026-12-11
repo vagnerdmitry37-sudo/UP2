@@ -4,6 +4,7 @@ public enum SendPasswordEmailResult
 {
     Sent,
     UserNotFound,
+    UserInactive,
     EmailNotConfigured,
     NotSent,
 }

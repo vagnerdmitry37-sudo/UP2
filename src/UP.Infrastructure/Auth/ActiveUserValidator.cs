@@ -9,19 +9,21 @@ using UP.Infrastructure.Persistence;
 
 namespace UP.Infrastructure.Auth;
 
-internal static class UserExistsValidator
+internal static class ActiveUserValidator
 {
     public static async Task ValidateAsync(TokenValidatedContext context)
     {
         AppDbContext dbContext = context.HttpContext.RequestServices.GetRequiredService<AppDbContext>();
 
-        bool userExists =
+        bool isActiveUser =
             Guid.TryParse(context.Principal?.FindFirstValue(JwtRegisteredClaimNames.Sub), out Guid userId)
-            && await dbContext.Users.AnyAsync(user => user.Id == userId, context.HttpContext.RequestAborted);
+            && await dbContext.Users.AnyAsync(
+                user => user.Id == userId && !user.IsDeactivated,
+                context.HttpContext.RequestAborted);
 
-        if (!userExists)
+        if (!isActiveUser)
         {
-            context.Fail("The user no longer exists.");
+            context.Fail("The user no longer exists or is deactivated.");
         }
     }
 }

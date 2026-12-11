@@ -57,6 +57,34 @@ public sealed class UsersController(IUserService userService, IUserPhotoService 
             : Ok(await ToDetailsAsync(result.User, cancellationToken));
     }
 
+    [HttpPut(UserRoutes.Status)]
+    [ProducesResponseType<UserDetailsResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<UserDetailsResponse>> UpdateStatus(
+        Guid id,
+        UpdateUserStatusRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (!User.TryGetUserId(out Guid currentUserId))
+        {
+            return Unauthorized();
+        }
+
+        if (id == currentUserId && !request.IsActive)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: "You can't deactivate your own account.");
+        }
+
+        UserAccount? user = await userService.UpdateStatusAsync(id, request.IsActive, cancellationToken);
+
+        return user is null ? UserNotFound(id) : Ok(await ToDetailsAsync(user, cancellationToken));
+    }
+
     [HttpPut(UserRoutes.Photo)]
     [RequestSizeLimit(PhotoUpload.MaxRequestBytes)]
     [ProducesResponseType<UserDetailsResponse>(StatusCodes.Status200OK)]
@@ -153,12 +181,16 @@ public sealed class UsersController(IUserService userService, IUserPhotoService 
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status502BadGateway)]
     public async Task<IActionResult> SendPasswordEmail(Guid id, CancellationToken cancellationToken) =>
         await userService.SendPasswordEmailAsync(id, cancellationToken) switch
         {
             SendPasswordEmailResult.Sent => NoContent(),
             SendPasswordEmailResult.UserNotFound => UserNotFound(id),
+            SendPasswordEmailResult.UserInactive => Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                detail: "The user is inactive."),
             SendPasswordEmailResult.EmailNotConfigured => EmailFailed("Email is not set up on the server."),
             _ => EmailFailed("The email could not be sent. Please try again."),
         };

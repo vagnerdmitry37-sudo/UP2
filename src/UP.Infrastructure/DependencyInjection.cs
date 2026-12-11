@@ -233,7 +233,7 @@ public static class DependencyInjection
                 JwtOptions jwt = jwtOptions.Value;
 
                 bearer.MapInboundClaims = false;
-                bearer.Events = new JwtBearerEvents { OnTokenValidated = UserExistsValidator.ValidateAsync };
+                bearer.Events = new JwtBearerEvents { OnTokenValidated = ActiveUserValidator.ValidateAsync };
                 bearer.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,

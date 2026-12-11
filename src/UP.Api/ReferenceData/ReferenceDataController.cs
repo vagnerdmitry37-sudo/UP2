@@ -4,6 +4,7 @@ using UP.Domain.Orders;
 using UP.Domain.Products;
 using UP.Domain.Schedules;
 using UP.Domain.Settings;
+using UP.Domain.Users;
 
 namespace UP.Api.ReferenceData;
 
@@ -21,5 +22,6 @@ public sealed class ReferenceDataController : ControllerBase
         [.. WeekDays.MondayFirst.Select(day => new DayOfWeekOption(day, day.Label(), (int)day))],
         [.. Enum.GetValues<ScheduleAvailability>().Select(availability => new ScheduleAvailabilityOption(
             availability,
-            availability.Label()))]));
+            availability.Label()))],
+        [.. Enum.GetValues<UserStatus>().Select(status => new UserStatusOption(status, status.Label()))]));
 }

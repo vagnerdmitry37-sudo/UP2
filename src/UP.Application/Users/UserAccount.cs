@@ -1,3 +1,5 @@
+using UP.Domain.Users;
+
 namespace UP.Application.Users;
 
 public sealed record UserAccount(
@@ -5,5 +7,5 @@ public sealed record UserAccount(
     string? FirstName,
     string? LastName,
     string? Email,
-    bool IsPending,
+    UserStatus Status,
     DateTimeOffset CreatedAt);

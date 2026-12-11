@@ -6,6 +6,8 @@ public interface IUserService
 
     Task<SaveUserResult?> UpdateAsync(Guid id, string firstName, string lastName, string email);
 
+    Task<UserAccount?> UpdateStatusAsync(Guid id, bool isActive, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<Guid>> DeleteAsync(IReadOnlyList<Guid> ids, CancellationToken cancellationToken);
 
     Task<UserAccount?> GetAsync(Guid id, CancellationToken cancellationToken);

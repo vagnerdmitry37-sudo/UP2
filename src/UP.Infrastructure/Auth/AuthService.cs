@@ -47,7 +47,7 @@ internal sealed class AuthService(
     public async Task<AuthTokens?> LoginAsync(string email, string password, CancellationToken cancellationToken)
     {
         ApplicationUser? user = await userManager.FindByEmailAsync(email);
-        if (user?.PasswordHash is null)
+        if (user?.PasswordHash is null || user.IsDeactivated)
         {
             VerifyDummyPassword(password);
             logger.LogLoginWithoutAccount();
