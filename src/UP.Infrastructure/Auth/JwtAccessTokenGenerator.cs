@@ -14,7 +14,12 @@ internal sealed class JwtAccessTokenGenerator(IOptions<JwtOptions> options, Time
     private readonly JwtOptions _options = options.Value;
     private readonly JsonWebTokenHandler _handler = new() { SetDefaultTimesOnTokenCreation = false };
 
-    public AccessToken Generate(Guid userId, string email, IReadOnlyCollection<string> roles)
+    public AccessToken Generate(
+        Guid userId,
+        string email,
+        string? firstName,
+        string? lastName,
+        IReadOnlyCollection<string> roles)
     {
         DateTimeOffset now = timeProvider.GetUtcNow();
         DateTimeOffset expiresAt = now.AddSeconds(_options.AccessTokenLifetimeSeconds);
@@ -25,6 +30,16 @@ internal sealed class JwtAccessTokenGenerator(IOptions<JwtOptions> options, Time
             new(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()),
             new(JwtRegisteredClaimNames.Email, email),
         ];
+        if (!string.IsNullOrEmpty(firstName))
+        {
+            claims.Add(new Claim(JwtRegisteredClaimNames.GivenName, firstName));
+        }
+
+        if (!string.IsNullOrEmpty(lastName))
+        {
+            claims.Add(new Claim(JwtRegisteredClaimNames.FamilyName, lastName));
+        }
+
         claims.AddRange(roles.Select(role => new Claim(JwtClaimTypes.Role, role)));
 
         var descriptor = new SecurityTokenDescriptor

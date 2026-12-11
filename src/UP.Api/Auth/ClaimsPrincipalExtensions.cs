@@ -11,4 +11,10 @@ internal static class ClaimsPrincipalExtensions
 
     public static string? GetEmail(this ClaimsPrincipal user) =>
         user.FindFirstValue(JwtRegisteredClaimNames.Email);
+
+    public static string? GetFirstName(this ClaimsPrincipal user) =>
+        user.FindFirstValue(JwtRegisteredClaimNames.GivenName);
+
+    public static string? GetLastName(this ClaimsPrincipal user) =>
+        user.FindFirstValue(JwtRegisteredClaimNames.FamilyName);
 }

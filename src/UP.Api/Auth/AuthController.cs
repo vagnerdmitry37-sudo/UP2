@@ -123,7 +123,7 @@ public sealed class AuthController(IAuthService authService, IRefreshTokenServic
     public ActionResult<MeResponse> Me()
     {
         return User.TryGetUserId(out Guid userId) && User.GetEmail() is { Length: > 0 } email
-            ? Ok(new MeResponse(userId, email))
+            ? Ok(new MeResponse(userId, email, User.GetFirstName(), User.GetLastName()))
             : Unauthorized();
     }
 }

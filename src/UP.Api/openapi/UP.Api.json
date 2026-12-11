@@ -8494,7 +8494,9 @@
       "MeResponse": {
         "required": [
           "id",
-          "email"
+          "email",
+          "firstName",
+          "lastName"
         ],
         "type": "object",
         "properties": {
@@ -8504,6 +8506,18 @@
           },
           "email": {
             "type": "string"
+          },
+          "firstName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lastName": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

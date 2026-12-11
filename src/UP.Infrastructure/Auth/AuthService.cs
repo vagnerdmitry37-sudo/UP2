@@ -91,7 +91,12 @@ internal sealed class AuthService(
         await dbContext.SaveChangesAsync(cancellationToken);
 
         IList<string> roles = await userManager.GetRolesAsync(user);
-        AccessToken accessToken = accessTokenGenerator.Generate(user.Id, user.Email ?? string.Empty, [.. roles]);
+        AccessToken accessToken = accessTokenGenerator.Generate(
+            user.Id,
+            user.Email ?? string.Empty,
+            user.FirstName,
+            user.LastName,
+            [.. roles]);
 
         logger.LogUserLoggedIn(user.Id);
         return new AuthTokens(accessToken, issued);

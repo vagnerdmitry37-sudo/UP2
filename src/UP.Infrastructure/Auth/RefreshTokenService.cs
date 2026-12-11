@@ -58,7 +58,12 @@ internal sealed class RefreshTokenService(
         }
 
         IList<string> roles = await userManager.GetRolesAsync(user);
-        AccessToken accessToken = accessTokenGenerator.Generate(user.Id, user.Email ?? string.Empty, [.. roles]);
+        AccessToken accessToken = accessTokenGenerator.Generate(
+            user.Id,
+            user.Email ?? string.Empty,
+            user.FirstName,
+            user.LastName,
+            [.. roles]);
 
         return new AuthTokens(accessToken, issued);
     }
