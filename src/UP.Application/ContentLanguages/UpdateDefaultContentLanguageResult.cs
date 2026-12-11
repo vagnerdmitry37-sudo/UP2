@@ -1,9 +1,9 @@
-using UP.Domain.Languages;
+using UP.Domain.ContentLanguages;
 
-namespace UP.Application.Languages;
+namespace UP.Application.ContentLanguages;
 
-public sealed record UpdateDefaultLanguageResult(
-    Language? DefaultLanguage,
+public sealed record UpdateDefaultContentLanguageResult(
+    ContentLanguage? DefaultLanguage,
     IReadOnlyList<string> ProductNamesWithoutTranslation,
     IReadOnlyList<string> MeetingPointNamesWithoutTranslation,
     IReadOnlyList<string> VehicleNamesWithoutTranslation);

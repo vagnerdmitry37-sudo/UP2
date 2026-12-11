@@ -6,9 +6,9 @@ using UP.Application.Images;
 using UP.Application.MeetingPoints;
 using UP.Application.Products;
 using UP.Application.Vehicles;
+using UP.Domain.ContentLanguages;
 using UP.Domain.Currencies;
 using UP.Domain.Images;
-using UP.Domain.Languages;
 using UP.Domain.MeetingPoints;
 using UP.Domain.Products;
 using UP.Domain.Vehicles;
@@ -378,7 +378,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
     }
 
     private async Task<string> DefaultLanguageCodeAsync(CancellationToken cancellationToken) =>
-        await dbContext.Languages
+        await dbContext.ContentLanguages
             .Where(language => language.IsDefault)
             .Select(language => language.Code)
             .FirstOrDefaultAsync(cancellationToken) ?? string.Empty;
@@ -422,8 +422,8 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
         IReadOnlyList<Product> products,
         CancellationToken cancellationToken)
     {
-        List<Language> languages = await dbContext.Languages.AsNoTracking().ToListAsync(cancellationToken);
-        Language? defaultLanguage = languages.Find(language => language.IsDefault);
+        List<ContentLanguage> languages = await dbContext.ContentLanguages.AsNoTracking().ToListAsync(cancellationToken);
+        ContentLanguage? defaultLanguage = languages.Find(language => language.IsDefault);
         HashSet<string> languageCodes = [.. languages.Select(language => language.Code)];
 
         List<string> unknownLanguageCodes =
@@ -556,7 +556,7 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
         }
     }
 
-    private static bool HasRequiredTexts(Product product, Language language)
+    private static bool HasRequiredTexts(Product product, ContentLanguage language)
     {
         bool used = language.IsDefault || product.Texts().Any(text => text.ContainsKey(language.Code));
 

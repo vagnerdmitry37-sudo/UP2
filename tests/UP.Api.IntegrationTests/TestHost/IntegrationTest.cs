@@ -1,8 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 
 using UP.Api.IntegrationTests.Auth;
+using UP.Domain.ContentLanguages;
 using UP.Domain.Currencies;
-using UP.Domain.Languages;
 using UP.Domain.Orders;
 using UP.Infrastructure.Persistence;
 
@@ -37,7 +37,7 @@ public abstract class IntegrationTest(ApiFactory factory) : IAsyncLifetime
                 IsBase = true,
                 CreatedAt = DateTimeOffset.UtcNow,
             });
-            db.Languages.Add(new Language
+            db.ContentLanguages.Add(new ContentLanguage
             {
                 Id = Guid.CreateVersion7(),
                 Code = DefaultLanguageCode,

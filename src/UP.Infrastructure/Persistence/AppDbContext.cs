@@ -2,11 +2,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
+using UP.Domain.ContentLanguages;
 using UP.Domain.Currencies;
 using UP.Domain.Customers;
 using UP.Domain.HistoryRecords;
 using UP.Domain.Images;
-using UP.Domain.Languages;
 using UP.Domain.MeetingPoints;
 using UP.Domain.Orders;
 using UP.Domain.Products;
@@ -33,7 +33,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options)
 
     public DbSet<Currency> Currencies => Set<Currency>();
 
-    public DbSet<Language> Languages => Set<Language>();
+    public DbSet<ContentLanguage> ContentLanguages => Set<ContentLanguage>();
 
     public DbSet<UserSettings> UserSettings => Set<UserSettings>();
 

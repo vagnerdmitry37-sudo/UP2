@@ -1,6 +1,6 @@
-namespace UP.Application.Languages;
+namespace UP.Application.ContentLanguages;
 
-public sealed record DeleteLanguagesResult(
+public sealed record DeleteContentLanguagesResult(
     IReadOnlyList<Guid> MissingIds,
     string? DefaultCode,
     IReadOnlyList<string> CodesInTranslations);

@@ -27,7 +27,7 @@ internal static class OrderItemPreparer
         }
 
         List<Guid> productIds = [.. items.Select(item => item.ProductId).Distinct()];
-        string defaultLanguageCode = await dbContext.Languages
+        string defaultLanguageCode = await dbContext.ContentLanguages
             .Where(language => language.IsDefault)
             .Select(language => language.Code)
             .FirstOrDefaultAsync(cancellationToken) ?? string.Empty;

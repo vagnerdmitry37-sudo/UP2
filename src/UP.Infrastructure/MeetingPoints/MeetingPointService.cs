@@ -2,8 +2,8 @@ using Microsoft.EntityFrameworkCore;
 
 using UP.Application.Images;
 using UP.Application.MeetingPoints;
+using UP.Domain.ContentLanguages;
 using UP.Domain.Images;
-using UP.Domain.Languages;
 using UP.Domain.MeetingPoints;
 using UP.Infrastructure.Ordering;
 using UP.Infrastructure.Persistence;
@@ -60,7 +60,7 @@ internal sealed class MeetingPointService(
                 EF.Functions.ILike(TranslatedTextFunctions.AllLanguages(meetingPoint.Name), pattern, LikeEscape));
         }
 
-        string defaultLanguageCode = await dbContext.Languages
+        string defaultLanguageCode = await dbContext.ContentLanguages
             .Where(language => language.IsDefault)
             .Select(language => language.Code)
             .FirstOrDefaultAsync(cancellationToken) ?? string.Empty;
@@ -186,8 +186,8 @@ internal sealed class MeetingPointService(
         IReadOnlyList<MeetingPoint> meetingPoints,
         CancellationToken cancellationToken)
     {
-        List<Language> languages = await dbContext.Languages.AsNoTracking().ToListAsync(cancellationToken);
-        Language? defaultLanguage = languages.Find(language => language.IsDefault);
+        List<ContentLanguage> languages = await dbContext.ContentLanguages.AsNoTracking().ToListAsync(cancellationToken);
+        ContentLanguage? defaultLanguage = languages.Find(language => language.IsDefault);
         HashSet<string> languageCodes = [.. languages.Select(language => language.Code)];
 
         List<string> unknownLanguageCodes =
@@ -219,7 +219,7 @@ internal sealed class MeetingPointService(
             : null;
     }
 
-    private static bool HasRequiredTexts(MeetingPoint meetingPoint, Language language)
+    private static bool HasRequiredTexts(MeetingPoint meetingPoint, ContentLanguage language)
     {
         bool used = language.IsDefault || meetingPoint.Texts().Any(text => text.ContainsKey(language.Code));
 

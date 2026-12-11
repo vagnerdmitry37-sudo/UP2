@@ -1,19 +1,19 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-using UP.Domain.Languages;
+using UP.Domain.ContentLanguages;
 
-namespace UP.Infrastructure.Languages;
+namespace UP.Infrastructure.ContentLanguages;
 
-internal sealed class LanguageConfiguration : IEntityTypeConfiguration<Language>
+internal sealed class ContentLanguageConfiguration : IEntityTypeConfiguration<ContentLanguage>
 {
     private const int CodeLength = 2;
     private const int NameMaxLength = 100;
     private const int NativeNameMaxLength = 100;
 
-    public void Configure(EntityTypeBuilder<Language> builder)
+    public void Configure(EntityTypeBuilder<ContentLanguage> builder)
     {
-        builder.ToTable("Languages");
+        builder.ToTable("ContentLanguages");
 
         builder.HasKey(language => language.Id);
         builder.Property(language => language.Id).ValueGeneratedNever();

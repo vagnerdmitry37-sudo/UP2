@@ -1,6 +1,6 @@
-namespace UP.Api.Languages;
+namespace UP.Api.ContentLanguages;
 
-public sealed record LanguageResponse(
+public sealed record ContentLanguageResponse(
     Guid Id,
     string Code,
     string Name,

@@ -1,8 +1,8 @@
 using UP.Domain.Ordering;
 
-namespace UP.Domain.Languages;
+namespace UP.Domain.ContentLanguages;
 
-public sealed class Language : ISortable
+public sealed class ContentLanguage : ISortable
 {
     public Guid Id { get; set; }
 

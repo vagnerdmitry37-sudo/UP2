@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
-using UP.Application.Languages;
-using UP.Domain.Languages;
+using UP.Application.ContentLanguages;
+using UP.Domain.ContentLanguages;
 using UP.Domain.MeetingPoints;
 using UP.Domain.Products;
 using UP.Domain.Translations;
@@ -10,32 +10,32 @@ using UP.Domain.Vehicles;
 using UP.Infrastructure.Ordering;
 using UP.Infrastructure.Persistence;
 
-namespace UP.Infrastructure.Languages;
+namespace UP.Infrastructure.ContentLanguages;
 
-internal sealed class LanguageService(AppDbContext dbContext, TimeProvider timeProvider) : ILanguageService
+internal sealed class ContentLanguageService(AppDbContext dbContext, TimeProvider timeProvider) : IContentLanguageService
 {
     private const string LikeEscape = @"\";
 
-    public async Task<CreateLanguagesResult> CreateAsync(
-        IReadOnlyList<Language> languages,
+    public async Task<CreateContentLanguagesResult> CreateAsync(
+        IReadOnlyList<ContentLanguage> languages,
         CancellationToken cancellationToken)
     {
         List<string> codes = [.. languages.Select(language => language.Code)];
-        List<string> takenCodes = await dbContext.Languages
+        List<string> takenCodes = await dbContext.ContentLanguages
             .Where(language => codes.Contains(language.Code))
             .Select(language => language.Code)
             .ToListAsync(cancellationToken);
 
         if (takenCodes.Count > 0)
         {
-            return new CreateLanguagesResult([], takenCodes);
+            return new CreateContentLanguagesResult([], takenCodes);
         }
 
-        bool hasDefault = await dbContext.Languages.AnyAsync(language => language.IsDefault, cancellationToken);
+        bool hasDefault = await dbContext.ContentLanguages.AnyAsync(language => language.IsDefault, cancellationToken);
 
         DateTimeOffset now = timeProvider.GetUtcNow();
-        int sortOrder = await SortOrdering.NextSortOrderAsync(dbContext.Languages, cancellationToken);
-        foreach (Language language in languages)
+        int sortOrder = await SortOrdering.NextSortOrderAsync(dbContext.ContentLanguages, cancellationToken);
+        foreach (ContentLanguage language in languages)
         {
             language.Id = Guid.CreateVersion7();
             language.SortOrder = sortOrder++;
@@ -48,52 +48,52 @@ internal sealed class LanguageService(AppDbContext dbContext, TimeProvider timeP
             languages[0].IsDefault = true;
         }
 
-        dbContext.Languages.AddRange(languages);
+        dbContext.ContentLanguages.AddRange(languages);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new CreateLanguagesResult(languages, []);
+        return new CreateContentLanguagesResult(languages, []);
     }
 
-    public async Task<UpdateLanguagesResult> UpdateAsync(
-        IReadOnlyList<Language> languages,
+    public async Task<UpdateContentLanguagesResult> UpdateAsync(
+        IReadOnlyList<ContentLanguage> languages,
         CancellationToken cancellationToken)
     {
         List<Guid> ids = [.. languages.Select(language => language.Id)];
-        List<Language> existingLanguages = await dbContext.Languages
+        List<ContentLanguage> existingLanguages = await dbContext.ContentLanguages
             .Where(language => ids.Contains(language.Id))
             .ToListAsync(cancellationToken);
         List<Guid> missingIds = [.. ids.Except(existingLanguages.Select(language => language.Id))];
 
         if (missingIds.Count > 0)
         {
-            return new UpdateLanguagesResult([], missingIds);
+            return new UpdateContentLanguagesResult([], missingIds);
         }
 
-        foreach (Language existingLanguage in existingLanguages)
+        foreach (ContentLanguage existingLanguage in existingLanguages)
         {
-            Language language = languages.First(language => language.Id == existingLanguage.Id);
+            ContentLanguage language = languages.First(language => language.Id == existingLanguage.Id);
             existingLanguage.Name = language.Name;
             existingLanguage.NativeName = language.NativeName;
         }
 
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new UpdateLanguagesResult(
+        return new UpdateContentLanguagesResult(
             [.. ids.Select(id => existingLanguages.First(language => language.Id == id))],
             []);
     }
 
-    public async Task<UpdateDefaultLanguageResult> UpdateDefaultLanguageAsync(
+    public async Task<UpdateDefaultContentLanguageResult> UpdateDefaultLanguageAsync(
         Guid id,
         CancellationToken cancellationToken)
     {
-        Language? newDefault = await dbContext.Languages.FirstOrDefaultAsync(language => language.Id == id, cancellationToken);
+        ContentLanguage? newDefault = await dbContext.ContentLanguages.FirstOrDefaultAsync(language => language.Id == id, cancellationToken);
         if (newDefault is null || newDefault.IsDefault)
         {
-            return new UpdateDefaultLanguageResult(newDefault, [], [], []);
+            return new UpdateDefaultContentLanguageResult(newDefault, [], [], []);
         }
 
-        string oldDefaultCode = await dbContext.Languages
+        string oldDefaultCode = await dbContext.ContentLanguages
             .Where(language => language.IsDefault)
             .Select(language => language.Code)
             .FirstOrDefaultAsync(cancellationToken) ?? string.Empty;
@@ -134,7 +134,7 @@ internal sealed class LanguageService(AppDbContext dbContext, TimeProvider timeP
             || meetingPointNamesWithoutTranslation.Count > 0
             || vehicleNamesWithoutTranslation.Count > 0)
         {
-            return new UpdateDefaultLanguageResult(
+            return new UpdateDefaultContentLanguageResult(
                 newDefault,
                 productNamesWithoutTranslation,
                 meetingPointNamesWithoutTranslation,
@@ -144,27 +144,27 @@ internal sealed class LanguageService(AppDbContext dbContext, TimeProvider timeP
         newDefault.IsDefault = true;
         await SaveWithDefaultAsync(id, cancellationToken);
 
-        return new UpdateDefaultLanguageResult(newDefault, [], [], []);
+        return new UpdateDefaultContentLanguageResult(newDefault, [], [], []);
     }
 
-    public async Task<DeleteLanguagesResult> DeleteAsync(
+    public async Task<DeleteContentLanguagesResult> DeleteAsync(
         IReadOnlyList<Guid> ids,
         CancellationToken cancellationToken)
     {
-        List<Language> existingLanguages = await dbContext.Languages
+        List<ContentLanguage> existingLanguages = await dbContext.ContentLanguages
             .Where(language => ids.Contains(language.Id))
             .ToListAsync(cancellationToken);
         List<Guid> missingIds = [.. ids.Except(existingLanguages.Select(language => language.Id))];
 
         if (missingIds.Count > 0)
         {
-            return new DeleteLanguagesResult(missingIds, null, []);
+            return new DeleteContentLanguagesResult(missingIds, null, []);
         }
 
-        Language? defaultLanguage = existingLanguages.Find(language => language.IsDefault);
+        ContentLanguage? defaultLanguage = existingLanguages.Find(language => language.IsDefault);
         if (defaultLanguage is not null)
         {
-            return new DeleteLanguagesResult([], defaultLanguage.Code, []);
+            return new DeleteContentLanguagesResult([], defaultLanguage.Code, []);
         }
 
         List<Product> products = await dbContext.Products
@@ -189,22 +189,22 @@ internal sealed class LanguageService(AppDbContext dbContext, TimeProvider timeP
 
         if (codesInTranslations.Count > 0)
         {
-            return new DeleteLanguagesResult([], null, codesInTranslations);
+            return new DeleteContentLanguagesResult([], null, codesInTranslations);
         }
 
-        dbContext.Languages.RemoveRange(existingLanguages);
+        dbContext.ContentLanguages.RemoveRange(existingLanguages);
         await dbContext.SaveChangesAsync(cancellationToken);
 
-        return new DeleteLanguagesResult([], null, []);
+        return new DeleteContentLanguagesResult([], null, []);
     }
 
-    public async Task<LanguagesPage> GetAllAsync(
+    public async Task<ContentLanguagesPage> GetAllAsync(
         int first,
         int rows,
         string? globalFilter,
         CancellationToken cancellationToken)
     {
-        IQueryable<Language> matching = dbContext.Languages.AsNoTracking();
+        IQueryable<ContentLanguage> matching = dbContext.ContentLanguages.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(globalFilter))
         {
@@ -216,29 +216,29 @@ internal sealed class LanguageService(AppDbContext dbContext, TimeProvider timeP
         }
 
         int totalRecords = await matching.CountAsync(cancellationToken);
-        List<Language> items = await matching
+        List<ContentLanguage> items = await matching
             .OrderBy(language => language.SortOrder)
             .ThenBy(language => language.Id)
             .Skip(first)
             .Take(rows)
             .ToListAsync(cancellationToken);
 
-        return new LanguagesPage(items, totalRecords);
+        return new ContentLanguagesPage(items, totalRecords);
     }
 
     public Task<bool> MoveAsync(Guid id, Guid targetId, CancellationToken cancellationToken) =>
-        SortOrdering.MoveAsync(dbContext, dbContext.Languages, id, targetId, cancellationToken);
+        SortOrdering.MoveAsync(dbContext, dbContext.ContentLanguages, id, targetId, cancellationToken);
 
-    public async Task<IReadOnlyList<Language>> GetByIdsAsync(
+    public async Task<IReadOnlyList<ContentLanguage>> GetByIdsAsync(
         IReadOnlyList<Guid> ids,
         CancellationToken cancellationToken)
     {
-        List<Language> languages = await dbContext.Languages
+        List<ContentLanguage> languages = await dbContext.ContentLanguages
             .AsNoTracking()
             .Where(language => ids.Contains(language.Id))
             .ToListAsync(cancellationToken);
 
-        return [.. ids.Select(id => languages.Find(language => language.Id == id)).OfType<Language>()];
+        return [.. ids.Select(id => languages.Find(language => language.Id == id)).OfType<ContentLanguage>()];
     }
 
     private async Task SaveWithDefaultAsync(Guid newDefaultId, CancellationToken cancellationToken)
@@ -249,7 +249,7 @@ internal sealed class LanguageService(AppDbContext dbContext, TimeProvider timeP
             await using IDbContextTransaction transaction =
                 await dbContext.Database.BeginTransactionAsync(cancellationToken);
 
-            await dbContext.Languages
+            await dbContext.ContentLanguages
                 .Where(language => language.IsDefault && language.Id != newDefaultId)
                 .ExecuteUpdateAsync(setters => setters.SetProperty(language => language.IsDefault, false), cancellationToken);
 

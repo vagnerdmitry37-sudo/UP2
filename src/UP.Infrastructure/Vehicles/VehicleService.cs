@@ -2,8 +2,8 @@ using Microsoft.EntityFrameworkCore;
 
 using UP.Application.Images;
 using UP.Application.Vehicles;
+using UP.Domain.ContentLanguages;
 using UP.Domain.Images;
-using UP.Domain.Languages;
 using UP.Domain.Vehicles;
 using UP.Infrastructure.Ordering;
 using UP.Infrastructure.Persistence;
@@ -60,7 +60,7 @@ internal sealed class VehicleService(
                 EF.Functions.ILike(TranslatedTextFunctions.AllLanguages(vehicle.Name), pattern, LikeEscape));
         }
 
-        string defaultLanguageCode = await dbContext.Languages
+        string defaultLanguageCode = await dbContext.ContentLanguages
             .Where(language => language.IsDefault)
             .Select(language => language.Code)
             .FirstOrDefaultAsync(cancellationToken) ?? string.Empty;
@@ -188,8 +188,8 @@ internal sealed class VehicleService(
         IReadOnlyList<Vehicle> vehicles,
         CancellationToken cancellationToken)
     {
-        List<Language> languages = await dbContext.Languages.AsNoTracking().ToListAsync(cancellationToken);
-        Language? defaultLanguage = languages.Find(language => language.IsDefault);
+        List<ContentLanguage> languages = await dbContext.ContentLanguages.AsNoTracking().ToListAsync(cancellationToken);
+        ContentLanguage? defaultLanguage = languages.Find(language => language.IsDefault);
         HashSet<string> languageCodes = [.. languages.Select(language => language.Code)];
 
         List<string> unknownLanguageCodes =
@@ -221,7 +221,7 @@ internal sealed class VehicleService(
             : null;
     }
 
-    private static bool HasRequiredTexts(Vehicle vehicle, Language language)
+    private static bool HasRequiredTexts(Vehicle vehicle, ContentLanguage language)
     {
         bool used = language.IsDefault || vehicle.Texts().Any(text => text.ContainsKey(language.Code));
 

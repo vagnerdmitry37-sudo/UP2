@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 
 using UP.Application.Products.PlanSteps;
-using UP.Domain.Languages;
+using UP.Domain.ContentLanguages;
 using UP.Domain.Products;
 using UP.Infrastructure.Ordering;
 using UP.Infrastructure.Persistence;
@@ -169,8 +169,8 @@ internal sealed class PlanStepService(AppDbContext dbContext) : IPlanStepService
         IReadOnlyList<PlanStep> steps,
         CancellationToken cancellationToken)
     {
-        List<Language> languages = await dbContext.Languages.AsNoTracking().ToListAsync(cancellationToken);
-        Language? defaultLanguage = languages.Find(language => language.IsDefault);
+        List<ContentLanguage> languages = await dbContext.ContentLanguages.AsNoTracking().ToListAsync(cancellationToken);
+        ContentLanguage? defaultLanguage = languages.Find(language => language.IsDefault);
         HashSet<string> languageCodes = [.. languages.Select(language => language.Code)];
 
         List<string> unknownLanguageCodes =
@@ -208,7 +208,7 @@ internal sealed class PlanStepService(AppDbContext dbContext) : IPlanStepService
             : null;
     }
 
-    private static bool HasRequiredTexts(PlanStep step, Language language)
+    private static bool HasRequiredTexts(PlanStep step, ContentLanguage language)
     {
         bool used = language.IsDefault || step.Texts().Any(text => text.ContainsKey(language.Code));
 

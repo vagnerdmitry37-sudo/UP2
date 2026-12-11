@@ -4,25 +4,25 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 using UP.Api.Ordering;
-using UP.Application.Languages;
-using UP.Domain.Languages;
+using UP.Application.ContentLanguages;
+using UP.Domain.ContentLanguages;
 
-namespace UP.Api.Languages;
+namespace UP.Api.ContentLanguages;
 
 [ApiController]
-[Route(LanguageRoutes.Base)]
+[Route(ContentLanguageRoutes.Base)]
 [Authorize]
-public sealed class LanguagesController(ILanguageService languageService) : ControllerBase
+public sealed class ContentLanguagesController(IContentLanguageService languageService) : ControllerBase
 {
     private const int MaxLanguagesPerRequest = 100;
 
     [HttpPost]
-    [ProducesResponseType<IReadOnlyList<LanguageResponse>>(StatusCodes.Status201Created)]
+    [ProducesResponseType<IReadOnlyList<ContentLanguageResponse>>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<IReadOnlyList<LanguageResponse>>> Create(
-        [MinLength(1), MaxLength(MaxLanguagesPerRequest)] IReadOnlyList<CreateLanguageRequest> requests,
+    public async Task<ActionResult<IReadOnlyList<ContentLanguageResponse>>> Create(
+        [MinLength(1), MaxLength(MaxLanguagesPerRequest)] IReadOnlyList<CreateContentLanguageRequest> requests,
         CancellationToken cancellationToken)
     {
         if (requests.DistinctBy(request => request.Code).Count() != requests.Count)
@@ -31,7 +31,7 @@ public sealed class LanguagesController(ILanguageService languageService) : Cont
             return ValidationProblem(ModelState);
         }
 
-        CreateLanguagesResult result = await languageService.CreateAsync(
+        CreateContentLanguagesResult result = await languageService.CreateAsync(
             [.. requests.Select(request => request.ToLanguage())],
             cancellationToken);
 
@@ -46,12 +46,12 @@ public sealed class LanguagesController(ILanguageService languageService) : Cont
     }
 
     [HttpPut]
-    [ProducesResponseType<IReadOnlyList<LanguageResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<IReadOnlyList<ContentLanguageResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<IReadOnlyList<LanguageResponse>>> Update(
-        [MinLength(1), MaxLength(MaxLanguagesPerRequest)] IReadOnlyList<UpdateLanguageRequest> requests,
+    public async Task<ActionResult<IReadOnlyList<ContentLanguageResponse>>> Update(
+        [MinLength(1), MaxLength(MaxLanguagesPerRequest)] IReadOnlyList<UpdateContentLanguageRequest> requests,
         CancellationToken cancellationToken)
     {
         if (requests.DistinctBy(request => request.Id).Count() != requests.Count)
@@ -60,7 +60,7 @@ public sealed class LanguagesController(ILanguageService languageService) : Cont
             return ValidationProblem(ModelState);
         }
 
-        UpdateLanguagesResult result = await languageService.UpdateAsync(
+        UpdateContentLanguagesResult result = await languageService.UpdateAsync(
             [.. requests.Select(request => request.ToLanguage())],
             cancellationToken);
 
@@ -74,24 +74,24 @@ public sealed class LanguagesController(ILanguageService languageService) : Cont
         return Ok(result.Updated.ToResponses());
     }
 
-    [HttpPut(LanguageRoutes.DefaultLanguage)]
-    [ProducesResponseType<LanguageResponse>(StatusCodes.Status200OK)]
+    [HttpPut(ContentLanguageRoutes.DefaultLanguage)]
+    [ProducesResponseType<ContentLanguageResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<LanguageResponse>> UpdateDefaultLanguage(
-        UpdateDefaultLanguageRequest request,
+    public async Task<ActionResult<ContentLanguageResponse>> UpdateDefaultLanguage(
+        UpdateDefaultContentLanguageRequest request,
         CancellationToken cancellationToken)
     {
-        UpdateDefaultLanguageResult result =
+        UpdateDefaultContentLanguageResult result =
             await languageService.UpdateDefaultLanguageAsync(request.LanguageId, cancellationToken);
 
         if (result.DefaultLanguage is null)
         {
             return Problem(
                 statusCode: StatusCodes.Status404NotFound,
-                detail: $"Language not found: {request.LanguageId}");
+                detail: $"ContentLanguage not found: {request.LanguageId}");
         }
 
         if (result.ProductNamesWithoutTranslation.Count > 0)
@@ -122,14 +122,14 @@ public sealed class LanguagesController(ILanguageService languageService) : Cont
     }
 
     [HttpGet]
-    [ProducesResponseType<LanguagesPageResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ContentLanguagesPageResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<LanguagesPageResponse>> GetAll(
-        [FromQuery] GetLanguagesRequest request,
+    public async Task<ActionResult<ContentLanguagesPageResponse>> GetAll(
+        [FromQuery] GetContentLanguagesRequest request,
         CancellationToken cancellationToken)
     {
-        LanguagesPage page = await languageService.GetAllAsync(
+        ContentLanguagesPage page = await languageService.GetAllAsync(
             request.First,
             request.Rows,
             request.GlobalFilter,
@@ -138,17 +138,17 @@ public sealed class LanguagesController(ILanguageService languageService) : Cont
         return Ok(page.ToResponse());
     }
 
-    [HttpGet(LanguageRoutes.ByIds)]
-    [ProducesResponseType<IReadOnlyList<LanguageResponse>>(StatusCodes.Status200OK)]
+    [HttpGet(ContentLanguageRoutes.ByIds)]
+    [ProducesResponseType<IReadOnlyList<ContentLanguageResponse>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public async Task<ActionResult<IReadOnlyList<LanguageResponse>>> GetByIds(
+    public async Task<ActionResult<IReadOnlyList<ContentLanguageResponse>>> GetByIds(
         [FromQuery, Required, MinLength(1), MaxLength(MaxLanguagesPerRequest)] Guid[] ids,
         CancellationToken cancellationToken)
     {
         Guid[] requestedIds = [.. ids.Distinct()];
-        IReadOnlyList<Language> languages = await languageService.GetByIdsAsync(requestedIds, cancellationToken);
+        IReadOnlyList<ContentLanguage> languages = await languageService.GetByIdsAsync(requestedIds, cancellationToken);
 
         if (languages.Count != requestedIds.Length)
         {
@@ -171,7 +171,7 @@ public sealed class LanguagesController(ILanguageService languageService) : Cont
         [FromQuery, Required, MinLength(1), MaxLength(MaxLanguagesPerRequest)] Guid[] ids,
         CancellationToken cancellationToken)
     {
-        DeleteLanguagesResult result = await languageService.DeleteAsync([.. ids.Distinct()], cancellationToken);
+        DeleteContentLanguagesResult result = await languageService.DeleteAsync([.. ids.Distinct()], cancellationToken);
 
         if (result.MissingIds.Count > 0)
         {
@@ -198,7 +198,7 @@ public sealed class LanguagesController(ILanguageService languageService) : Cont
         return NoContent();
     }
 
-    [HttpPut(LanguageRoutes.Order)]
+    [HttpPut(ContentLanguageRoutes.Order)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
