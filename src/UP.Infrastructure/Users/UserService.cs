@@ -53,6 +53,29 @@ internal sealed class UserService(
         return new CreateUserResult(MapToAccount(user), false, []);
     }
 
+    public Task<UserAccount?> GetAsync(Guid id, CancellationToken cancellationToken) =>
+        userManager.Users
+            .Where(user => user.Id == id)
+            .Select(ToAccount)
+            .SingleOrDefaultAsync(cancellationToken);
+
+    public async Task<UserAccount?> UpdateNameAsync(
+        Guid id,
+        string firstName,
+        string lastName,
+        CancellationToken cancellationToken)
+    {
+        await userManager.Users
+            .Where(user => user.Id == id)
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(user => user.FirstName, firstName)
+                    .SetProperty(user => user.LastName, lastName),
+                cancellationToken);
+
+        return await GetAsync(id, cancellationToken);
+    }
+
     public async Task<UsersPage> GetAllAsync(
         int first,
         int rows,
