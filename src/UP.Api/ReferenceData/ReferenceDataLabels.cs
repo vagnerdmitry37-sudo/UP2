@@ -11,10 +11,10 @@ internal static class ReferenceDataLabels
 
     public static string Label<TEnum>(this TEnum value, InterfaceLanguage language = InterfaceLanguage.English)
         where TEnum : struct, Enum =>
-        Resources.GetString($"{typeof(TEnum).Name}_{value}", Culture(language))
+        Resources.GetString($"{typeof(TEnum).Name}_{value}", language.Culture())
             ?? throw new ArgumentOutOfRangeException(nameof(value), value, null);
 
-    private static CultureInfo Culture(InterfaceLanguage language) => language switch
+    public static CultureInfo Culture(this InterfaceLanguage language) => language switch
     {
         InterfaceLanguage.English => CultureInfo.InvariantCulture,
         InterfaceLanguage.Russian => CultureInfo.GetCultureInfo("ru"),

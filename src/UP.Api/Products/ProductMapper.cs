@@ -76,20 +76,33 @@ internal static partial class ProductMapper
         request.GlobalFilter,
         publishedOnly);
 
-    public static ProductsPageResponse ToResponse(this ProductsPage page) => new(
-        [.. page.Items.Select(product => ToResponse(product, page.DefaultLanguageCode, page.ThumbnailUrls.GetValueOrDefault(product.Id)))],
+    public static ProductsPageResponse ToResponse(this ProductsPage page, string? languageCode) => new(
+        [.. page.Items.Select(product => ToResponse(
+            product,
+            languageCode ?? page.DefaultLanguageCode,
+            page.DefaultLanguageCode,
+            page.ThumbnailUrls.GetValueOrDefault(product.Id)))],
         page.TotalRecords);
 
-    private static ProductResponse ToResponse(Product product, string languageCode, string? thumbnailUrl) => new(
+    private static ProductResponse ToResponse(
+        Product product,
+        string languageCode,
+        string defaultLanguageCode,
+        string? thumbnailUrl) => new(
         product.Id,
         product.Type,
         product.PricingType,
         product.Status,
-        TranslatedTexts.InLanguage(product.Name, languageCode),
-        TranslatedTexts.InLanguage(product.SeoDescription, languageCode),
-        TranslatedTexts.InLanguage(product.ShortDescription, languageCode),
+        InLanguageOrDefault(product.Name, languageCode, defaultLanguageCode),
+        InLanguageOrDefault(product.SeoDescription, languageCode, defaultLanguageCode),
+        InLanguageOrDefault(product.ShortDescription, languageCode, defaultLanguageCode),
         ToPriceResponses(product.Prices),
         thumbnailUrl);
+
+    private static string InLanguageOrDefault(Dictionary<string, string> text, string languageCode, string defaultLanguageCode) =>
+        TranslatedTexts.InLanguage(text, languageCode) is { Length: > 0 } translated
+            ? translated
+            : TranslatedTexts.InLanguage(text, defaultLanguageCode);
 
     private static List<ProductMeetingPoint> ToMeetingPointLinks(IReadOnlyList<Guid> meetingPointIds) =>
     [
