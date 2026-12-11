@@ -1,7 +1,8 @@
 using Riok.Mapperly.Abstractions;
 
 using UP.Api.MeetingPoints;
-using UP.Api.PlanSteps;
+using UP.Api.Products.KeyFields;
+using UP.Api.Products.PlanSteps;
 using UP.Api.Vehicles;
 using UP.Application.MeetingPoints;
 using UP.Application.Products;

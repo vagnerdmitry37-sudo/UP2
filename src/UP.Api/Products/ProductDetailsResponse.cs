@@ -1,6 +1,6 @@
 using UP.Api.Images;
 using UP.Api.MeetingPoints;
-using UP.Api.PlanSteps;
+using UP.Api.Products.PlanSteps;
 using UP.Api.Vehicles;
 using UP.Domain.Products;
 
