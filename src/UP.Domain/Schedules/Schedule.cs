@@ -12,8 +12,6 @@ public sealed class Schedule
 
     public DateOnly? ActiveTo { get; set; }
 
-    public int? DurationMinutes { get; set; }
-
     public List<TimeOnly> DailyDepartureTimes { get; set; } = [];
 
     public List<ScheduleWeekdayDeparture> WeekdayDepartures { get; set; } = [];

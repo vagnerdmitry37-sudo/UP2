@@ -34,7 +34,6 @@ internal sealed class ScheduleService(AppDbContext dbContext) : IScheduleService
         existingSchedule.Availability = schedule.Availability;
         existingSchedule.ActiveFrom = schedule.ActiveFrom;
         existingSchedule.ActiveTo = schedule.ActiveTo;
-        existingSchedule.DurationMinutes = schedule.DurationMinutes;
         existingSchedule.DailyDepartureTimes = schedule.DailyDepartureTimes;
         existingSchedule.WeekdayDepartures = schedule.WeekdayDepartures;
         existingSchedule.Overrides = schedule.Overrides;

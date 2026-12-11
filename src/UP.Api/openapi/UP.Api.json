@@ -8002,8 +8002,7 @@
       "CreatePlanStepRequest": {
         "required": [
           "icon",
-          "startTime",
-          "endTime",
+          "durationMinutes",
           "title",
           "description"
         ],
@@ -8012,19 +8011,12 @@
           "icon": {
             "type": "string"
           },
-          "startTime": {
+          "durationMinutes": {
             "type": [
               "null",
-              "string"
+              "integer"
             ],
-            "format": "time"
-          },
-          "endTime": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "time"
+            "format": "int32"
           },
           "title": {
             "type": "object",
@@ -8699,9 +8691,8 @@
           "id",
           "sortOrder",
           "icon",
-          "startTime",
-          "endTime",
-          "time",
+          "durationMinutes",
+          "duration",
           "title",
           "description"
         ],
@@ -8718,21 +8709,14 @@
           "icon": {
             "type": "string"
           },
-          "startTime": {
+          "durationMinutes": {
             "type": [
               "null",
-              "string"
+              "integer"
             ],
-            "format": "time"
+            "format": "int32"
           },
-          "endTime": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "time"
-          },
-          "time": {
+          "duration": {
             "type": [
               "null",
               "string"
@@ -8810,6 +8794,28 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "ProductDepartureResponse": {
+        "required": [
+          "startTime",
+          "days",
+          "stepTimes"
+        ],
+        "type": "object",
+        "properties": {
+          "startTime": {
+            "type": "string"
+          },
+          "days": {
+            "type": "string"
+          },
+          "stepTimes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
           }
         }
       },
@@ -9092,7 +9098,9 @@
       "PublicProductResponse": {
         "required": [
           "product",
-          "planSteps"
+          "planSteps",
+          "duration",
+          "departures"
         ],
         "type": "object",
         "properties": {
@@ -9103,6 +9111,18 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/PlanStepResponse"
+            }
+          },
+          "duration": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "departures": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductDepartureResponse"
             }
           }
         }
@@ -9248,7 +9268,6 @@
           "availability",
           "activeFrom",
           "activeTo",
-          "durationMinutes",
           "dailyDepartureTimes",
           "weekdayDepartures",
           "overrides"
@@ -9271,13 +9290,6 @@
               "string"
             ],
             "format": "date"
-          },
-          "durationMinutes": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
           },
           "dailyDepartureTimes": {
             "type": "array",
@@ -9567,8 +9579,7 @@
         "required": [
           "id",
           "icon",
-          "startTime",
-          "endTime",
+          "durationMinutes",
           "title",
           "description"
         ],
@@ -9581,19 +9592,12 @@
           "icon": {
             "type": "string"
           },
-          "startTime": {
+          "durationMinutes": {
             "type": [
               "null",
-              "string"
+              "integer"
             ],
-            "format": "time"
-          },
-          "endTime": {
-            "type": [
-              "null",
-              "string"
-            ],
-            "format": "time"
+            "format": "int32"
           },
           "title": {
             "type": "object",
@@ -9720,7 +9724,6 @@
           "availability",
           "activeFrom",
           "activeTo",
-          "durationMinutes",
           "dailyDepartureTimes",
           "weekdayDepartures",
           "overrides"
@@ -9743,13 +9746,6 @@
               "string"
             ],
             "format": "date"
-          },
-          "durationMinutes": {
-            "type": [
-              "null",
-              "integer"
-            ],
-            "format": "int32"
           },
           "dailyDepartureTimes": {
             "type": "array",

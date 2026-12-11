@@ -12,9 +12,7 @@ public sealed class PlanStep : ISortable
 
     public string Icon { get; set; } = string.Empty;
 
-    public TimeOnly? StartTime { get; set; }
-
-    public TimeOnly? EndTime { get; set; }
+    public int? DurationMinutes { get; set; }
 
     public Dictionary<string, string> Title { get; set; } = [];
 

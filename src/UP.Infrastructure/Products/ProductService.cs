@@ -11,6 +11,7 @@ using UP.Domain.Currencies;
 using UP.Domain.Images;
 using UP.Domain.MeetingPoints;
 using UP.Domain.Products;
+using UP.Domain.Schedules;
 using UP.Domain.Vehicles;
 using UP.Infrastructure.Ordering;
 using UP.Infrastructure.Persistence;
@@ -18,7 +19,10 @@ using UP.Infrastructure.Translations;
 
 namespace UP.Infrastructure.Products;
 
-internal sealed class ProductService(AppDbContext dbContext, IImageService imageService) : IProductService
+internal sealed class ProductService(
+    AppDbContext dbContext,
+    IImageService imageService,
+    TimeProvider timeProvider) : IProductService
 {
     private const string LikeEscape = @"\";
     private const string CopyNamePrefix = "(copy) ";
@@ -196,7 +200,15 @@ internal sealed class ProductService(AppDbContext dbContext, IImageService image
             .ThenBy(step => step.Id)
             .ToListAsync(cancellationToken);
 
-        return new PublishedProduct(products[0], planSteps);
+        Schedule? schedule = await dbContext.Schedules
+            .AsNoTracking()
+            .SingleOrDefaultAsync(schedule => schedule.ProductId == id, cancellationToken);
+        DateOnly today = DateOnly.FromDateTime(timeProvider.GetUtcNow().UtcDateTime);
+
+        return new PublishedProduct(
+            products[0],
+            planSteps,
+            schedule is null ? [] : ProductDepartures.Upcoming(schedule, today));
     }
 
     public async Task<UpdateProductsResult> UpdateAsync(

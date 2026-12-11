@@ -488,8 +488,8 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("hstore");
 
-                    b.Property<TimeOnly?>("EndTime")
-                        .HasColumnType("time without time zone");
+                    b.Property<int?>("DurationMinutes")
+                        .HasColumnType("integer");
 
                     b.Property<string>("Icon")
                         .IsRequired()
@@ -501,9 +501,6 @@ namespace UP.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("SortOrder")
                         .HasColumnType("integer");
-
-                    b.Property<TimeOnly?>("StartTime")
-                        .HasColumnType("time without time zone");
 
                     b.Property<Dictionary<string, string>>("Title")
                         .IsRequired()
@@ -661,9 +658,6 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.PrimitiveCollection<List<TimeOnly>>("DailyDepartureTimes")
                         .IsRequired()
                         .HasColumnType("time without time zone[]");
-
-                    b.Property<int?>("DurationMinutes")
-                        .HasColumnType("integer");
 
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");

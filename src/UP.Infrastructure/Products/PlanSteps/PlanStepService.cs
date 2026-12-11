@@ -125,8 +125,7 @@ internal sealed class PlanStepService(AppDbContext dbContext) : IPlanStepService
             PlanStep step = steps[index];
             PlanStep existingStep = existingSteps[index];
             existingStep.Icon = step.Icon;
-            existingStep.StartTime = step.StartTime;
-            existingStep.EndTime = step.EndTime;
+            existingStep.DurationMinutes = step.DurationMinutes;
             existingStep.Title = step.Title;
             existingStep.Description = step.Description;
         }

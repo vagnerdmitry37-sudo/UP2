@@ -9,7 +9,6 @@ public sealed record UpdateScheduleRequest(
     [EnumDataType(typeof(ScheduleAvailability))] ScheduleAvailability Availability,
     DateOnly? ActiveFrom,
     DateOnly? ActiveTo,
-    [Range(1, 10080)] int? DurationMinutes,
     [Required, MaxLength(UpdateScheduleRequest.MaxItems)] IReadOnlyList<TimeOnly> DailyDepartureTimes,
     [Required, MaxLength(UpdateScheduleRequest.MaxItems)] IReadOnlyList<ScheduleWeekdayDepartureRequest> WeekdayDepartures,
     [Required, MaxLength(UpdateScheduleRequest.MaxItems)] IReadOnlyList<ScheduleOverrideRequest> Overrides)
