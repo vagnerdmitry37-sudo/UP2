@@ -7,4 +7,8 @@ public enum OrderError
     OrderNotFound = 4,
     ItemNotFound = 5,
     CustomerNotFound = 6,
+    ProductHasNoPrice = 7,
+    ProductHasNoSchedule = 8,
+    NotADeparture = 9,
+    InvalidPickup = 10,
 }

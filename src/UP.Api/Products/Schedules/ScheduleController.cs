@@ -49,4 +49,28 @@ public sealed class ScheduleController(IScheduleService scheduleService) : Contr
 
         return Ok(savedSchedule.ToResponse());
     }
+
+    [HttpGet(ScheduleRoutes.Departures)]
+    [ProducesResponseType<IReadOnlyList<ScheduledDepartureResponse>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<IReadOnlyList<ScheduledDepartureResponse>>> GetDepartures(
+        Guid productId,
+        [FromQuery] GetDeparturesRequest request,
+        CancellationToken cancellationToken)
+    {
+        IReadOnlyList<ScheduledDeparture>? departures = await scheduleService.GetDeparturesAsync(
+            productId,
+            request.From,
+            request.To,
+            cancellationToken);
+
+        if (departures is null)
+        {
+            return Problem(statusCode: StatusCodes.Status404NotFound, detail: $"Product {productId} not found.");
+        }
+
+        return Ok(departures.ToResponses());
+    }
 }

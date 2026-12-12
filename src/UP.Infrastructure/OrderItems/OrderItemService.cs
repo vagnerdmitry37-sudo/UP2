@@ -137,7 +137,9 @@ internal sealed class OrderItemService(AppDbContext dbContext, TimeProvider time
             existingItem.UnitPrice = item.UnitPrice;
             existingItem.StartsAt = item.StartsAt;
             existingItem.Passengers = item.Passengers;
+            existingItem.MeetingPointId = item.MeetingPointId;
             existingItem.PickupAddress = item.PickupAddress;
+            existingItem.DropoffAddress = item.DropoffAddress;
             existingItem.Notes = item.Notes;
             existingItem.TotalPrice = item.TotalPrice;
         }

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
+using UP.Domain.MeetingPoints;
 using UP.Domain.Orders;
 using UP.Domain.Products;
 
@@ -10,7 +11,7 @@ internal sealed class OrderItemConfiguration : IEntityTypeConfiguration<OrderIte
 {
     private const int ProductTypeMaxLength = 50;
     private const int ProductNameMaxLength = 200;
-    private const int PickupAddressMaxLength = 300;
+    private const int AddressMaxLength = 300;
     private const int NotesMaxLength = 1000;
     private const int PricePrecision = 18;
     private const int PriceScale = 2;
@@ -35,7 +36,11 @@ internal sealed class OrderItemConfiguration : IEntityTypeConfiguration<OrderIte
             .HasPrecision(PricePrecision, PriceScale);
 
         builder.Property(item => item.PickupAddress)
-            .HasMaxLength(PickupAddressMaxLength)
+            .HasMaxLength(AddressMaxLength)
+            .IsRequired();
+
+        builder.Property(item => item.DropoffAddress)
+            .HasMaxLength(AddressMaxLength)
             .IsRequired();
 
         builder.Property(item => item.Notes)
@@ -48,6 +53,11 @@ internal sealed class OrderItemConfiguration : IEntityTypeConfiguration<OrderIte
         builder.HasOne<Product>()
             .WithMany()
             .HasForeignKey(item => item.ProductId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        builder.HasOne<MeetingPoint>()
+            .WithMany()
+            .HasForeignKey(item => item.MeetingPointId)
             .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(item => item.ProductId);

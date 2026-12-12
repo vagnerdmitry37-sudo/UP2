@@ -14,4 +14,6 @@ internal static partial class ScheduleMapper
     [MapperIgnoreSource(nameof(Schedule.Id))]
     [MapperIgnoreSource(nameof(Schedule.ProductId))]
     public static partial ScheduleResponse ToResponse(this Schedule schedule);
+
+    public static partial IReadOnlyList<ScheduledDepartureResponse> ToResponses(this IReadOnlyList<ScheduledDeparture> departures);
 }

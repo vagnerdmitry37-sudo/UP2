@@ -21,5 +21,7 @@ public sealed class Order : ISortable
 
     public decimal TotalPrice { get; set; }
 
+    public string CurrencyCode { get; set; } = string.Empty;
+
     public List<OrderItem> Items { get; set; } = [];
 }

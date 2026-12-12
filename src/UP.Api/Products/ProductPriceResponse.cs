@@ -5,4 +5,5 @@ public sealed record ProductPriceResponse(
     string CurrencyCode,
     string CurrencySymbol,
     decimal Amount,
-    bool IsCalculated);
+    bool IsCalculated,
+    bool IsBase);

@@ -41,4 +41,20 @@ internal sealed class ScheduleService(AppDbContext dbContext) : IScheduleService
 
         return existingSchedule;
     }
+
+    public async Task<IReadOnlyList<ScheduledDeparture>?> GetDeparturesAsync(
+        Guid productId,
+        DateOnly from,
+        DateOnly to,
+        CancellationToken cancellationToken)
+    {
+        if (!await dbContext.Products.AnyAsync(product => product.Id == productId, cancellationToken))
+        {
+            return null;
+        }
+
+        Schedule? schedule = await GetAsync(productId, cancellationToken);
+
+        return schedule is null ? [] : ScheduleDepartures.Between(schedule, from, to);
+    }
 }

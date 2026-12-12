@@ -11,6 +11,7 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
 
     private const int NumberMaxLength = 20;
     private const int StatusMaxLength = 50;
+    private const int CurrencyCodeLength = 3;
     private const int PricePrecision = 18;
     private const int PriceScale = 2;
 
@@ -34,6 +35,10 @@ internal sealed class OrderConfiguration : IEntityTypeConfiguration<Order>
 
         builder.Property(order => order.TotalPrice)
             .HasPrecision(PricePrecision, PriceScale);
+
+        builder.Property(order => order.CurrencyCode)
+            .HasMaxLength(CurrencyCodeLength)
+            .IsRequired();
 
         builder.HasMany(order => order.Items)
             .WithOne()

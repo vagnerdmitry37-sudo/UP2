@@ -143,6 +143,7 @@ internal static partial class ProductMapper
                 price.Currency!.Code,
                 price.Currency.Symbol,
                 price.Amount,
-                price.IsCalculated)),
+                price.IsCalculated,
+                price.Currency.IsBase)),
     ];
 }

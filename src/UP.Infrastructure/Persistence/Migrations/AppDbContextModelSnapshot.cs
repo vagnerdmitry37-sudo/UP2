@@ -386,6 +386,11 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("CurrencyCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
                     b.Property<Guid?>("CustomerId")
                         .HasColumnType("uuid");
 
@@ -423,6 +428,14 @@ namespace UP.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("UP.Domain.Orders.OrderItem", b =>
                 {
                     b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DropoffAddress")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<Guid?>("MeetingPointId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Notes")
@@ -469,6 +482,8 @@ namespace UP.Infrastructure.Persistence.Migrations
                         .HasColumnType("numeric(18,2)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("MeetingPointId");
 
                     b.HasIndex("OrderId");
 
@@ -906,6 +921,11 @@ namespace UP.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("UP.Domain.Orders.OrderItem", b =>
                 {
+                    b.HasOne("UP.Domain.MeetingPoints.MeetingPoint", null)
+                        .WithMany()
+                        .HasForeignKey("MeetingPointId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("UP.Domain.Orders.Order", null)
                         .WithMany("Items")
                         .HasForeignKey("OrderId")

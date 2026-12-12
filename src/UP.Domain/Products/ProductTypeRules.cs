@@ -15,4 +15,13 @@ public static class ProductTypeRules
         ProductType.IndividualExcursion or ProductType.IndividualTransfer => 1,
         _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
     };
+
+    public static PickupKind Pickup(ProductType type) => type switch
+    {
+        ProductType.GroupExcursion or ProductType.GroupTransfer => PickupKind.MeetingPoint,
+        ProductType.IndividualExcursion or ProductType.IndividualTransfer => PickupKind.Address,
+        _ => throw new ArgumentOutOfRangeException(nameof(type), type, null),
+    };
+
+    public static bool NeedsDropoff(ProductType type) => type == ProductType.IndividualTransfer;
 }

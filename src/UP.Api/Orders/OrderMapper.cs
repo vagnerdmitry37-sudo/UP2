@@ -18,6 +18,7 @@ internal static partial class OrderMapper
     [MapperIgnoreTarget(nameof(Order.Customer))]
     [MapperIgnoreTarget(nameof(Order.CreatedAt))]
     [MapperIgnoreTarget(nameof(Order.TotalPrice))]
+    [MapperIgnoreTarget(nameof(Order.CurrencyCode))]
     [MapperIgnoreTarget(nameof(Order.SortOrder))]
     public static partial Order ToOrder(this CreateOrderRequest request);
 
@@ -26,6 +27,7 @@ internal static partial class OrderMapper
     [MapperIgnoreTarget(nameof(Order.Customer))]
     [MapperIgnoreTarget(nameof(Order.CreatedAt))]
     [MapperIgnoreTarget(nameof(Order.TotalPrice))]
+    [MapperIgnoreTarget(nameof(Order.CurrencyCode))]
     [MapperIgnoreTarget(nameof(Order.Items))]
     [MapperIgnoreTarget(nameof(Order.SortOrder))]
     public static partial Order ToOrder(this UpdateOrderRequest request);

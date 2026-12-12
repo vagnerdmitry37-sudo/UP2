@@ -10,6 +10,8 @@ public sealed record OrderItemResponse(
     decimal UnitPrice,
     DateTimeOffset StartsAt,
     int Passengers,
+    Guid? MeetingPointId,
     string PickupAddress,
+    string DropoffAddress,
     string Notes,
     decimal TotalPrice);

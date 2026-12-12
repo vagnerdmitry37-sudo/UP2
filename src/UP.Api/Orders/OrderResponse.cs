@@ -11,4 +11,5 @@ public sealed record OrderResponse(
     CustomerResponse? Customer,
     DateTimeOffset CreatedAt,
     decimal TotalPrice,
+    string CurrencyCode,
     IReadOnlyList<OrderItemResponse> Items);

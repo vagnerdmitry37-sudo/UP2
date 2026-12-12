@@ -139,11 +139,11 @@ public sealed class MeetingPointsController(IMeetingPointService meetingPointSer
                 detail: $"Meeting points not found: {string.Join(", ", result.MissingIds)}");
         }
 
-        if (result.IdsInProducts.Count > 0)
+        if (result.IdsInUse.Count > 0)
         {
             return Problem(
                 statusCode: StatusCodes.Status409Conflict,
-                detail: $"Meeting points are used by products: {string.Join(", ", result.IdsInProducts)}");
+                detail: $"Meeting points are used by products or orders: {string.Join(", ", result.IdsInUse)}");
         }
 
         return NoContent();

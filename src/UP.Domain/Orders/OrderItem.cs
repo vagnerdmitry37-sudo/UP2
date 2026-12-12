@@ -23,7 +23,11 @@ public sealed class OrderItem : ISortable
 
     public int Passengers { get; set; }
 
+    public Guid? MeetingPointId { get; set; }
+
     public string PickupAddress { get; set; } = string.Empty;
+
+    public string DropoffAddress { get; set; } = string.Empty;
 
     public string Notes { get; set; } = string.Empty;
 

@@ -47,6 +47,10 @@ internal sealed class OrderService(AppDbContext dbContext, TimeProvider timeProv
             return new CreateOrdersResult([], itemsError.Error, itemsError.ErrorDetail);
         }
 
+        string baseCurrencyCode = await dbContext.Currencies
+            .Where(currency => currency.IsBase)
+            .Select(currency => currency.Code)
+            .FirstOrDefaultAsync(cancellationToken) ?? string.Empty;
         int sortOrder = await SortOrdering.NextSortOrderAsync(dbContext.Orders, cancellationToken);
         foreach (Order order in orders)
         {
@@ -66,6 +70,7 @@ internal sealed class OrderService(AppDbContext dbContext, TimeProvider timeProv
             order.Status = OrderStatus.Pending;
             order.CreatedAt = now;
             order.TotalPrice = order.Items.Sum(item => item.TotalPrice);
+            order.CurrencyCode = baseCurrencyCode;
         }
 
         dbContext.Orders.AddRange(orders);

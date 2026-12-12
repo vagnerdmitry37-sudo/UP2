@@ -5,6 +5,7 @@ using UP.Application.MeetingPoints;
 using UP.Domain.ContentLanguages;
 using UP.Domain.Images;
 using UP.Domain.MeetingPoints;
+using UP.Domain.Orders;
 using UP.Infrastructure.Ordering;
 using UP.Infrastructure.Persistence;
 using UP.Infrastructure.Translations;
@@ -166,12 +167,16 @@ internal sealed class MeetingPointService(
             .SelectMany(product => product.MeetingPoints)
             .Where(link => ids.Contains(link.MeetingPointId))
             .Select(link => link.MeetingPointId)
-            .Distinct()
             .ToListAsync(cancellationToken);
+        List<Guid> idsInOrders = await dbContext.Set<OrderItem>()
+            .Where(item => item.MeetingPointId != null && ids.Contains(item.MeetingPointId.Value))
+            .Select(item => item.MeetingPointId!.Value)
+            .ToListAsync(cancellationToken);
+        List<Guid> idsInUse = [.. idsInProducts.Concat(idsInOrders).Distinct()];
 
-        if (idsInProducts.Count > 0)
+        if (idsInUse.Count > 0)
         {
-            return new DeleteMeetingPointsResult([], idsInProducts);
+            return new DeleteMeetingPointsResult([], idsInUse);
         }
 
         dbContext.MeetingPoints.RemoveRange(existingMeetingPoints);
