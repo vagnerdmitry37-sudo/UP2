@@ -74,6 +74,7 @@ internal static partial class ProductMapper
         request.SortField,
         request.SortOrder,
         request.GlobalFilter,
+        request.Type,
         publishedOnly);
 
     public static ProductsPageResponse ToResponse(this ProductsPage page, string? languageCode) => new(

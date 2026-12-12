@@ -4,7 +4,7 @@ namespace UP.Api.Products.Schedules;
 
 public sealed record GetDeparturesRequest([Required] DateOnly From, [Required] DateOnly To) : IValidatableObject
 {
-    public const int MaxDays = 92;
+    public const int MaxDays = 366;
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {

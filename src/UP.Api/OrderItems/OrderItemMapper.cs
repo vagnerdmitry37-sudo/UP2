@@ -13,6 +13,7 @@ internal static partial class OrderItemMapper
     [MapperIgnoreTarget(nameof(OrderItem.ProductType))]
     [MapperIgnoreTarget(nameof(OrderItem.ProductName))]
     [MapperIgnoreTarget(nameof(OrderItem.UnitPrice))]
+    [MapperIgnoreTarget(nameof(OrderItem.StartsAt))]
     [MapperIgnoreTarget(nameof(OrderItem.TotalPrice))]
     [MapperIgnoreTarget(nameof(OrderItem.SortOrder))]
     public static partial OrderItem ToOrderItem(this CreateOrderItemRequest request);
@@ -21,6 +22,7 @@ internal static partial class OrderItemMapper
     [MapperIgnoreTarget(nameof(OrderItem.ProductType))]
     [MapperIgnoreTarget(nameof(OrderItem.ProductName))]
     [MapperIgnoreTarget(nameof(OrderItem.UnitPrice))]
+    [MapperIgnoreTarget(nameof(OrderItem.StartsAt))]
     [MapperIgnoreTarget(nameof(OrderItem.TotalPrice))]
     [MapperIgnoreTarget(nameof(OrderItem.SortOrder))]
     public static partial OrderItem ToOrderItem(this UpdateOrderItemRequest request);

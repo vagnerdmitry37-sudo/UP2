@@ -8,6 +8,8 @@ public sealed record OrderItemResponse(
     ProductType ProductType,
     string ProductName,
     decimal UnitPrice,
+    DateOnly DepartureDate,
+    TimeOnly DepartureTime,
     DateTimeOffset StartsAt,
     int Passengers,
     Guid? MeetingPointId,

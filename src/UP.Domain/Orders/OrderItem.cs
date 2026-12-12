@@ -19,6 +19,10 @@ public sealed class OrderItem : ISortable
 
     public decimal UnitPrice { get; set; }
 
+    public DateOnly DepartureDate { get; set; }
+
+    public TimeOnly DepartureTime { get; set; }
+
     public DateTimeOffset StartsAt { get; set; }
 
     public int Passengers { get; set; }

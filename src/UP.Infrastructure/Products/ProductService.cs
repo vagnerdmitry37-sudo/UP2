@@ -102,6 +102,11 @@ internal sealed class ProductService(
             matching = matching.Where(product => product.Status == ProductStatus.Published);
         }
 
+        if (query.Type is ProductType type)
+        {
+            matching = matching.Where(product => product.Type == type);
+        }
+
         if (!string.IsNullOrWhiteSpace(query.GlobalFilter))
         {
             string pattern = $"%{EscapeLikePattern(query.GlobalFilter.Trim())}%";

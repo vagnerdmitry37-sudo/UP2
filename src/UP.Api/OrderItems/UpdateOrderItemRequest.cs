@@ -5,7 +5,8 @@ namespace UP.Api.OrderItems;
 public sealed record UpdateOrderItemRequest(
     Guid Id,
     Guid ProductId,
-    DateTimeOffset StartsAt,
+    DateOnly DepartureDate,
+    TimeOnly DepartureTime,
     [Range(1, 100)] int Passengers,
     Guid? MeetingPointId = null,
     [Required(AllowEmptyStrings = true), MaxLength(300)] string PickupAddress = "",

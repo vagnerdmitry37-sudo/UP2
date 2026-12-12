@@ -20,12 +20,6 @@ internal static class OrderItemPreparer
         DateTimeOffset now,
         CancellationToken cancellationToken)
     {
-        OrderItem? pastItem = items.FirstOrDefault(item => item.StartsAt <= now);
-        if (pastItem is not null)
-        {
-            return Error(OrderError.StartsInPast, $"Start time {pastItem.StartsAt:O} is in the past.");
-        }
-
         List<Guid> productIds = [.. items.Select(item => item.ProductId).Distinct()];
         string defaultLanguageCode = await dbContext.ContentLanguages
             .Where(language => language.IsDefault)
@@ -71,14 +65,23 @@ internal static class OrderItemPreparer
                 return Error(OrderError.ProductHasNoSchedule, $"{productName} has no schedule.");
             }
 
-            DateTime localStart = TimeZoneInfo.ConvertTime(item.StartsAt, ScheduleTimeZone.Prague).DateTime;
-            if (!IsDeparture(schedule, localStart))
+            DateTimeOffset startsAt = PragueTime(item.DepartureDate, item.DepartureTime);
+            if (startsAt <= now)
+            {
+                return Error(
+                    OrderError.StartsInPast,
+                    string.Create(
+                        CultureInfo.InvariantCulture,
+                        $"{item.DepartureDate:yyyy-MM-dd} {item.DepartureTime:HH:mm} is in the past."));
+            }
+
+            if (!IsDeparture(schedule, item.DepartureDate, item.DepartureTime))
             {
                 return Error(
                     OrderError.NotADeparture,
                     string.Create(
                         CultureInfo.InvariantCulture,
-                        $"{productName} has no departure on {localStart:yyyy-MM-dd} at {localStart:HH:mm} (Prague time)."));
+                        $"{productName} has no departure on {item.DepartureDate:yyyy-MM-dd} at {item.DepartureTime:HH:mm}."));
             }
 
             string? pickupError = PickupError(item, product, productName);
@@ -91,21 +94,22 @@ internal static class OrderItemPreparer
             item.ProductType = product.Type;
             item.ProductName = productName;
             item.UnitPrice = unitPrice;
-            item.StartsAt = item.StartsAt.ToUniversalTime();
+            item.StartsAt = startsAt;
             item.TotalPrice = OrderItemPricing.TotalPrice(product.Type, unitPrice, item.Passengers);
         }
 
         return null;
     }
 
-    private static bool IsDeparture(Schedule schedule, DateTime localStart)
+    private static DateTimeOffset PragueTime(DateOnly date, TimeOnly time)
     {
-        DateOnly date = DateOnly.FromDateTime(localStart);
-        TimeOnly time = TimeOnly.FromDateTime(localStart);
-
-        return ScheduleDepartures.Between(schedule, date, date)
-            .Any(departure => departure.Time is null || departure.Time == time);
+        DateTime localStart = date.ToDateTime(time);
+        return new DateTimeOffset(localStart, ScheduleTimeZone.Prague.GetUtcOffset(localStart)).ToUniversalTime();
     }
+
+    private static bool IsDeparture(Schedule schedule, DateOnly date, TimeOnly time) =>
+        ScheduleDepartures.Between(schedule, date, date)
+            .Any(departure => departure.Time is null || departure.Time == time);
 
     private static string? PickupError(OrderItem item, OrderedProduct product, string productName)
     {

@@ -14,6 +14,10 @@ public sealed class Product : ISortable
 
     public PricingType PricingType => ProductTypeRules.PricingType(Type);
 
+    public PickupKind PickupKind => ProductTypeRules.Pickup(Type);
+
+    public bool NeedsDropoff => ProductTypeRules.NeedsDropoff(Type);
+
     public ProductStatus Status { get; set; }
 
     public Dictionary<string, string> Name { get; set; } = [];

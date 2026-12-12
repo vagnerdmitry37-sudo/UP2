@@ -430,6 +430,12 @@ namespace UP.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<DateOnly>("DepartureDate")
+                        .HasColumnType("date");
+
+                    b.Property<TimeOnly>("DepartureTime")
+                        .HasColumnType("time without time zone");
+
                     b.Property<string>("DropoffAddress")
                         .IsRequired()
                         .HasMaxLength(300)

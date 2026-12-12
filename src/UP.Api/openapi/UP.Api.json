@@ -2107,6 +2107,13 @@
             }
           },
           {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/ProductType"
+            }
+          },
+          {
             "name": "language",
             "in": "query",
             "schema": {
@@ -9256,7 +9263,8 @@
       "CreateOrderItemRequest": {
         "required": [
           "productId",
-          "startsAt",
+          "departureDate",
+          "departureTime",
           "passengers"
         ],
         "type": "object",
@@ -9265,9 +9273,13 @@
             "type": "string",
             "format": "uuid"
           },
-          "startsAt": {
+          "departureDate": {
             "type": "string",
-            "format": "date-time"
+            "format": "date"
+          },
+          "departureTime": {
+            "type": "string",
+            "format": "time"
           },
           "passengers": {
             "type": "integer",
@@ -9918,6 +9930,8 @@
           "productType",
           "productName",
           "unitPrice",
+          "departureDate",
+          "departureTime",
           "startsAt",
           "passengers",
           "meetingPointId",
@@ -9945,6 +9959,14 @@
           "unitPrice": {
             "type": "number",
             "format": "double"
+          },
+          "departureDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "departureTime": {
+            "type": "string",
+            "format": "time"
           },
           "startsAt": {
             "type": "string",
@@ -10089,6 +10111,12 @@
           }
         }
       },
+      "PickupKind": {
+        "enum": [
+          "MeetingPoint",
+          "Address"
+        ]
+      },
       "PlanStepResponse": {
         "required": [
           "id",
@@ -10231,6 +10259,8 @@
           "id",
           "type",
           "pricingType",
+          "pickupKind",
+          "needsDropoff",
           "status",
           "name",
           "seoDescription",
@@ -10256,6 +10286,12 @@
           },
           "pricingType": {
             "$ref": "#/components/schemas/PricingType"
+          },
+          "pickupKind": {
+            "$ref": "#/components/schemas/PickupKind"
+          },
+          "needsDropoff": {
+            "type": "boolean"
           },
           "status": {
             "$ref": "#/components/schemas/ProductStatus"
@@ -11048,7 +11084,8 @@
         "required": [
           "id",
           "productId",
-          "startsAt",
+          "departureDate",
+          "departureTime",
           "passengers"
         ],
         "type": "object",
@@ -11061,9 +11098,13 @@
             "type": "string",
             "format": "uuid"
           },
-          "startsAt": {
+          "departureDate": {
             "type": "string",
-            "format": "date-time"
+            "format": "date"
+          },
+          "departureTime": {
+            "type": "string",
+            "format": "time"
           },
           "passengers": {
             "type": "integer",
